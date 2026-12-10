@@ -14,7 +14,7 @@
 
 ---
 
-> **Update 10 Dec 2026: register once, then bid directly** (branch `feature/direct-bidding`, migration `supabase/migrations/20261210000000_direct_bidding.sql`, **not yet applied**).
+> **Update 10 Dec 2026: register once, then bid directly** (branch `feature/direct-bidding`, migration `supabase/migrations/20261210000000_direct_bidding.sql`, **applied to production 10 Dec 2026** after a rolled-back dry run passed; also makes `place_bid` treat the earlier of two equal offers as the leader).
 > - **Problem:** an approved bidder whose device had no code went through the name/number form again. Every offer was saved unverified and opened WhatsApp again (seen with KG-000014).
 > - **Fix:** `submit_offer` returns the code to the device that creates a NEW registration. That device then uses the new `bid_with_code`: pending → unverified offer with no form and no WhatsApp; approved → `place_bid`, live at once.
 > - **Other devices:** the admin's "Send bidder link on WhatsApp" message carries `#code=…`. The page saves it and strips it from the URL before analytics. Staff should approve only when the WhatsApp chat comes from the registered number.

@@ -155,4 +155,57 @@ $function$;
 revoke all on function public.bid_with_code(uuid, numeric, text) from public;
 grant execute on function public.bid_with_code(uuid, numeric, text) to anon, authenticated;
 
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 3. place_bid(): on equal amounts the EARLIER offer leads, the same rule as the
+--    leaderboard, so "You already have the highest bid" matches what bidders see.
+--    One line changed (order by … created_at asc).
+-- ─────────────────────────────────────────────────────────────────────────────
+create or replace function public.place_bid(p_auction uuid, p_amount numeric, p_code text)
+ returns json
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare
+  b record; topb record; a record; lbl text; car text;
+begin
+  select * into b from bidders where code = upper(btrim(coalesce(p_code, ''))) for update;
+  if not found then
+    perform pg_sleep(0.6);
+    raise exception 'Bidder code not recognised. Please check it and try again.';
+  end if;
+  if b.status = 'blocked' then
+    raise exception 'Your bidder account is not active. Please contact Kansai Group.';
+  end if;
+  if b.status <> 'approved' or not b.deposit_confirmed then
+    raise exception 'Your account is awaiting approval and deposit confirmation. Our team will contact you on WhatsApp.';
+  end if;
+  select * into a from auctions where id=p_auction for update;
+  if not found then raise exception 'Listing not found.'; end if;
+  if a.status='closed' or (a.deadline is not null and a.deadline<=clock_timestamp()) then
+    raise exception 'This listing is closed to new offers.';
+  end if;
+  if exists (select 1 from bids where bidder_id=b.id and created_at>clock_timestamp()-interval '3 seconds') then
+    raise exception 'Please wait a few seconds before bidding again.';
+  end if;
+
+  select * into topb from bids where auction_id = p_auction and deleted_at is null and verified
+    order by amount desc, created_at asc limit 1;
+  if found and topb.bidder_id = b.id then
+    raise exception 'You already have the highest bid.';
+  end if;
+
+  lbl := case when length(b.name) <= 3
+              then upper(left(b.name, 1)) || substr(b.name, 2) || '***'
+              else upper(left(b.name, 1)) || lower(substr(b.name, 2, 2)) || '***' end;
+
+  insert into bids (auction_id, amount, bidder_id, bidder_name, bidder_phone, bidder_label, created_at)
+    values (p_auction, p_amount, b.id, b.name, b.phone, lbl, clock_timestamp());
+
+  select car_name into car from auctions where id = p_auction;
+  perform public.notify_staff('New bid RM ' || p_amount || ' by ' || b.name || ' on ' || coalesce(car, 'an auction'));
+  return json_build_object('ok', true);
+end;
+$function$;
+
 commit;
