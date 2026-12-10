@@ -26,6 +26,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auction-i18n.js"></script>
 <style>
   :root { --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C; --navy:#111827; --bg-alt:#F4F5F7; --ink:#111827; --muted:#6B7280; --border:#E5E7EB; --green:#16A34A; --shadow:0 8px 30px rgba(0,0,0,0.08); }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -79,25 +80,25 @@
 <body>
 <nav>
   <a href="index.html" class="logo"><div class="logo-mark">KG</div><div class="logo-t">KANSAI GROUP</div></a>
-  <a href="index.html" class="nav-back">← Back to site</a>
+  <div class="nav-r"><div class="lang-switch" id="langSwitch" role="group" aria-label="Language"></div><a href="index.html" class="nav-back" id="navBack">← Back to site</a></div>
 </nav>
 
 <noscript><div style="padding:60px 20px;text-align:center;color:#6B7280;font-size:15px;line-height:1.7;">This page needs JavaScript to show live auctions.<br><a href="https://wa.me/601151177026" style="color:#E60012;font-weight:600;">WhatsApp Kansai Group</a> for the current list.</div></noscript>
 <div class="wrap">
-  <div class="badge"><span class="dot"></span>Live Auctions</div>
-  <h1>BID ON <span>JAPAN'S</span> FINEST</h1>
-  <p class="sub">Make an offer in under a minute with just your name and WhatsApp number. We verify every bidder before their offer goes live. Offers are subject to acceptance by Kansai Group.</p>
+  <div class="badge"><span class="dot"></span><span id="alBadge">Live Auctions</span></div>
+  <h1 id="alH1">BID ON <span>JAPAN'S</span> FINEST</h1>
+  <p class="sub" id="alSub">Make an offer in under a minute with just your name and WhatsApp number. We verify every bidder before their offer goes live. Offers are subject to acceptance by Kansai Group.</p>
 
   <div id="listConnection" role="status" aria-live="polite" style="display:none;padding:12px;background:#fff3cd;color:#664d03;border-radius:8px;margin-bottom:16px"></div>
   <div id="liveGrid" class="grid"></div>
   <div id="liveMsg"></div>
 
   <div id="endedWrap" style="display:none;">
-    <h2>Recently Ended</h2>
+    <h2 id="alEnded">Recently Ended</h2>
     <div id="endedGrid" class="grid"></div>
   </div>
 
-  <p class="note">Offers are offers to purchase and are non-binding on Kansai Group Malaysia until we confirm them. Prices shown include verified offers only. We reserve the right to accept or decline any offer.</p>
+  <p class="note" id="alNote">Offers are offers to purchase and are non-binding on Kansai Group Malaysia until we confirm them. Prices shown include verified offers only. We reserve the right to accept or decline any offer.</p>
 </div>
 
 <script>
@@ -133,6 +134,13 @@ function kgTrack(event, auctionId){
   } catch(e){}
 }
 let auctions = [], topBid = {}, bidCount = {};
+function paintStatic(){
+  const set=(id,html)=>{ const e=document.getElementById(id); if(e) e.innerHTML=html; };
+  set('navBack', tr('nav_site')); set('alBadge', tr('al_badge')); set('alH1', tr('al_h1')); set('alSub', tr('al_sub'));
+  set('alEnded', tr('al_ended')); set('alNote', tr('al_note'));
+}
+paintStatic();
+window.onLangChange = function(){ paintStatic(); render(); };
 
 function esc(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function rm(n){ return Number(n||0).toLocaleString('en-MY',{maximumFractionDigits:0}); }
@@ -140,13 +148,13 @@ function isClosed(a){ return a.status==='closed' || (a.deadline && new Date(a.de
 function priceOf(a){ return Math.max(Number(topBid[a.id]||0), Number(a.starting_price)||0); }
 
 function countdown(dl){
-  if(!dl) return {t:'Open', soon:false};
+  if(!dl) return {t:tr('cd_open'), soon:false};
   const diff = new Date(dl).getTime() - Date.now();
-  if(diff<=0) return {t:'Ended', soon:false};
+  if(diff<=0) return {t:tr('cd_ended'), soon:false};
   const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60, s=Math.floor(diff/1e3)%60;
-  if(d>0) return {t:`${d}d ${h}h`, soon:false};
-  if(h>0) return {t:`${h}h ${m}m`, soon:diff<36e5*3};
-  return {t:`${m}m ${String(s).padStart(2,'0')}s`, soon:true};
+  if(d>0) return {t:`${d}${tr('d')} ${h}${tr('h')}`, soon:false};
+  if(h>0) return {t:`${h}${tr('h')} ${m}${tr('m')}`, soon:diff<36e5*3};
+  return {t:`${m}${tr('m')} ${String(s).padStart(2,'0')}${tr('s')}`, soon:true};
 }
 
 function card(a){
@@ -157,17 +165,17 @@ function card(a){
   const cd = countdown(a.deadline);
   return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="auction-car.html?id=${esc(a.id)}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
-      <span class="tag ${closed?'tag-end':'tag-live'}">${closed?'Closed':'<i></i>Live'}</span>
-      ${photos.length>1?`<span class="pc">${photos.length} photos</span>`:''}
+      <span class="tag ${closed?'tag-end':'tag-live'}">${closed?tr('al_closed'):'<i></i>'+tr('live')}</span>
+      ${photos.length>1?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
     </div>
     <div class="body">
       <div class="nm">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
       ${a.specs?`<div class="sp">${esc(a.specs)}</div>`:''}
       <div class="row">
-        <div><div class="lb">${closed?(n?'Highest offer':'Starting price'):'Highest offer'}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
-        <div class="rt"><div class="lb">${closed?'Status':'Ends in'}</div><div class="cd${cd.soon&&!closed?' soon':''}" ${closed?'':`data-dl="${esc(a.deadline||'')}"`}>${closed?'Ended':cd.t}</div></div>
+        <div><div class="lb">${closed?(n?tr('al_highest'):tr('al_start')):tr('al_highest')}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
+        <div class="rt"><div class="lb">${closed?tr('al_status'):tr('ends_in')}</div><div class="cd${cd.soon&&!closed?' soon':''}" ${closed?'':`data-dl="${esc(a.deadline||'')}"`}>${closed?tr('cd_ended'):cd.t}</div></div>
       </div>
-      <div class="foot"><span>${n} offer${n===1?'':'s'}</span><span class="go">${closed?'View result':'View &amp; Offer'} →</span></div>
+      <div class="foot"><span>${tr('al_n_offers', n)}</span><span class="go">${closed?tr('al_view_result'):tr('al_view_offer')} →</span></div>
     </div>
   </a>`;
 }
@@ -176,7 +184,7 @@ function render(){
   const live = auctions.filter(a=>!isClosed(a)).sort((a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity));
   const ended = auctions.filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
   document.getElementById('liveGrid').innerHTML = live.map(card).join('');
-  document.getElementById('liveMsg').innerHTML = live.length ? '' : `<div class="msg"><strong style="color:var(--ink);font-size:16px;">No auctions are live right now</strong><br>New vehicles are listed regularly. Message us and we'll let you know when the next one opens.<br><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}">Notify me on WhatsApp</a></div>`;
+  document.getElementById('liveMsg').innerHTML = live.length ? '' : `<div class="msg"><strong style="color:var(--ink);font-size:16px;">${tr('al_empty_title')}</strong><br>${tr('al_empty')}<br><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}">${tr('al_notify')}</a></div>`;
   document.getElementById('endedGrid').innerHTML = ended.map(card).join('');
   document.getElementById('endedWrap').style.display = ended.length ? '' : 'none';
   updateLD(live);
@@ -214,7 +222,7 @@ async function load(){
   } catch(error){
     console.error(error);
     const el=document.getElementById('listConnection'); el.style.display='block';
-    el.textContent='Could not refresh listings and offers. Previously loaded prices are shown. Retrying automatically…';
+    el.textContent=tr('al_conn');
     return false;
   } finally { loadingList=false; }
 }
