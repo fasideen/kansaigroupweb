@@ -17,6 +17,11 @@
 <meta property="og:image" content="https://www.kansaigroup.my/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
+<script>
+// Bidder link from the approval WhatsApp message (…#code=ABCD-1234): keep the code on this device and
+// remove it from the address bar before analytics or anything else reads the URL.
+(function(){try{var m=location.hash.match(/(?:^#|&)code=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})/);if(m){var c=m[1].toUpperCase();if(c.indexOf('-')<0)c=c.slice(0,4)+'-'+c.slice(4);localStorage.setItem('kansaiBidderCode',c);localStorage.removeItem('kansaiBidderStatus');sessionStorage.setItem('kansaiCodeFromLink','1');history.replaceState(null,'',location.pathname+location.search);}}catch(e){}})();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">

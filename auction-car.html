@@ -15,6 +15,11 @@
 <meta property="og:image" content="https://www.kansaigroup.my/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
+<script>
+// Bidder link from the approval WhatsApp message (…#code=ABCD-1234): keep the code on this device and
+// remove it from the address bar before analytics or anything else reads the URL.
+(function(){try{var m=location.hash.match(/(?:^#|&)code=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})/);if(m){var c=m[1].toUpperCase();if(c.indexOf('-')<0)c=c.slice(0,4)+'-'+c.slice(4);localStorage.setItem('kansaiBidderCode',c);localStorage.removeItem('kansaiBidderStatus');sessionStorage.setItem('kansaiCodeFromLink','1');history.replaceState(null,'',location.pathname+location.search);}}catch(e){}})();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -317,6 +322,11 @@
   .field-err { display:none; font-size:11.5px; color:var(--red); margin-top:5px; }
   .field-err.show { display:block; }
   .known-bidder-bar.neutral { background:var(--bg-alt); border-color:var(--border); }
+  .vb-tick { display:inline-flex; width:18px; height:18px; border-radius:50%; background:var(--green); color:#fff; font-size:11px; align-items:center; justify-content:center; margin-right:4px; vertical-align:-3px; }
+  .offer-done.win .check { background:var(--gold); box-shadow:0 0 0 6px rgba(200,162,60,0.18); animation:winPop .5s ease; }
+  .od-lead-big { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:17px; color:#166534; margin-bottom:4px; }
+  @keyframes winPop { 0% { transform:scale(.6); } 60% { transform:scale(1.12); } 100% { transform:none; } }
+  @media (prefers-reduced-motion:reduce) { .offer-done.win .check { animation:none; } }
   .kb-sub { font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
   .modal-submit.full, .modal-cancel.full { display:block; width:100%; min-height:52px; margin-top:16px; border-radius:10px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; border:1.5px solid transparent; }
   .modal-cancel.full { margin-top:10px; font-size:14px; background:#fff; color:var(--ink); border-color:var(--border); }
@@ -457,7 +467,7 @@ async function refreshAuction(){
 async function loadAuction(){
   if(!getAuctionId()){ setLoading('No listing specified.'); return; }
   const ok = await refreshAuction();
-  if(ok){ kgTrack('view',auction.id); loadOthers(); if(new URLSearchParams(location.search).get('enter_code')==='1'){ document.getElementById('bidModal').classList.add('open'); document.body.classList.add('modal-open'); showCodeScreen(); } }
+  if(ok){ kgTrack('view',auction.id); loadOthers(); initBidder(); if(new URLSearchParams(location.search).get('enter_code')==='1'){ document.getElementById('bidModal').classList.add('open'); document.body.classList.add('modal-open'); showCodeScreen(); } }
   if(!pollInterval){
     // Keep polling ended listings too: the owner may reopen them or correct an offer.
     pollInterval = setInterval(refreshAuction,5000);
@@ -596,8 +606,8 @@ function renderPage(){
             ` : '<div id="timerZone"><div class="timer" id="timer"></div></div>'}
             ${endsAtText(closed)?`<div class="ends-at">${esc(endsAtText(closed))}</div>`:''}
           </div>
-          <button class="bid-btn" id="bidBtn" ${closed?'disabled':''} onclick="openModal()">${closed?'Auction Closed':'Make an Offer'}</button>
-          ${closed?'':`<ol class="how" aria-label="How offers work">
+          <button class="bid-btn" id="bidBtn" ${closed?'disabled':''} onclick="openModal()">${closed?'Auction Closed':(isLiveBidder()?'Place a Bid':'Make an Offer')}</button>
+          ${closed?'':`<ol class="how" id="howSteps" ${isLiveBidder()?'hidden':''} aria-label="How offers work">
             <li><span>1</span>Enter your offer, name and WhatsApp number</li>
             <li><span>2</span>Send it to us on WhatsApp in one tap</li>
             <li><span>3</span>We verify you, then your offer goes live</li>
@@ -642,7 +652,7 @@ function renderPage(){
 
     ${closed?'':`<div class="sticky-bar" id="stickyBar">
       <div class="sb-l"><div class="sb-lbl">Highest offer</div><div class="sb-pr" id="stickyPrice"><small>RM</small> ${rm(price)}</div><div class="sb-tm" id="stickyTime"></div></div>
-      <button type="button" onclick="openModal()">Make Offer</button>
+      <button type="button" id="stickyBtn" onclick="openModal()">${isLiveBidder()?'Place Bid':'Make Offer'}</button>
     </div>`}
   `;
   document.body.classList.toggle('has-sticky', !closed);
@@ -650,19 +660,34 @@ function renderPage(){
   addSwipe(document.querySelector('.gallery-main'));
 }
 
-// Status of the offer sent from this device (stored locally after the server or WhatsApp step).
+function updateCtas(){
+  if(!auction || isClosed()) return;
+  const b = document.getElementById('bidBtn'); if(b) b.textContent = isLiveBidder() ? 'Place a Bid' : 'Make an Offer';
+  const s = document.getElementById('stickyBtn'); if(s) s.textContent = isLiveBidder() ? 'Place Bid' : 'Make Offer';
+  const h = document.getElementById('howSteps'); if(h) h.hidden = isLiveBidder();
+}
+// An offer from this device counts as live once it is verified or shows on the public leaderboard.
+function mineIsLive(mine){ return !!(mine && (mine.verified || bids.some(b=>Number(b.amount)===Number(mine.amount)))); }
+
+// Status of this device: its own offer, or simply who it is bidding as.
 function renderBidStatus(){
   const el = document.getElementById('bidStatus'); if(!el) return;
   const mine = myOffer();
-  if(!mine || !auction){ setHTML(el,''); return; }
-  const p = currentPrice(), closed = isClosed();
+  if(!auction){ setHTML(el,''); return; }
+  if(!mine){
+    if(isLiveBidder() && !isClosed()) setHTML(el, `<div class="status-banner win"><span><strong>✓ Verified bidder</strong> · ${esc(bidderInfo.name)}. Your bids go live instantly.</span></div>`);
+    else if(isPendingBidder() && !isClosed()) setHTML(el, `<div class="status-banner pending"><span><strong>Registered</strong> · ${esc(bidderInfo.name)}. We're verifying you on WhatsApp; your offers are saved.</span></div>`);
+    else setHTML(el,'');
+    return;
+  }
+  const p = currentPrice(), closed = isClosed(), live = mineIsLive(mine);
   let cls = 'pending', txt;
   if(closed) txt = `You offered <strong>RM ${rm(mine.amount)}</strong>. We will contact you on WhatsApp if your offer is accepted.`;
   else if(p > mine.amount){ cls = 'out'; txt = `You offered <strong>RM ${rm(mine.amount)}</strong>. A higher offer is now leading.`; }
-  else if(mine.verified){ cls = 'win'; txt = `Your offer of <strong>RM ${rm(mine.amount)}</strong> is live.`; }
-  else txt = `You offered <strong>RM ${rm(mine.amount)}</strong>. It goes live once we verify you on WhatsApp.`;
-  if(cls==='out') txt = `<strong>You've been outbid.</strong> Your offer: RM ${rm(mine.amount)}. Leader: RM ${rm(p)}.`;
-  setHTML(el, `<div class="status-banner ${cls}"><span>${txt}</span>${closed?'':`<button type="button" onclick="openModal(${nextMinimumOffer()})">${cls==='out'?'Raise to RM '+rm(nextMinimumOffer()):'Raise'}</button>`}</div>`);
+  else if(live){ cls = 'win'; txt = `<strong>You're the highest bidder</strong> at RM ${rm(mine.amount)}.`; }
+  else txt = `You offered <strong>RM ${rm(mine.amount)}</strong>. It goes live as soon as we verify you.`;
+  if(cls==='out') txt = `<strong>You've been outbid.</strong> Your ${live?'bid':'offer'}: RM ${rm(mine.amount)}. Leader: RM ${rm(p)}.`;
+  setHTML(el, `<div class="status-banner ${cls}"><span>${txt}</span>${(closed||cls==='win')?'':`<button type="button" onclick="openModal(${nextMinimumOffer()})">${cls==='out'?'Raise to RM '+rm(nextMinimumOffer()):'Raise'}</button>`}</div>`);
 }
 
 // ── Sticky bid bar (phones): hidden while the main Make an Offer button is on screen ──
@@ -784,8 +809,8 @@ function trackBoardEvents(sorted){
     const leader = sorted[0];
     if(leader && leader.id!==lastLeaderId && !seenBidIds.has(leader.id)){
       const mine = myOffer();
-      if(mine && mine.verified && Number(leader.amount)===Number(mine.amount)) liveToast(`You are leading at RM ${rm(leader.amount)}`, 'win');
-      else if(mine && mine.verified && Number(leader.amount)>Number(mine.amount)) liveToast(`You have been outbid · New leader RM ${rm(leader.amount)}`, 'out');
+      if(mine && Number(leader.amount)===Number(mine.amount)) liveToast(`You're the highest bidder at RM ${rm(leader.amount)}`, 'win');
+      else if(mineIsLive(mine) && Number(leader.amount)>Number(mine.amount)) liveToast(`You've been outbid · New leader RM ${rm(leader.amount)}`, 'out');
       else liveToast(`New leading offer · RM ${rm(leader.amount)}`, 'lead');
     }
   }
@@ -815,7 +840,7 @@ function renderFeed(){
   trackBoardEvents(sorted);
   renderChips(sorted);
   const mine = myOffer();
-  const pendingMine = mine && !mine.verified && !closed && !sorted.some(b=>Number(b.amount)===Number(mine.amount)) ? mine : null;
+  const pendingMine = mine && !mineIsLive(mine) && !closed ? mine : null;
 
   if(!sorted.length){
     setHTML(list, `<div class="board-empty">
@@ -829,7 +854,7 @@ function renderFeed(){
 
   const rows = sorted.map((b,i)=>{
     const label = b.bidder_label || 'Bidder';
-    const isMine = mine && mine.verified && Number(b.amount)===Number(mine.amount);
+    const isMine = mine && Number(b.amount)===Number(mine.amount);
     const isNew = !closed && newBidAt[b.id] && now-newBidAt[b.id] < 60000;
     const animate = isNew && !animatedIds.has(b.id);   // play the entrance once, keep the New tag for a minute
     if(animate) animatedIds.add(b.id);
@@ -868,10 +893,10 @@ function renderBoardCta(sorted){
   if(isClosed()){ setHTML(el,''); return; }
   const next = nextMinimumOffer();
   const mine = myOffer();
-  const leading = mine && mine.verified && sorted[0] && Number(sorted[0].amount)===Number(mine.amount);
+  const leading = mine && sorted[0] && Number(sorted[0].amount)===Number(mine.amount);
   if(leading){ setHTML(el, `<div class="cta-note win">👑 You are leading. We will let you know on WhatsApp if your offer is accepted.</div>`); return; }
   setHTML(el, `<button type="button" class="beat-btn" onclick="openModal(${next})">
-      <span>${sorted.length ? 'Beat the leader' : 'Make the opening offer'}</span><strong>RM ${rm(next)}</strong>
+      <span>${isLiveBidder() ? (sorted.length ? 'Bid now' : 'Open the bidding') : (sorted.length ? 'Beat the leader' : 'Make the opening offer')}</span><strong>RM ${rm(next)}</strong>
     </button>`);
 }
 
@@ -999,10 +1024,12 @@ function startTimer(){
 // 2. The offer is saved as UNVERIFIED (rpc submit_offer). Staff see it at once in the
 //    Auction Manager; it is not shown publicly until staff approve that bidder.
 // 3. WhatsApp opens with the offer prepared for our sales number. The visitor taps Send.
-// Approved bidders can still enter their bidder code: their offers go live at once (rpc place_bid).
-//
-// Until submit_offer is deployed (PostgREST answers PGRST202), the registration is saved with
-// register_bidder and the offer itself reaches staff on WhatsApp. No offer is ever lost.
+// Registration happens ONCE. submit_offer returns the new bidder's code to this device, and from
+// then on the device bids with bid_with_code: no form and no WhatsApp.
+//   pending  → saved as unverified on the registration, goes live when staff approve
+//   approved → live at once (place_bid), like a normal auction bid
+// Another device, or a registration made before this: the approval WhatsApp link (#code=…)
+// activates it in one tap, or the bidder can type the code.
 const WA_NUMBER = '601151177026';
 const TERMS_VERSION = '2026-11-28-offer-1';
 const OFFERER_KEY = 'kansaiOfferer', MY_OFFERS_KEY = 'kansaiMyOffers', CODE_KEY = 'kansaiBidderCode';
@@ -1012,7 +1039,14 @@ function writeStore(k,v){ try { if(v==null) localStorage.removeItem(k); else loc
 
 let bidderCode = null, bidderInfo = null;
 try { bidderCode = localStorage.getItem(CODE_KEY); } catch(e){}
-let formMode = 'offer';        // 'offer' (name + phone) or 'code' (approved bidder code)
+let formMode = 'offer';        // 'offer' (first time: name + phone) · 'pending' (registered, awaiting approval) · 'code' (verified: live bids)
+const STATUS_KEY = 'kansaiBidderStatus';
+function isLiveBidder(){ return !!(bidderCode && bidderInfo && bidderInfo.ok && bidderInfo.can_bid); }
+function isPendingBidder(){ return !!(bidderCode && bidderInfo && bidderInfo.ok && !bidderInfo.can_bid && bidderInfo.status!=='blocked'); }
+function setBidderCode(code, info){
+  bidderCode = code || null; bidderInfo = info || null;
+  try { if(code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY); } catch(e){}
+}
 let editIdentity = false;      // show the name/phone fields even when we remember them
 let submittingBid = false;
 
@@ -1035,8 +1069,8 @@ function carTitle(){ return [auction.car_name, auction.year].filter(Boolean).joi
 function forgetBidder(){
   bidderCode = null; bidderInfo = null; editIdentity = false; formMode = 'offer';
   writeStore(OFFERER_KEY, null); writeStore(MY_OFFERS_KEY, null);
-  try { localStorage.removeItem(CODE_KEY); localStorage.removeItem('kansaiMyBids'); } catch(e){}
-  renderBidStatus();
+  try { localStorage.removeItem(CODE_KEY); localStorage.removeItem(STATUS_KEY); localStorage.removeItem('kansaiMyBids'); } catch(e){}
+  renderBidStatus(); updateCtas();
 }
 
 // "+60 12-345 6789" / "012 345 6789" / "0060..." → "60123456789"; null when the country is unclear.
@@ -1084,10 +1118,13 @@ function carStripHTML(){
 function offerFormHTML(prevAmount){
   const me = offerer();
   const isCode = formMode==='code' && bidderInfo;
-  const askIdentity = !isCode && (!me || editIdentity);
+  const isPending = formMode==='pending' && bidderInfo;
+  const registered = isCode || isPending;
+  const askIdentity = !registered && (!me || editIdentity);
   const agreed = !!(me && me.terms===TERMS_VERSION);
   let who = '';
-  if(isCode) who = `<div class="known-bidder-bar"><div>Verified bidder <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">Your offer goes live straight away</span></div><button type="button" onclick="notYou()">Not you?</button></div>`;
+  if(isCode) who = `<div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> Verified bidder <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">Bids go live instantly</span></div><button type="button" onclick="notYou()">Not you?</button></div>`;
+  else if(isPending) who = `<div class="known-bidder-bar neutral"><div>Bidding as <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">Registration awaiting verification</span></div><button type="button" onclick="notYou()">Not you?</button></div>`;
   else if(!askIdentity) who = `<div class="known-bidder-bar neutral"><div>Sending as <strong>${esc(me.name)}</strong><br><span class="kb-sub">${esc(showPhone(me.phone))}</span></div><button type="button" onclick="changeIdentity()">Change</button></div>`;
   else who = `
     <div class="field-pair">
@@ -1095,10 +1132,10 @@ function offerFormHTML(prevAmount){
       <div class="modal-field"><label for="regPhone">WhatsApp number</label><input type="tel" id="regPhone" placeholder="012-345 6789" autocomplete="tel" inputmode="tel" maxlength="24" value="${esc(me?showPhone(me.phone):'')}" oninput="fieldOk('regPhone')"><div class="field-err" id="regPhoneErr"></div></div>
     </div>`;
   return `
-    ${headHTML(isCode ? 'Place your offer' : 'Make an offer')}
+    ${headHTML(isCode ? 'Place a bid' : 'Make an offer')}
     ${carStripHTML()}
     <div class="modal-field">
-      <label for="bidAmount">Your offer</label>
+      <label for="bidAmount">${isCode ? 'Your bid' : 'Your offer'}</label>
       <div class="amt-wrap"><span class="amt-cur">RM</span><input type="text" class="mono" id="bidAmount" inputmode="numeric" autocomplete="off" aria-describedby="bidHint" value="${rm(prevAmount||nextMinimumOffer())}" oninput="onAmountInput(this)"></div>
       <div class="quick-bumps">
         <button type="button" onclick="bumpTo(500)">+500</button>
@@ -1108,11 +1145,12 @@ function offerFormHTML(prevAmount){
       <div class="modal-hint" id="bidHint"></div>
     </div>
     ${who}
-    ${isCode ? '' : `<label class="chk"><input type="checkbox" id="regAgree" ${agreed?'checked':''} onchange="clearErr()"><span>I agree to the ${termsLinks()} and <a href="auction-privacy.html" target="_blank" rel="noopener">Privacy Notice</a>. My offer is binding on me once sent.</span></label>`}
+    ${registered ? '' : `<label class="chk"><input type="checkbox" id="regAgree" ${agreed?'checked':''} onchange="clearErr()"><span>I agree to the ${termsLinks()} and <a href="auction-privacy.html" target="_blank" rel="noopener">Privacy Notice</a>. My offer is binding on me once sent.</span></label>`}
     <div class="modal-error" id="modalError" role="alert"></div>
-    <button type="button" class="modal-submit full" id="submitBidBtn" onclick="${isCode?'submitBid()':'submitOffer()'}">Send offer</button>
-    ${isCode ? '<p class="modal-consent">A bid is an offer to purchase and cannot be withdrawn once placed. It is subject to acceptance by Kansai Group.</p>'
-      : `${stepsHTML(0)}<p class="modal-consent">No payment is taken on this page. We arrange a refundable deposit with you on WhatsApp before your offer goes live.</p>
+    <button type="button" class="modal-submit full" id="submitBidBtn" onclick="${registered?'submitBid()':'submitOffer()'}">${isCode?'Place bid':'Send offer'}</button>
+    ${isCode ? `<p class="modal-consent">A bid is an offer to purchase and cannot be withdrawn once placed. It is subject to acceptance by Kansai Group. ${termsLinks()}.</p>`
+      : isPending ? '<p class="modal-consent">Your offer is saved to your registration. It goes live as soon as we verify you. No need to message us again.</p>'
+      : `${stepsHTML(0)}<p class="modal-consent">You only do this once. After we verify you, your bids go live instantly from this device. No payment is taken on this page.</p>
          <div class="alt-row"><button type="button" class="link-btn" onclick="showCodeScreen()">Have a bidder code?</button></div>`}`;
 }
 
@@ -1135,9 +1173,15 @@ function offerMessage(o, ref){
 }
 
 function successHTML(o, res, opened){
-  const url = waHref(offerMessage(o, res.ref));
   const saved = res.mode==='saved';
-  const already = res.status==='approved';
+  const already = res.existing && res.status==='approved';   // verified number, new device
+  const url = already ? waHref(['Hi Kansai Group, I am already verified. Please send my bidder link for this device.','','Name: '+o.name,'WhatsApp: '+showPhone(o.phone),'Listing: '+pageUrl()].join('\n')) : waHref(offerMessage(o, res.ref));
+  if(already) return `
+    ${headHTML('You are already verified')}
+    <p class="od-lead" style="text-align:left">This number is a verified bidder. To bid instantly from this device, tap the bidder link we sent you on WhatsApp, or enter your bidder code. Your offer of <strong>RM ${rm(o.amount)}</strong> is saved for our team.</p>
+    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">Ask for my bidder link</a>
+    <button type="button" class="modal-submit full" onclick="showCodeScreen()">Enter bidder code</button>
+    <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">Done</button>`;
   const lead = saved
     ? (opened ? 'Your offer is saved. WhatsApp has opened with the details: tap <strong>Send</strong> there so our team can verify you.' : 'Your offer is saved. Now send it to us on WhatsApp so our team can verify you.')
     : (opened ? 'WhatsApp has opened with your offer. Tap <strong>Send</strong> there: that is how your offer reaches our team.' : 'One more tap: send your offer to us on WhatsApp. That is how it reaches our team.');
@@ -1152,21 +1196,33 @@ function successHTML(o, res, opened){
     <p class="od-lead">${lead}</p>
     <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${opened?'Open WhatsApp again':'Send on WhatsApp'}</a>
     ${stepsHTML(1)}
-    <p class="modal-consent">${already ? 'You are already verified. Enter your bidder code next time and your offers go live straight away.' : 'Your offer shows publicly once we verify you and confirm your refundable deposit. We will contact you on WhatsApp if your offer is accepted.'}</p>
+    <p class="modal-consent">This is a one-time step. Once we verify you and confirm your refundable deposit, your offer goes live and your next bids go live instantly from this device, with no WhatsApp needed.</p>
     <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">Done</button>`;
 }
 
 function liveSuccessHTML(amount){
-  const msg = ['Hi Kansai Group, I placed an offer with my bidder code.','','Vehicle: '+carTitle(),'My offer: RM '+rm(amount),'Listing: '+pageUrl()].join('\n');
   return `
-    ${headHTML('Offer placed')}
+    ${headHTML('Bid placed')}
+    <div class="offer-done win">
+      <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="od-lead-big">You're the highest bidder</div>
+      <div class="od-amt bebas"><small>RM</small> ${rm(amount)}</div>
+      <div class="od-car">${esc(carTitle())}</div>
+    </div>
+    <p class="od-lead">Your bid is live on the leaderboard. We'll alert you on this page if you're outbid.</p>
+    <button type="button" class="modal-submit full" onclick="closeModalAndRefresh()">Back to auction</button>`;
+}
+function pendingSavedHTML(amount, ref){
+  return `
+    ${headHTML('Offer saved')}
     <div class="offer-done">
       <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
       <div class="od-amt bebas"><small>RM</small> ${rm(amount)}</div>
       <div class="od-car">${esc(carTitle())}</div>
+      ${ref?`<div class="od-ref">Registration <strong>${esc(ref)}</strong></div>`:''}
     </div>
-    <p class="od-lead">Your offer is live on this page. It is subject to acceptance by Kansai Group. We will contact you on WhatsApp if we accept it.</p>
-    <a class="wa-btn ghost" target="_blank" rel="noopener" href="${waHref(msg)}" onclick="kgTrack('whatsapp',auction.id)">Message us on WhatsApp</a>
+    <p class="od-lead">Saved to your registration. It goes live as soon as we verify you. From then on, your bids go live instantly.</p>
+    ${stepsHTML(2)}
     <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">Done</button>`;
 }
 
@@ -1212,12 +1268,41 @@ async function openModal(prefill){
   document.body.classList.add('modal-open');
   editIdentity = false;
   if(!bidderCode){ formMode='offer'; showOfferForm(prefill); return; }
-  // Recheck a saved code every time: staff may have removed or blocked the bidder since.
-  setModal('<div class="loading" style="padding:40px 10px">Checking your bidder code…</div>');
+  // Recheck a saved code every time: staff may have approved, removed or blocked the bidder since.
+  if(!bidderInfo) setModal('<div class="loading" style="padding:40px 10px">Checking your registration…</div>');
   const r = await verifyCode(bidderCode);
-  if(!r.error && r.ok && r.can_bid){ bidderInfo = r; formMode='code'; showOfferForm(prefill); return; }
-  if(!r.error){ bidderCode=null; bidderInfo=null; try{ localStorage.removeItem(CODE_KEY); }catch(e){} }
-  formMode='offer'; showOfferForm(prefill);
+  if(!r.error) applyBidderInfo(r);
+  if(r.ok && r.status==='blocked'){ setModal(blockedHTML()); return; }
+  formMode = isLiveBidder() ? 'code' : isPendingBidder() ? 'pending' : 'offer';
+  showOfferForm(prefill);
+}
+
+// Keep this device's bidder state in step with the server; celebrate approval once.
+function applyBidderInfo(r){
+  if(!r || !r.ok){ setBidderCode(null, null); writeStore(STATUS_KEY, null); updateCtas(); renderBidStatus(); return; }
+  bidderInfo = r;
+  const now = r.can_bid ? 'live' : r.status;
+  const before = readStore(STATUS_KEY);
+  writeStore(STATUS_KEY, now);
+  if(now==='live'){   // approval publishes every offer this registration already sent
+    const m = readStore(MY_OFFERS_KEY) || {}; let changed = false;
+    Object.keys(m).forEach(k=>{ if(m[k] && !m[k].verified){ m[k].verified = true; changed = true; } });
+    if(changed) writeStore(MY_OFFERS_KEY, m);
+  }
+  if(now==='live' && before && before!=='live') liveToast("You're verified ✓ Your bids now go live instantly", 'win');
+  updateCtas(); renderBidStatus();
+}
+async function initBidder(){
+  if(!bidderCode) return;
+  const fromLink = (function(){ try { const v = sessionStorage.getItem('kansaiCodeFromLink'); sessionStorage.removeItem('kansaiCodeFromLink'); return !!v; } catch(e){ return false; } })();
+  const r = await verifyCode(bidderCode);
+  if(r.error) return;
+  applyBidderInfo(r);
+  if(fromLink){
+    if(isLiveBidder()) liveToast(`Welcome ${r.name}! This device is set up: your bids go live instantly`, 'win');
+    else if(r.ok && r.status!=='blocked') liveToast('Bidder code saved on this device', 'lead');
+    else liveToast('That bidder link is no longer valid. Please contact us on WhatsApp.', 'out');
+  }
 }
 
 async function submitCode(){
@@ -1232,8 +1317,7 @@ async function submitCode(){
     modalErr(r.status==='blocked' ? 'This bidder code is not active. Please contact us on WhatsApp.' : 'This code is not active yet. Make an offer with your name and number and we will verify you on WhatsApp.');
     return;
   }
-  bidderCode = code; bidderInfo = r; formMode='code';
-  try { localStorage.setItem(CODE_KEY, code); } catch(e){}
+  setBidderCode(code, r); applyBidderInfo(r); formMode='code';
   showOfferForm();
 }
 
@@ -1262,7 +1346,8 @@ function onAmountEdit(){
   const button = document.getElementById('submitBidBtn');
   if(button && !submittingBid){
     button.disabled = !valid || !dataFresh || isClosed();
-    button.textContent = isClosed() ? 'Listing closed' : !dataFresh ? 'Reconnecting…' : valid ? `Send offer · RM ${rm(amount)}` : 'Send offer';
+    const verb = formMode==='code' ? 'Place bid' : 'Send offer';
+    button.textContent = isClosed() ? 'Listing closed' : !dataFresh ? 'Reconnecting…' : valid ? `${verb} · RM ${rm(amount)}` : verb;
   }
 }
 
@@ -1281,7 +1366,7 @@ async function sendOffer(o){
   if(!res.error){
     const d = res.data;
     if(!d || d.ok!==true) throw new Error('No offer confirmation received.');
-    return {mode:'saved', ref:d.reference||null, status:d.bidder_status||'pending', verified:d.verified===true};
+    return {mode:'saved', ref:d.reference||null, status:d.bidder_status||'pending', verified:d.verified===true, existing:d.existing===true, code:d.code||null};
   }
   if(res.error.code==='P0001') throw userError(res.error.message);
   if(res.error.code!=='PGRST202') throw res.error;
@@ -1322,11 +1407,14 @@ async function submitOffer(){
     writeStore(OFFERER_KEY, {name, phone, terms:TERMS_VERSION});
     saveMyOffer({amount, ref:res.ref, at:new Date().toISOString(), saved:res.mode==='saved', verified:res.verified});
     editIdentity = false;
+    // New registration: this device keeps the bidder code, so the next offer needs no form and no WhatsApp.
+    if(res.code){ setBidderCode(res.code, {ok:true, name, status:res.status, can_bid:false}); writeStore(STATUS_KEY, res.status); }
     kgTrack(res.mode==='saved' ? 'bid_submit' : 'register_submit', auction.id);
-    const opened = routePopup(popup, waHref(offerMessage(o, res.ref)));
+    const already = res.existing && res.status==='approved';
+    const opened = already ? (closePopup(popup), false) : routePopup(popup, waHref(offerMessage(o, res.ref)));
     if(opened) kgTrack('whatsapp', auction.id);
     setModal(successHTML(o, res, opened));
-    renderBidStatus();
+    renderBidStatus(); updateCtas();
   } catch(error){
     closePopup(popup);
     if(error.blocked){ setModal(blockedHTML()); return; }
@@ -1340,7 +1428,7 @@ async function submitOffer(){
   }
 }
 
-// Approved bidder with a code: the offer goes live at once.
+// A device with a bidder code: approved → live at once; pending → saved on the registration.
 async function submitBid(){
   if(submittingBid) return;
   clearErr();
@@ -1352,19 +1440,31 @@ async function submitBid(){
     if(!(await refreshAuction())){ modalErr('Could not check the latest price. Please check your connection and try again.'); return; }
     if(isClosed()){ modalErr('This listing has just closed to new offers.'); return; }
     if(!validOfferAmount(amount)){ modalErr(`Another offer just came in. The minimum is now RM ${rm(nextMinimumOffer())}.`); return; }
-    const {data,error} = await sb.rpc('place_bid',{p_auction:auction.id, p_amount:amount, p_code:bidderCode});
+    let {data,error} = await sb.rpc('bid_with_code',{p_auction:auction.id, p_amount:amount, p_code:bidderCode});
+    if(error && error.code==='PGRST202' && formMode==='code'){   // older database: verified bidders only
+      ({data,error} = await sb.rpc('place_bid',{p_auction:auction.id, p_amount:amount, p_code:bidderCode}));
+      if(data && data.ok) data.verified = true;
+    }
     if(error){
-      modalErr(error.code==='P0001' ? error.message : 'We could not confirm your offer. Refresh and check the offer list before trying again.');
+      if(error.code==='P0001' && /not recognised/i.test(error.message||'')){ setBidderCode(null,null); writeStore(STATUS_KEY,null); formMode='offer'; showOfferForm(amount); modalErr('Your registration was not found on this device. Please make an offer with your name and number.'); return; }
+      modalErr(error.code==='P0001' ? error.message : 'We could not confirm your bid. Refresh and check the leaderboard before trying again.');
       await refreshAuction(); return;
     }
     if(!data || data.ok!==true) throw new Error('No offer confirmation received.');
     kgTrack('bid_submit', auction.id);
-    saveMyOffer({amount, ref:null, at:new Date().toISOString(), saved:true, verified:true});
-    setModal(liveSuccessHTML(amount));
-    await refreshAuction();
+    const live = data.verified===true;
+    saveMyOffer({amount, ref:data.reference||null, at:new Date().toISOString(), saved:true, verified:live});
+    if(live){
+      setModal(liveSuccessHTML(amount));
+      await refreshAuction();
+      setTimeout(()=>{ const t=document.getElementById('modalTitle'); if(t && t.textContent==='Bid placed') closeModal(); }, 2600);
+    } else {
+      setModal(pendingSavedHTML(amount, data.reference));
+      renderBidStatus(); await refreshAuction();
+    }
   } catch(error){
     console.error(error);
-    modalErr('We could not confirm your offer. Refresh and check the offer list before trying again.');
+    modalErr('We could not confirm your bid. Refresh and check the leaderboard before trying again.');
   } finally {
     submittingBid = false;
     if(btn.isConnected) onAmountEdit();
