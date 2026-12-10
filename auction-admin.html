@@ -63,6 +63,9 @@
   .badge { font-size:10px; font-weight:700; padding:3px 9px; border-radius:12px; text-transform:uppercase; letter-spacing:0.5px; }
   .badge.live { background:rgba(22,163,74,0.1); color:var(--green); }
   .badge.closed { background:var(--bg-alt); color:var(--muted); }
+  [hidden] { display:none !important; }
+  .create-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+  .create-card { border:2px solid var(--red); }
   .badge.unv { background:rgba(200,162,60,0.16); color:#7A5D12; }
   .bids-table tr.unverified { background:rgba(200,162,60,0.06); }
   .bids-table tr.unverified .amt { color:#7A5D12; }
@@ -119,12 +122,15 @@
       <div class="brand-mark">KG</div>
       <div><div class="brand-t">Auction Manager</div><div class="brand-s">Staff Only · Private Bidder Data</div></div>
     </div>
-    <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-sm" id="newAuctionBtn" onclick="openCreate()">+ New Auction</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
   </div>
 
-  <!-- CREATE AUCTION -->
-  <div class="card">
-    <h3 id="formTitle">Create New Auction</h3>
+  <!-- CREATE / EDIT AUCTION (opens from the "+ New Auction" button) -->
+  <div class="card create-card" id="createCard" hidden>
+    <div class="create-head"><h3 id="formTitle" style="margin:0">Create New Auction</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeCreate()">Close</button></div>
     <input type="hidden" id="editId">
     <div class="field">
       <label>Car Name</label>
@@ -163,14 +169,8 @@
     </div>
     <div style="display:flex; gap:10px;">
       <button class="btn" onclick="saveAuction()" id="saveBtn">Create Auction</button>
-      <button class="btn btn-ghost" onclick="resetForm()" id="cancelBtn" style="display:none;">Cancel Edit</button>
+      <button class="btn btn-ghost" onclick="closeCreate()" id="cancelBtn" style="display:none;">Cancel Edit</button>
     </div>
-  </div>
-
-  <!-- LAST 7 DAYS -->
-  <div class="card">
-    <h3>Last 7 Days</h3>
-    <div class="stat-row" id="weekStats"><div class="stat-box"><b>–</b><span>Visitors</span></div></div>
   </div>
 
   <!-- BIDDERS -->
@@ -199,6 +199,12 @@
     </div>
     <div id="auctionList"><div class="bids-empty">Loading…</div></div>
   </div>
+  <!-- LAST 7 DAYS -->
+  <div class="card">
+    <h3>Last 7 Days</h3>
+    <div class="stat-row" id="weekStats"><div class="stat-box"><b>–</b><span>Visitors</span></div></div>
+  </div>
+
 </div>
 
 <div class="toast" id="toast"></div>
@@ -373,13 +379,24 @@ async function saveAuction(){
     if(error) throw error;
     if(!data || data.length!==1) throw new Error('No listing was saved. Check owner permissions.');
     savingAuction=false;
-    toast(editId?'Listing updated':'Listing created'); resetForm(); await loadAuctions();
+    toast(editId?'Listing updated':'Listing created'); closeCreate(); await loadAuctions();
   } catch(error){
     toast('Save not confirmed: '+(error.message||'Connection problem.')+' Refresh the listing list before retrying.',7000);
     btn.textContent=editId?'Save Changes':'Create Auction';
   } finally { savingAuction=false; syncSaveButton(); }
 }
 
+function openCreate(){
+  const c=document.getElementById('createCard'); c.hidden=false;
+  document.getElementById('newAuctionBtn').hidden=true;
+  c.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function closeCreate(){
+  if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
+  resetForm();
+  document.getElementById('createCard').hidden=true;
+  document.getElementById('newAuctionBtn').hidden=false;
+}
 function resetForm(){
   if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
   document.getElementById('editId').value='';
@@ -411,7 +428,7 @@ function editAuction(id){
   document.getElementById('formTitle').textContent='Edit Auction';
   document.getElementById('saveBtn').textContent='Save Changes';
   document.getElementById('cancelBtn').style.display='inline-block';
-  window.scrollTo({top:0,behavior:'smooth'});
+  openCreate();
 }
 
 const pendingActions=new Set();
@@ -516,12 +533,11 @@ function renderBidders(){
   if(!list.length){ box.innerHTML = `<div class="bids-empty">${bidders.length?'No bidders in this list.':'No bidders have registered yet.'}</div>`; return; }
   box.innerHTML = list.map(b=>{
     const when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    const listing=b.registration_auction_id ? new URL('auction-car.html?id='+encodeURIComponent(b.registration_auction_id)+'&enter_code=1',location.href).href : new URL('auctions.html',location.href).href;
-    const msg=`Hi ${b.name}, your refundable deposit has been verified and your account is approved. Any offer you already sent is now live. Your bidder code is ${b.code}. Open ${listing} and enter your code: offers you make with it go live straight away. Offers use whole RM 500 steps and are subject to acceptance. Please keep your code private.`;
+    const msg=approvalMessage(b, []);
     const depositMsg=`Hi ${b.name}, thank you for registering with Kansai Group. Your reference is ${registrationRef(b)}. We will confirm the refundable deposit amount, payment instructions and refund conditions here. Please send your receipt in this chat after payment. We will verify it before approving your access.`;
     let btns = '';
-    if(b.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMsg)}">Discuss deposit on WhatsApp</a><button class="btn btn-sm" onclick="approveBidder('${b.id}')">Confirm deposit &amp; approve</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
-    else if(b.status==='approved') btns = `${b.deposit_confirmed?`<a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(msg)}">Send code on WhatsApp</a>`:''}<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{deposit_confirmed:${!b.deposit_confirmed}})">${b.deposit_confirmed?'Deposit not received':'Mark deposit received'}</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
+    if(b.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMsg)}">Discuss deposit on WhatsApp</a><button class="btn btn-sm" onclick="approveBidder('${b.id}')">Approve &amp; notify on WhatsApp</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
+    else if(b.status==='approved') btns = `${b.deposit_confirmed?`<a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(msg)}">Resend approval on WhatsApp</a>`:''}<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{deposit_confirmed:${!b.deposit_confirmed}})">${b.deposit_confirmed?'Deposit not received':'Mark deposit received'}</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
     else btns = `<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'pending'})">Unblock</button>`;
     btns += `<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="removeBidder('${b.id}')" ${pendingActions.has(b.id)?'disabled':''}>Remove registration</button>`;
     return `<div class="bidder-row"><div>
@@ -544,9 +560,36 @@ async function setBidder(id,fields,success='Saved'){
   } catch(error){ toast('Not saved: '+(error.message||'Connection problem.'),6000); return false; }
   finally { pendingActions.delete(id); }
 }
+// The WhatsApp message a bidder gets when approved. They keep bidding on the phone they registered
+// from with no further steps; the #code link only sets up a different phone (the page saves the
+// code from the #fragment, which is never sent to the server or analytics).
+function approvalMessage(b, offers){
+  const link=(b.registration_auction_id ? new URL('auction-car.html?id='+encodeURIComponent(b.registration_auction_id),location.href).href : new URL('auctions.html',location.href).href)+'#code='+encodeURIComponent(b.code);
+  const live=offers.map(x=>{ const a=auctionsById[x.auction_id]; return `RM ${rm(x.amount)}${a?' on the '+a.car_name:''}`; });
+  return [
+    `Hi ${b.name}, good news: your refundable deposit is confirmed and you are now a verified bidder with Kansai Group.`,
+    live.length ? `Your offer of ${live.join(' and ')} is now live on the leaderboard.` : '',
+    '',
+    'You can keep bidding straight away on the same phone: open the auction and tap Place a Bid. Your bids go live instantly, with no further steps.',
+    '',
+    `Using a different phone? Tap this link once on it: ${link}`,
+    '',
+    'Bids are in RM 500 steps and are subject to acceptance by Kansai Group. Please keep this link private.'
+  ].filter((l,i,arr)=>l!=='' || (i>0 && arr[i-1]!=='')).join('\n');
+}
 async function approveBidder(id){
-  if(!confirm('Have you verified this customer’s refundable deposit? Approve only after confirming payment.\n\nApproving makes this bidder’s offers public on the auction page.')) return false;
-  return setBidder(id,{status:'approved',deposit_confirmed:true,approved_at:new Date().toISOString()},'Approved. Use Send code on WhatsApp to give them their bidder code.');
+  const bd=bidders.find(x=>x.id===id);
+  if(!bd){ toast('Registration not found. Refresh the list first.'); return false; }
+  if(!confirm(`Have you verified this customer’s refundable deposit? Approve only after confirming payment, and only if the WhatsApp chat came from +${bd.phone}.\n\nApproving makes their offers public, lets them keep bidding instantly, and opens WhatsApp with their approval message.`)) return false;
+  const waiting=offersOf(bd).filter(isUnverified);
+  const msg=approvalMessage(bd, waiting);
+  // Open the WhatsApp tab during the click, so the browser does not block it.
+  let w=null; try { w=window.open('', '_blank'); if(w) w.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px;color:#444">Opening WhatsApp…</p>'; } catch(e){ w=null; }
+  const ok=await setBidder(id,{status:'approved',deposit_confirmed:true,approved_at:new Date().toISOString()},'Approved. Their offers are live. Send the WhatsApp message that just opened.');
+  const url=`https://wa.me/${digits(bd.phone)}?text=${encodeURIComponent(msg)}`;
+  if(ok){ if(w && !w.closed){ try { w.opener=null; w.location.href=url; } catch(e){ window.open(url,'_blank'); } } else { toast('Approved. Pop-up blocked: use “Resend approval on WhatsApp”.',8000); } }
+  else if(w){ try{ w.close(); }catch(e){} }
+  return ok;
 }
 
 // Owner-confirmed removal works for every registration. Its offers are removed

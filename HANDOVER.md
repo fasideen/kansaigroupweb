@@ -14,6 +14,13 @@
 
 ---
 
+> **Update 10 Dec 2026: register once, then bid directly** (branch `feature/direct-bidding`, migration `supabase/migrations/20261210000000_direct_bidding.sql`, **applied to production 10 Dec 2026** after a rolled-back dry run passed; also makes `place_bid` treat the earlier of two equal offers as the leader).
+> - **Problem:** an approved bidder whose device had no code went through the name/number form again. Every offer was saved unverified and opened WhatsApp again (seen with KG-000014).
+> - **Fix:** `submit_offer` returns the code to the device that creates a NEW registration. That device then uses the new `bid_with_code`: pending → unverified offer with no form and no WhatsApp; approved → `place_bid`, live at once.
+> - **Other devices:** the admin's "Send bidder link on WhatsApp" message carries `#code=…`. The page saves it and strips it from the URL before analytics. Staff should approve only when the WhatsApp chat comes from the registered number.
+
+> **Update 11 Dec 2026:** approve-and-notify in one click, collapsible New Auction form, deposit line, trust details, and an EN/BM/中文 switch (`auction-i18n.js`). `auction_public_stats()` is applied to production (aggregate count only). After creating functions, run `notify pgrst, 'reload schema'` if the API doesn't see them yet.
+
 ## 0. Ground rules (from the project owner)
 
 - Work on the **local** branch `feature/instant-offer-flow` in `/Users/rafaysyed/play_ground/kansai`. **It has not been pushed.** Do not push, open a PR or deploy without the owner's explicit go-ahead. If you work from another machine, ask the owner to approve a push first.
