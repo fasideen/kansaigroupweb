@@ -153,6 +153,13 @@
   .push-btns button:active { transform:scale(0.96); }
   .push-reset { margin-top:8px; font-size:12.5px; }
   @media (max-width:420px){ .push-btns { grid-template-columns:repeat(2,1fr); } }
+  .switch-row { text-align:center; margin-top:18px; }
+  .switch-row .link-btn { color:var(--muted); font-weight:500; font-size:12.5px; }
+  .wa-optional { display:block; text-align:center; margin-top:4px; }
+  .beat-btn.solo { justify-content:center; }
+  .status-banner.big { font-size:15px; padding:14px 16px; }
+  .lb-row.mine:not(.lead) { border-color:#16a34a; background:rgba(22,163,74,0.1); }
+  .lb-row.mine.lead { box-shadow:0 0 0 3px #16a34a, 0 8px 24px rgba(17,24,39,0.18); }
   .quick-bumps { display:flex; gap:8px; margin-top:8px; }
   .quick-bumps button { flex:1; padding:9px; border:1.5px solid var(--border); background:#fff; border-radius:8px; font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; color:var(--red); cursor:pointer; }
   .quick-bumps button:hover { border-color:var(--red); background:rgba(230,0,18,0.04); }
@@ -667,7 +674,7 @@ function renderPage(){
         <div class="c-l panel board" aria-label="Offer leaderboard">
           <div class="board-head">
             <div><div class="board-title">${closed?tr('board_final'):tr('board_title')}</div><div class="board-sub">${tr('board_sub')}${closed?'':tr('board_sub_live')}</div></div>
-            ${closed?'':`<span class="board-live"><i></i>${tr('live')}</span>`}
+            ${closed||upcoming?'':`<span class="board-live"><i></i>${tr('live')}</span>`}
           </div>
           <div class="chips" id="boardChips"></div>
           <div id="feedList"></div>
@@ -692,6 +699,7 @@ function renderPage(){
       <div class="slider" id="moreSlider"></div>
     </section>
 
+    ${bidderCode?`<div class="switch-row"><button type="button" class="link-btn" onclick="switchNumber()">${tr('switch_link')}</button></div>`:''}
     <div class="disclaimer">
       ${tr('disclaimer')} <a href="auction-terms.html" style="text-decoration:underline">${tr('terms')}</a> · <a href="auction-privacy.html" style="text-decoration:underline">${tr('privacy')}</a>
     </div>
@@ -728,6 +736,9 @@ function renderBidStatus(){
     return;
   }
   const p = currentPrice(), closed = isClosed(), live = mineIsLive(mine);
+  const myTop = Math.max(...(mine.amounts || [mine.amount]).map(Number));
+  if(!closed && live && iLead()){ setHTML(el, `<div class="status-banner win big"><span>${tr('st_lead', rm(myTop))}</span></div>`); return; }
+  if(!closed && live && p > myTop && isLiveBidder()){ setHTML(el, `<div class="status-banner out big"><span>${tr('st_outbid', rm(myTop), rm(p))}</span><button type="button" onclick="openModal()">${tr('raise_to', rm(nextMinimumOffer()))}</button></div>`); return; }
   let cls = 'pending', txt;
   if(closed) txt = tr('st_closed', rm(mine.amount));
   else if(p > mine.amount){ cls = 'out'; txt = tr('st_outbid', rm(mine.amount), rm(p)); }
@@ -859,8 +870,8 @@ function trackBoardEvents(sorted){
     const leader = sorted[0];
     if(leader && leader.id!==lastLeaderId && !seenBidIds.has(leader.id)){
       const mine = myOffer();
-      if(mine && Number(leader.amount)===Number(mine.amount)) liveToast(tr('toast_lead', rm(leader.amount)), 'win');
-      else if(mineIsLive(mine) && Number(leader.amount)>Number(mine.amount)) liveToast(tr('toast_outbid', rm(leader.amount)), 'out');
+      if(isMyAmount(leader.amount)) liveToast(tr('toast_lead', rm(leader.amount)), 'win');
+      else if(mine && sorted.some(b=>isMyAmount(b.amount))) liveToast(tr('toast_outbid', rm(leader.amount)), 'out');
       else liveToast(tr('toast_new_lead', rm(leader.amount)), 'lead');
     }
   }
@@ -869,14 +880,14 @@ function trackBoardEvents(sorted){
 function renderChips(sorted){
   const el = document.getElementById('boardChips'); if(!el) return;
   const chips = [], now = Date.now();
-  const lastHour = isClosed() ? 0 : sorted.filter(b=>now-new Date(b.created_at).getTime() < 36e5).length;
+  const lastHour = (isClosed() || isUpcoming()) ? 0 : sorted.filter(b=>now-new Date(b.created_at).getTime() < 36e5).length;
   if(lastHour>=2) chips.push(`<span class="chip hot">${tr('chip_hot', lastHour)}</span>`);
   else if(lastHour===1) chips.push(`<span class="chip warm">${tr('chip_warm')}</span>`);
   const people = new Set(sorted.map(b=>b.bidder_label||b.id)).size;
   if(people>=2) chips.push(`<span class="chip hot">${tr('chip_battle', people)}</span>`);
   if(sorted.length) chips.push(`<span class="chip">${tr('chip_count', sorted.length)}</span>`);
   if(sorted.length) chips.push(`<span class="chip">${tr('chip_above', rm(Number(sorted[0].amount)-Number(auction.starting_price||0)))}</span>`);
-  if(!isClosed() && auction.deadline){
+  if(!isClosed() && !isUpcoming() && auction.deadline){
     const left = new Date(auction.deadline).getTime()-now;
     if(left>0 && left<6e5) chips.push(`<span class="chip urgent">${tr('chip_final')}</span>`);
     else if(left>0 && left<36e5) chips.push(`<span class="chip warm">${tr('chip_soon')}</span>`);
@@ -906,7 +917,7 @@ function renderFeed(){
 
   const rows = sorted.map((b,i)=>{
     const label = b.bidder_label || 'Bidder';
-    const isMine = mine && Number(b.amount)===Number(mine.amount);
+    const isMine = isMyAmount(b.amount);
     const isNew = !closed && newBidAt[b.id] && now-newBidAt[b.id] < 60000;
     const animate = isNew && !animatedIds.has(b.id);   // play the entrance once, keep the New tag for a minute
     if(animate) animatedIds.add(b.id);
@@ -917,7 +928,7 @@ function renderFeed(){
     return `<div class="lb-row${lead?' lead':''}${isMine?' mine':''}${animate?' fresh':''}">
       ${rankBadge(i)}
       <div class="lb-who">
-        <div class="lb-name">${esc(label)}${isMine?`<span class="tag you">${tr('tag_you')}</span>`:''}${isNew?`<span class="tag new">${tr('tag_new')}</span>`:''}${lead&&!closed?`<span class="tag crown">${tr('tag_leader')}</span>`:''}</div>
+        <div class="lb-name">${isMine?`<strong>${tr('you_name')}</strong>`:esc(label)}${isMine?`<span class="tag you">${lead?tr('tag_you_lead'):tr('tag_you')}</span>`:''}${isNew?`<span class="tag new">${tr('tag_new')}</span>`:''}${lead&&!closed?`<span class="tag crown">${tr('tag_leader')}</span>`:''}</div>
         <div class="lb-sub">${sub}</div>
       </div>
       <div class="lb-amt">RM ${rm(b.amount)}</div>
@@ -945,15 +956,15 @@ function renderBoardCta(sorted){
   if(isClosed()){ setHTML(el,''); return; }
   const next = nextMinimumOffer();
   const mine = myOffer();
-  const leading = mine && sorted[0] && Number(sorted[0].amount)===Number(mine.amount);
+  const leading = sorted[0] && isMyAmount(sorted[0].amount);
   if(leading){ setHTML(el, `<div class="cta-note win">${tr('cta_leading')}</div>`); return; }
   if(isPendingBidder()){ setHTML(el, `<div class="cta-note">${tr('cta_pending', rm(DEPOSIT_RM))}</div>`); return; }
   if(isUpcoming()){
     setHTML(el, isLiveBidder() ? `<div class="cta-note win">${tr('cta_ready')}</div>`
-      : `<button type="button" class="beat-btn" onclick="openModal()"><span>${tr('cta_register')}</span><strong>RM ${rm(DEPOSIT_RM)} ${tr('cta_deposit')}</strong></button>`);
+      : `<button type="button" class="beat-btn solo" onclick="openModal()"><span>${tr('cta_register')}</span></button>`);
     return;
   }
-  if(!isLiveBidder()){ setHTML(el, `<button type="button" class="beat-btn" onclick="openModal()"><span>${tr('cta_register_live')}</span><strong>RM ${rm(DEPOSIT_RM)} ${tr('cta_deposit')}</strong></button>`); return; }
+  if(!isLiveBidder()){ setHTML(el, `<button type="button" class="beat-btn solo" onclick="openModal()"><span>${tr('cta_register')}</span></button>`); return; }
   setHTML(el, `<button type="button" class="beat-btn" onclick="openModal()">
       <span>${sorted.length ? tr('cta_beat') : tr('cta_open_bidding')}</span><strong>RM ${rm(next)}</strong>
     </button>`);
@@ -1150,7 +1161,14 @@ let bidSel = 0;                // the amount chosen with the push buttons
 
 function offerer(){ const o = readStore(OFFERER_KEY); return o && o.name && o.phone ? o : null; }
 function myOffer(){ const m = readStore(MY_OFFERS_KEY) || {}; return auction ? m[auction.id] || null : null; }
-function saveMyOffer(rec){ const m = readStore(MY_OFFERS_KEY) || {}; m[auction.id] = rec; writeStore(MY_OFFERS_KEY, m); }
+function saveMyOffer(rec){
+  const m = readStore(MY_OFFERS_KEY) || {};
+  const prev = m[auction.id];
+  const amounts = ((prev && prev.amounts) || (prev ? [prev.amount] : [])).concat([rec.amount]).slice(-50);
+  m[auction.id] = Object.assign({}, rec, {amounts});
+  writeStore(MY_OFFERS_KEY, m);
+}
+function isMyAmount(amount){ const mine = myOffer(); if(!mine) return false; return (mine.amounts || [mine.amount]).some(a=>Number(a)===Number(amount)); }
 
 function setModal(html){ document.getElementById('modalInner').innerHTML = html; }
 function modalErr(msg, waUrl){
@@ -1198,7 +1216,7 @@ function iLead(){
   const mine = myOffer();
   if(!mine || !bids.length) return false;
   const top = [...bids].sort(byRank)[0];
-  return Number(top.amount)===Number(mine.amount);
+  return isMyAmount(top.amount);
 }
 
 function stepsHTML(active){
@@ -1242,7 +1260,7 @@ function depositMessage(name, phone, ref){
     .concat(['Listing: '+pageUrl(), 'Agreed to Auction Terms '+TERMS_VERSION, '', 'Please send me the details to pay the RM '+rm(DEPOSIT_RM)+' refundable deposit.'])
     .join('\n');
 }
-function registeredHTML(name, phone, ref, opened){
+function registeredHTML(name, phone, ref){
   const url = waHref(depositMessage(name, phone, ref));
   return `
     ${headHTML(tr('rd_title'))}
@@ -1251,11 +1269,11 @@ function registeredHTML(name, phone, ref, opened){
       <div class="od-car">${esc(name)}</div>
       ${ref?`<div class="od-ref">${tr('s_reference')} <strong>${esc(ref)}</strong></div>`:''}
     </div>
-    <p class="od-lead">${opened ? tr('rd_opened', rm(DEPOSIT_RM)) : tr('rd_send', rm(DEPOSIT_RM))}</p>
-    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${opened?tr('s_wa_again'):tr('rd_wa')}</a>
+    <p class="od-lead">${tr('rd_contact', esc(showPhone(phone)), rm(DEPOSIT_RM))}</p>
     ${stepsHTML(1)}
-    <p class="modal-consent">${tr('rd_after')}</p>
-    <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>`;
+    <button type="button" class="modal-submit full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>
+    <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>
+    <p class="modal-consent">${tr('rd_after')}</p>`;
 }
 function pendingHTML(){
   const me = offerer();
@@ -1263,16 +1281,16 @@ function pendingHTML(){
   const url = waHref(depositMessage(name, me ? me.phone : '', null));
   return `
     ${headHTML(tr('pd_title'))}
-    <div class="known-bidder-bar neutral"><div>${tr('m_bidding_as')} <strong>${esc(name)}</strong><br><span class="kb-sub">${tr('pd_sub', rm(DEPOSIT_RM))}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>
+    <div class="known-bidder-bar neutral"><div>${tr('m_bidding_as')} <strong>${esc(name)}</strong><br><span class="kb-sub">${tr('pd_sub', rm(DEPOSIT_RM))}</span></div></div>
     <p class="od-lead" style="text-align:left">${tr('pd_body', rm(DEPOSIT_RM))}</p>
-    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_wa')}</a>
     ${stepsHTML(1)}
-    <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
+    <button type="button" class="modal-submit full" onclick="closeModal()">${tr('close')}</button>
+    <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>`;
 }
 function readyHTML(){
   return `
     ${headHTML(tr('rdy_title'))}
-    <div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('rdy_sub')}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>
+    <div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('rdy_sub')}</span></div></div>
     <p class="od-lead" style="text-align:left">${tr('rdy_body', esc(opensText()))}</p>
     ${stepsHTML(3)}
     <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
@@ -1282,7 +1300,7 @@ function bidPanelHTML(){
   return `
     ${headHTML(tr('m_title_bid'))}
     ${carStripHTML()}
-    <div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('m_instant')}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>
+    <div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('m_instant')}</span></div></div>
     <div class="push-box${leading?' leading':''}">
       <div class="push-lbl">${tr('m_your_bid')}</div>
       <div class="push-amt bebas" id="bidAmount" aria-live="polite"><small>RM</small> ${rm(bidSel)}</div>
@@ -1340,6 +1358,11 @@ function showOfferForm(){
 function showRegister(){ setModal(registerHTML()); focusFirst(); }
 function showCodeScreen(){ setModal(codeHTML()); focusFirst(); }
 function notYou(){ forgetBidder(); showRegister(); }
+// Signing out is deliberate: a link at the foot of the page, with a confirmation.
+function switchNumber(){
+  if(!confirm(tr('switch_confirm'))) return;
+  forgetBidder(); renderPage(); startTimer(); updateCtas();
+}
 function fieldOk(id){ const e=document.getElementById(id+'Err'); if(e){ e.textContent=''; e.classList.remove('show'); } const i=document.getElementById(id); if(i) i.removeAttribute('aria-invalid'); clearErr(); }
 function fieldBad(id,msg){ const e=document.getElementById(id+'Err'); if(e){ e.textContent=msg; e.classList.add('show'); } const i=document.getElementById(id); if(i){ i.setAttribute('aria-invalid','true'); } }
 
@@ -1460,21 +1483,17 @@ async function submitRegistration(){
   if(bad){ const first = document.querySelector('#modalInner [aria-invalid="true"]'); if(first) first.focus(); return; }
   const btn = document.getElementById('regBtn');
   submittingBid = true; btn.disabled = true; btn.textContent = tr('m_sending');
-  const popup = openPending();
   try {
     const d = await registerRpc(name, phone);
     if(!d || d.ok!==true) throw new Error('No registration confirmation received.');
     writeStore(OFFERER_KEY, {name, phone, terms:TERMS_VERSION});
     kgTrack('register_submit', auction.id);
-    if(d.existing && d.status==='approved'){ closePopup(popup); setModal(alreadyHTML(name, phone)); return; }
+    if(d.existing && d.status==='approved'){ setModal(alreadyHTML(name, phone)); return; }
     if(d.code) setBidderCode(d.code, {ok:true, name, status:d.status, can_bid:!!d.can_bid});
     writeStore(STATUS_KEY, d.status);
-    const opened = routePopup(popup, waHref(depositMessage(name, phone, d.reference)));
-    if(opened) kgTrack('whatsapp', auction.id);
-    setModal(registeredHTML(name, phone, d.reference, opened));
+    setModal(registeredHTML(name, phone, d.reference));
     renderBidStatus(); updateCtas();
   } catch(error){
-    closePopup(popup);
     console.error(error);
     if(error && error.code==='P0001' && /cannot (register|make offers)/i.test(error.message||'')){ setModal(blockedHTML()); return; }
     modalErr(error && error.code==='P0001' ? error.message : tr('e_reg'), waHref(depositMessage(name, phone, null)));

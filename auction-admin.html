@@ -578,10 +578,10 @@ function approvalMessage(b, offers){
   const link=(b.registration_auction_id ? new URL('auction-car.html?id='+encodeURIComponent(b.registration_auction_id),location.href).href : new URL('auctions.html',location.href).href)+'#code='+encodeURIComponent(b.code);
   const live=offers.map(x=>{ const a=auctionsById[x.auction_id]; return `RM ${rm(x.amount)}${a?' on the '+a.car_name:''}`; });
   return [
-    `Hi ${b.name}, good news: your RM 500 refundable deposit is confirmed and you are now an approved bidder with Kansai Group (Bidder #${b.registration_number}).`,
+    `Hi ${b.name}, good news: your RM 500 refundable deposit is confirmed and you are now an approved bidder with Kansai Group.`,
     live.length ? `Your offer of ${live.join(' and ')} is now live on the leaderboard.` : '',
     '',
-    'On the same phone, open the auction and tap Place a Bid once bidding is open, then push the price up with the +RM buttons. Your bids go live instantly. On the leaderboard you appear only as your bidder number.',
+    'On the same phone, open the auction and tap Place a Bid once bidding is open, then push the price up with the +RM buttons. Your bids go live instantly. On the leaderboard you appear as a short form of your name (e.g. Ahm***) and your own bids are marked YOU.',
     '',
     `Using a different phone? Tap this link once on it: ${link}`,
     '',
