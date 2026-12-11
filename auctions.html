@@ -176,12 +176,42 @@ window.onLangChange = function(){ paintStatic(); render(); };
 
 function esc(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function rm(n){ return Number(n||0).toLocaleString('en-MY',{maximumFractionDigits:0}); }
-function isClosed(a){ return a.status==='closed' || (a.deadline && new Date(a.deadline) <= new Date()); }
+// ── Server clock: phones are often seconds (or minutes) off. Measure the gap to the database clock
+// and run every countdown on server time. The database still decides when bids are accepted.
+let clockOffset = 0, clockRtt = Infinity;
+function serverNow(){ return Date.now() + clockOffset; }
+async function syncClock(){
+  let best = null;
+  for(let i=0;i<3;i++){
+    try {
+      const t0 = Date.now();
+      const {data, error} = await sb.rpc('server_now');
+      const t1 = Date.now();
+      if(error || !data) break;
+      const srv = new Date(data).getTime(); if(!Number.isFinite(srv)) break;
+      const rtt = t1 - t0, off = srv + rtt/2 - t1;
+      if(!best || rtt < best.rtt) best = {rtt, off};
+    } catch(e){ break; }
+  }
+  if(!best){
+    // Older database without server_now(): use this site's own Date header (to the second).
+    try {
+      const t0 = Date.now(); const r = await fetch(location.pathname+'?t='+t0, {method:'HEAD', cache:'no-store'}); const t1 = Date.now();
+      const d = new Date(r.headers.get('date')).getTime();
+      if(Number.isFinite(d)){ const off = d + 500 + (t1-t0)/2 - t1; if(Math.abs(off) > 1500) best = {rtt:t1-t0+1000, off}; }
+    } catch(e){}
+  }
+  if(best && (best.rtt <= clockRtt * 1.5 || Math.abs(best.off - clockOffset) > 1000)){ clockOffset = Math.round(best.off); clockRtt = best.rtt; }
+}
+syncClock();
+setInterval(syncClock, 60000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncClock(); });
+function isClosed(a){ return a.status==='closed' || (a.deadline && new Date(a.deadline).getTime() <= serverNow()); }
 function priceOf(a){ return Math.max(Number(topBid[a.id]||0), Number(a.starting_price)||0); }
 
 function countdown(dl){
   if(!dl) return {t:tr('cd_open'), soon:false};
-  const diff = new Date(dl).getTime() - Date.now();
+  const diff = new Date(dl).getTime() - serverNow();
   if(diff<=0) return {t:tr('cd_ended'), soon:false};
   const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60, s=Math.floor(diff/1e3)%60;
   if(d>0) return {t:`${d}${tr('d')} ${h}${tr('h')}`, soon:false};
@@ -194,7 +224,7 @@ function card(a){
   const photos = (a.photos||[]).map(p=>p&&p.url).filter(Boolean);
   const cover = photos[0] || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600';
   const n = bidCount[a.id]||0;
-  const soon = !closed && a.starts_at && new Date(a.starts_at) > new Date();
+  const soon = !closed && a.starts_at && new Date(a.starts_at).getTime() > serverNow();
   const cdTarget = soon ? a.starts_at : a.deadline;
   const cd = countdown(cdTarget);
   return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="auction-car.html?id=${esc(a.id)}">
@@ -265,7 +295,7 @@ async function load(){
 
 // tick countdowns every second; refresh data every 30s
 setInterval(()=>{
-  if(auctions.some(a=>((a.deadline && new Date(a.deadline)<=new Date()) || (a.starts_at && Math.abs(new Date(a.starts_at)-Date.now())<1000)) && document.querySelector(`[data-listing-id="${a.id}"]`)?.dataset.closed==='false')) render();
+  if(auctions.some(a=>((a.deadline && new Date(a.deadline).getTime()<=serverNow()) || (a.starts_at && Math.abs(new Date(a.starts_at)-serverNow())<1000)) && document.querySelector(`[data-listing-id="${a.id}"]`)?.dataset.closed==='false')) render();
   document.querySelectorAll('.cd[data-dl]').forEach(el=>{
     const c = countdown(el.dataset.dl);
     el.textContent = c.t; el.classList.toggle('soon', c.soon);

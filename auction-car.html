@@ -624,11 +624,41 @@ function topBidderLabel(){
 }
 // Before starts_at the listing is in its registration window: no bids yet.
 function opensAt(){ return auction && auction.starts_at ? new Date(auction.starts_at) : null; }
-function isUpcoming(){ const o = opensAt(); return !!(o && o.getTime() > Date.now() && !isClosed()); }
+// ── Server clock: phones are often seconds (or minutes) off. Measure the gap to the database clock
+// and run every countdown on server time. The database still decides when bids are accepted.
+let clockOffset = 0, clockRtt = Infinity;
+function serverNow(){ return Date.now() + clockOffset; }
+async function syncClock(){
+  let best = null;
+  for(let i=0;i<3;i++){
+    try {
+      const t0 = Date.now();
+      const {data, error} = await sb.rpc('server_now');
+      const t1 = Date.now();
+      if(error || !data) break;
+      const srv = new Date(data).getTime(); if(!Number.isFinite(srv)) break;
+      const rtt = t1 - t0, off = srv + rtt/2 - t1;
+      if(!best || rtt < best.rtt) best = {rtt, off};
+    } catch(e){ break; }
+  }
+  if(!best){
+    // Older database without server_now(): use this site's own Date header (to the second).
+    try {
+      const t0 = Date.now(); const r = await fetch(location.pathname+'?t='+t0, {method:'HEAD', cache:'no-store'}); const t1 = Date.now();
+      const d = new Date(r.headers.get('date')).getTime();
+      if(Number.isFinite(d)){ const off = d + 500 + (t1-t0)/2 - t1; if(Math.abs(off) > 1500) best = {rtt:t1-t0+1000, off}; }
+    } catch(e){}
+  }
+  if(best && (best.rtt <= clockRtt * 1.5 || Math.abs(best.off - clockOffset) > 1000)){ clockOffset = Math.round(best.off); clockRtt = best.rtt; }
+}
+syncClock();
+setInterval(syncClock, 60000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncClock(); });
+function isUpcoming(){ const o = opensAt(); return !!(o && o.getTime() > serverNow() && !isClosed()); }
 function phase(){ return isClosed() ? 'closed' : isUpcoming() ? 'upcoming' : 'live'; }
 function isClosed(){
   if(auction.status === 'closed') return true;
-  if(auction.deadline && new Date(auction.deadline) <= new Date()) return true;
+  if(auction.deadline && new Date(auction.deadline).getTime() <= serverNow()) return true;
   return false;
 }
 
@@ -936,14 +966,14 @@ function shareAuction(){
 let others = [], otherTop = {};
 function shortCd(dl){
   if(!dl) return tr('cd_open');
-  const diff = new Date(dl).getTime() - Date.now(); if(diff<=0) return tr('cd_ended');
+  const diff = new Date(dl).getTime() - serverNow(); if(diff<=0) return tr('cd_ended');
   const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60;
   return d>0 ? `${d}${tr('d')} ${h}${tr('h')}` : (h>0 ? `${h}${tr('h')} ${m}${tr('m')}` : `${m}${tr('m')}`);
 }
 async function loadOthers(){
   try {
     const data = await readAll(()=>sb.from('auctions').select('*').neq('id',auction.id).order('created_at',{ascending:false}).order('id'));
-    const now = new Date();
+    const now = new Date(serverNow());
     const nextOthers = (data||[]).filter(a=>a.status!=='closed' && (!a.deadline || new Date(a.deadline)>now))
       .sort((a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity)).slice(0,8);
     const ended = (data||[]).filter(a=>a.status==='closed' || (a.deadline && new Date(a.deadline)<=now))
@@ -1030,7 +1060,7 @@ function rankBadge(i){
   return i<3 ? `<span class="rk rk${i+1}" aria-label="Rank ${i+1}">${i+1}</span>` : `<span class="rk" aria-label="Rank ${i+1}">${i+1}</span>`;
 }
 function trackBoardEvents(sorted){
-  const now = Date.now(), ids = new Set(sorted.map(b=>b.id));
+  const now = serverNow(), ids = new Set(sorted.map(b=>b.id));
   if(seenBidIds){
     sorted.forEach(b=>{ if(!seenBidIds.has(b.id)) newBidAt[b.id] = now; });
     const leader = sorted[0];
@@ -1045,7 +1075,7 @@ function trackBoardEvents(sorted){
 }
 function renderChips(sorted){
   const el = document.getElementById('boardChips'); if(!el) return;
-  const chips = [], now = Date.now();
+  const chips = [], now = serverNow();
   const lastHour = (isClosed() || isUpcoming()) ? 0 : sorted.filter(b=>now-new Date(b.created_at).getTime() < 36e5).length;
   if(lastHour>=2) chips.push(`<span class="chip hot">${tr('chip_hot', lastHour)}</span>`);
   else if(lastHour===1) chips.push(`<span class="chip warm">${tr('chip_warm')}</span>`);
@@ -1064,7 +1094,7 @@ function renderChips(sorted){
 function renderFeed(){
   const list = document.getElementById('feedList');
   if(!list) return;
-  const closed = isClosed(), now = Date.now();
+  const closed = isClosed(), now = serverNow();
   const sorted = [...bids].sort(byRank);
   trackBoardEvents(sorted);
   renderChips(sorted);
@@ -1150,7 +1180,7 @@ function liveToast(msg, kind){
 }
 
 function timeAgo(ts){
-  const diff = Math.floor((Date.now()-new Date(ts).getTime())/1000);
+  const diff = Math.floor((serverNow()-new Date(ts).getTime())/1000);
   if(diff<60) return tr('just_now');
   if(diff<3600) return tr('m_ago', Math.floor(diff/60));
   if(diff<86400) return tr('h_ago', Math.floor(diff/3600));
@@ -1258,7 +1288,7 @@ function startTimer(){
   function tick(){
     const tEl=document.getElementById('timer'); if(!tEl) return;
     const target = soon ? opensAt() : new Date(auction.deadline);
-    const diff=target.getTime()-Date.now();
+    const diff=target.getTime()-serverNow();
     if(diff<=0){
       clearInterval(timerInterval); timerInterval=null;
       if(soon){ endedState=null; liveToast(tr('toast_open'), 'lead'); playSound('start'); refreshAuction().then(()=>{ if(document.getElementById('bidModal').classList.contains('open') && bidderInfo) showOfferForm(); }); }

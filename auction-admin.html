@@ -99,6 +99,15 @@
   .tbl-wrap .bids-table { margin-top:0; min-width:520px; }
   @media (max-width:600px) { .app { padding:16px 12px 48px; } .row2, .row3 { grid-template-columns:1fr; } .card { padding:16px; } .link-box { min-width:0; flex-basis:100%; } .auction-actions .btn { flex:1; } }
   .toast.show { opacity:1; }
+  .reg-alert { position:fixed; top:78px; right:16px; z-index:210; width:min(440px, calc(100vw - 32px)); background:#fff; border:2px solid var(--red); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,0.25); padding:14px 16px; animation:raIn .35s ease-out; }
+  @keyframes raIn { from { transform:translateY(-16px); opacity:0; } to { transform:none; opacity:1; } }
+  .ra-head { display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--red); font-size:14px; margin-bottom:8px; }
+  .ra-x { border:none; background:none; font-size:22px; line-height:1; cursor:pointer; color:var(--muted); }
+  .ra-row { border-top:1px solid var(--border); padding:10px 0 4px; }
+  .ra-name { font-weight:700; font-size:15px; } .ra-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .ra-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .pending-top { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:205; background:var(--red); color:#fff; border:none; border-radius:20px; padding:8px 16px; font-weight:700; font-size:13px; cursor:pointer; box-shadow:0 6px 18px rgba(230,0,18,0.35); }
+  @media (max-width:700px) { .pending-top { top:auto; bottom:16px; } }
 </style>
 </head>
 <body>
@@ -117,6 +126,8 @@
 </div>
 
 <div class="app" id="app">
+<div class="reg-alert" id="regAlert" role="alert" hidden></div>
+<button type="button" class="pending-top" id="pendingTop" onclick="reviewPending()" hidden></button>
   <div class="top">
     <div class="brand">
       <div class="brand-mark">KG</div>
@@ -200,6 +211,7 @@
       <h3 style="margin:0;">Auctions &amp; Bids <span id="liveStat" class="live-stat off">● Connecting…</span></h3>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-ghost btn-sm" id="soundBtn" onclick="toggleSound()">🔔 Sound on</button>
+        <button class="btn btn-ghost btn-sm" id="notifBtn" onclick="enableDesktopAlerts()" hidden>Desktop alerts</button>
         <button class="btn btn-ghost btn-sm" onclick="loadAuctions()">Refresh now</button>
       </div>
     </div>
@@ -533,15 +545,53 @@ function offersOf(bidder){
 }
 function registrationRef(b){ return b.registration_number ? 'KG-'+String(b.registration_number).padStart(6,'0') : 'Existing registration'; }
 let bidders = [], bidderFilter = 'pending', knownBidders = null;
+function depositMessageFor(b){ return `Hi ${b.name}, thank you for registering with Kansai Group. Your reference is ${registrationRef(b)}. To bid, please pay the RM 500 refundable deposit (one time, covers every auction). It is refunded in full if you don't win, and the winner's deposit goes toward the car. Our bank details follow in the next message. Please send your receipt in this chat and we will approve you right away.`; }
+
+// ── New-registration alert: stays on screen until staff deal with it ──
+let regAlerts = [];
+function showRegAlert(fresh){
+  fresh.forEach(b=>{ if(!regAlerts.some(x=>x.id===b.id)) regAlerts.unshift(b); });
+  regAlerts = regAlerts.filter(b=>bidders.some(x=>x.id===b.id && x.status==='pending')).slice(0,5);
+  renderRegAlert();
+  regChime();
+  if(document.hidden && 'Notification' in window && Notification.permission==='granted'){
+    try { new Notification('New bidder waiting for approval', {body: fresh.map(b=>b.name+' (+'+b.phone+')').join(', '), tag:'kg-reg'}); } catch(e){}
+  }
+}
+function renderRegAlert(){
+  const el = document.getElementById('regAlert'); if(!el) return;
+  regAlerts = regAlerts.filter(b=>bidders.some(x=>x.id===b.id && x.status==='pending'));
+  if(!regAlerts.length){ el.hidden = true; el.innerHTML=''; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="ra-head"><strong>New registration${regAlerts.length>1?'s':''} waiting for approval</strong><button type="button" class="ra-x" onclick="dismissRegAlert()" aria-label="Dismiss">×</button></div>`
+    + regAlerts.map(b=>{ const a = auctionsById[b.registration_auction_id];
+      return `<div class="ra-row"><div><div class="ra-name">${esc(b.name)}</div><div class="ra-sub">+${esc(b.phone)} · ${esc(registrationRef(b))}${a?' · '+esc(a.car_name):''} · ${new Date(b.created_at).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</div></div>
+        <div class="ra-btns"><a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMessageFor(b))}">Discuss deposit on WhatsApp</a><button type="button" class="btn btn-ghost btn-sm" onclick="reviewPending()">Review</button></div></div>`; }).join('');
+}
+function dismissRegAlert(){ regAlerts = []; renderRegAlert(); }
+function reviewPending(){ setBidderFilter('pending'); const h=document.getElementById('bidderList'); if(h) h.scrollIntoView({behavior:'smooth', block:'start'}); }
+function renderPendingTop(){
+  const n = bidders.filter(b=>b.status==='pending').length;
+  const el = document.getElementById('pendingTop');
+  if(el){ el.hidden = !n; el.textContent = n+' waiting for approval'; }
+  pendingCount = n; setTitleBadge();
+}
+function enableDesktopAlerts(){
+  if(!('Notification' in window)){ toast('This browser does not support desktop alerts.'); return; }
+  Notification.requestPermission().then(p=>{ toast(p==='granted'?'Desktop alerts are on. You will be alerted even when this tab is in the background.':'Desktop alerts were not allowed in this browser.',5000); renderNotifBtn(); });
+}
+function renderNotifBtn(){ const b=document.getElementById('notifBtn'); if(b) b.hidden = !('Notification' in window) || Notification.permission==='granted'; }
+
 async function loadBidders(){
   const data=await readAll(()=>sb.from('bidders').select('*').order('created_at',{ascending:false}).order('id'));
   bidders = data || [];
   if(knownBidders){
     const fresh = bidders.filter(b=>!knownBidders.has(b.id));
-    if(fresh.length){ toast(`New bidder awaiting approval: ${fresh[0].name}${fresh.length>1?' (+'+(fresh.length-1)+' more)':''}`, 7000); newBidCount += fresh.length; setTitleBadge(); beep(); }
+    const freshPending = fresh.filter(b=>b.status==='pending');
+    if(freshPending.length){ newBidCount += freshPending.length; showRegAlert(freshPending); }
   }
   knownBidders = new Set(bidders.map(b=>b.id));
-  renderBidders();
+  renderBidders(); renderPendingTop(); renderRegAlert();
 }
 function setBidderFilter(f){ bidderFilter = f; renderBidders(); }
 function renderBidders(){
@@ -558,7 +608,7 @@ function renderBidders(){
   box.innerHTML = list.map(b=>{
     const when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const msg=approvalMessage(b, []);
-    const depositMsg=`Hi ${b.name}, thank you for registering with Kansai Group. Your reference is ${registrationRef(b)}. To bid, please pay the RM 500 refundable deposit (one time, covers every auction). It is refunded in full if you don't win, and the winner's deposit goes toward the car. Our bank details follow in the next message. Please send your receipt in this chat and we will approve you right away.`;
+    const depositMsg=depositMessageFor(b);
     let btns = '';
     if(b.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMsg)}">Discuss deposit on WhatsApp</a><button class="btn btn-sm" onclick="approveBidder('${b.id}')">Approve &amp; notify on WhatsApp</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
     else if(b.status==='approved') btns = `${b.deposit_confirmed?`<a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(msg)}">Resend approval on WhatsApp</a>`:''}<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{deposit_confirmed:${!b.deposit_confirmed}})">${b.deposit_confirmed?'Deposit not received':'Mark deposit received'}</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
@@ -669,14 +719,40 @@ function setLive(ok){
   if(ok){ el.className='live-stat'; el.textContent='● Live · updated '+new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
   else { el.className='live-stat off'; el.textContent='● Reconnecting…'; }
 }
-function setTitleBadge(){ document.title = newBidCount ? `(${newBidCount}) New alert · Auction Manager` : BASE_TITLE; }
+let pendingCount = 0;
+function setTitleBadge(){
+  const parts = [];
+  if(pendingCount) parts.push(`(${pendingCount} waiting)`);
+  if(newBidCount) parts.push(`${newBidCount} new`);
+  document.title = parts.length ? parts.join(' ')+' · Auction Manager' : BASE_TITLE;
+}
 function renderSoundBtn(){ const b=document.getElementById('soundBtn'); if(b) b.textContent = soundOn ? '🔔 Sound on' : '🔕 Sound off'; }
 function toggleSound(){ soundOn=!soundOn; try{ localStorage.setItem('kgSound', soundOn?'on':'off'); }catch(e){} renderSoundBtn(); if(soundOn) beep(); }
+let staffAudio = null;
+function staffCtx(){
+  const C = window.AudioContext || window.webkitAudioContext; if(!C) return null;
+  if(!staffAudio){ try { staffAudio = new C(); } catch(e){ return null; } }
+  if(staffAudio.state==='suspended') staffAudio.resume().catch(()=>{});
+  return staffAudio;
+}
+document.addEventListener('pointerdown', ()=>{ if(soundOn) staffCtx(); }, {passive:true});
+// Registration alert: a rising three-note call, played twice, louder than the bid beep.
+function regChime(){
+  if(!soundOn) return;
+  const c = staffCtx(); if(!c) return;
+  const t0 = c.currentTime + 0.02;
+  [0, 0.9].forEach(rep=>[659, 880, 1175].forEach((f,i)=>{
+    const o = c.createOscillator(), g = c.createGain(), at = t0 + rep + i*0.16;
+    o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.35, at+0.02); g.gain.exponentialRampToValueAtTime(0.0001, at+0.4);
+    o.start(at); o.stop(at+0.45);
+  }));
+}
 function beep(){
   if(!soundOn) return;
   try {
-    const C = window.AudioContext || window.webkitAudioContext; if(!C) return;
-    const c = new C(), o = c.createOscillator(), g = c.createGain();
+    const c = staffCtx(); if(!c) return;
+    const o = c.createOscillator(), g = c.createGain();
     o.connect(g); g.connect(c.destination); o.frequency.value = 880;
     g.gain.setValueAtTime(0.0001, c.currentTime);
     g.gain.exponentialRampToValueAtTime(0.15, c.currentTime+0.02);
@@ -701,6 +777,7 @@ function startLiveUpdates(){
   if(liveTimer) return;
   renderSoundBtn();
   liveTimer = setInterval(()=>loadAuctions(true), 10000);
+  renderNotifBtn();
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ newBidCount=0; setTitleBadge(); loadAuctions(true); } });
   window.addEventListener('focus', ()=>{ newBidCount=0; setTitleBadge(); });
   // Instant updates too, when Realtime is switched on for the bids table in Supabase (polling covers it otherwise)
