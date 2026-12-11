@@ -179,6 +179,10 @@
       disclaimer: "This auction is operated by Kansai Group Malaysia. Bids are offers to purchase and are subject to acceptance by Kansai Group. Only registered bidders with a confirmed deposit can bid.",
       al_sub: "Register once with your name and WhatsApp number, pay a RM 500 refundable deposit, then push the price up when bidding opens.",
       al_view_offer: "View &amp; Bid",
+      price_current: "Current highest bid", price_final: "Highest bid", m_current: "Current highest bid", sb_highest: "Highest bid",
+      n_verified: function (n) { return n === 1 ? 'bid' : 'bids'; },
+      chip_count: function (n) { return n + (n === 1 ? ' bid' : ' bids'); }, chip_hot: "🔥 {0} bids in the last hour", chip_warm: "New bid in the last hour",
+      winner_label: "Highest bid from", winner_amount: "Highest bid: RM {0}", be_open_title: "Bidding is open", be_open_sub: "Be the first on the board. The opening bid is <strong>RM {0}</strong>.",
       al_soon: "Opens in",
       al_opens: "Registration open"
     },
