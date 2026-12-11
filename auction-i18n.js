@@ -215,6 +215,7 @@
       not_sold_sub: "Bidding closed at RM {0}, below the seller’s price. You can still make an offer on WhatsApp.",
       not_sold_btn: "Make an offer on WhatsApp",
       al_not_sold: "Ended · Not sold",
+      snd_on: "🔊 Sound on", snd_off: "🔇 Sound off", snd_tap: "🔈 Tap for sound",
       u_ms: "MS",
       winner_note: "All bids are subject to acceptance by Kansai Group. Our team will WhatsApp the winning bidder to arrange the handover.",
       raise_to: "Beat it: RM {0}",
@@ -413,6 +414,7 @@
       not_sold_sub: "Bidaan ditutup pada RM {0}, di bawah harga penjual. Anda masih boleh membuat tawaran di WhatsApp.",
       not_sold_btn: "Buat tawaran di WhatsApp",
       al_not_sold: "Tamat · Tidak terjual",
+      snd_on: "🔊 Bunyi hidup", snd_off: "🔇 Bunyi mati", snd_tap: "🔈 Ketik untuk bunyi",
       u_ms: "MS",
       al_n_offers: function (n) { return n + ' bidaan'; },
       al_note: "Bidaan ialah tawaran untuk membeli dan tertakluk kepada penerimaan Kansai Group Malaysia. Harga yang dipaparkan hanya termasuk bidaan daripada pembida yang diluluskan. Kami berhak menerima atau menolak sebarang bidaan."
@@ -609,6 +611,7 @@
       not_sold_sub: "竞拍以 RM {0} 结束，低于卖家价格。您仍可通过 WhatsApp 出价。",
       not_sold_btn: "通过 WhatsApp 出价",
       al_not_sold: "已结束 · 未售出",
+      snd_on: "🔊 声音开", snd_off: "🔇 声音关", snd_tap: "🔈 点击开启声音",
       u_ms: "毫秒",
       al_n_offers: function (n) { return n + ' 个出价'; },
       al_note: "出价为购买要约，须经 Kansai Group Malaysia 接受。显示的价格仅包括已审核竞拍者的出价。我们保留接受或拒绝任何出价的权利。"

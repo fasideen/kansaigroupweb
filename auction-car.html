@@ -468,6 +468,9 @@
   .timer.last .timer-seg.big { min-width:170px; }
   @media (max-width:860px) { #timerZone .timer.last .timer-seg.big { min-width:118px; } #timerZone .timer-seg.wide .timer-num { font-size:16px; } }
   @media (max-width:860px) { body.has-bidbar #boardCta { display:none; } }
+  .board-r { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .snd-btn { border:1px solid var(--border); background:#fff; color:var(--ink); border-radius:20px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .snd-btn.off { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -533,6 +536,7 @@ let auction = null;
 let bids = [];
 let photos = [];
 let curPhoto = 0;
+let lastBeepSec = -1;
 let timerInterval = null;
 let pollInterval = null;
 
@@ -746,7 +750,7 @@ function renderPage(){
         <div class="c-l panel board" aria-label="Bid leaderboard">
           <div class="board-head">
             <div><div class="board-title">${closed?tr('board_final'):tr('board_title')}</div><div class="board-sub">${tr('board_sub')}${closed?'':tr('board_sub_live')}</div></div>
-            ${closed||upcoming?'':`<span class="board-live"><i></i>${tr('live')}</span>`}
+            <div class="board-r">${closed?'':`<button type="button" class="snd-btn" id="sndBtn" onclick="toggleSound()" aria-pressed="${soundOn}">${soundLabel()}</button>`}${closed||upcoming?'':`<span class="board-live"><i></i>${tr('live')}</span>`}</div>
           </div>
           <div class="chips" id="boardChips"></div>
           <div id="feedList"></div>
@@ -863,6 +867,62 @@ function renderStickyBar(){
       <button type="button" id="stickyBtn" onclick="openModal()">${ctaLabel(true)}</button>`;
 }
 
+// ── Auction sounds: made in the browser (no audio files). Phones only allow sound after a tap,
+// so the first tap anywhere on the page switches it on. The bidder can mute it; the choice is remembered.
+const SOUND_KEY = 'kansaiSound';
+let audioCtx = null, soundOn = true;
+try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch(e){}
+function actx(){
+  if(!audioCtx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; try { audioCtx = new C(); } catch(e){ return null; } }
+  if(audioCtx.state === 'suspended') audioCtx.resume().then(syncSoundBtn, ()=>{});
+  return audioCtx;
+}
+document.addEventListener('pointerdown', ()=>{ if(soundOn) actx(); syncSoundBtn(); }, {passive:true});
+function soundReady(){ return soundOn && audioCtx && audioCtx.state === 'running'; }
+function soundLabel(){ return !soundOn ? tr('snd_off') : soundReady() ? tr('snd_on') : tr('snd_tap'); }
+function syncSoundBtn(){ const b = document.getElementById('sndBtn'); if(b){ b.textContent = soundLabel(); b.setAttribute('aria-pressed', soundOn); b.classList.toggle('off', !soundOn); } }
+function toggleSound(){
+  const wasReady = soundReady();
+  soundOn = !(soundOn && wasReady);   // a first tap when locked turns sound on rather than off
+  try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch(e){}
+  if(soundOn){ actx(); setTimeout(()=>{ syncSoundBtn(); playSound('bid'); }, 60); }
+  syncSoundBtn();
+}
+function tone(c, freq, at, dur, type, vol, toFreq){
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, at);
+  if(toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, at + dur);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol || 0.2, at + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + dur + 0.05);
+}
+function playSound(kind){
+  if(!soundReady() || document.hidden) return;
+  const c = audioCtx, t = c.currentTime + 0.01;
+  switch(kind){
+    case 'start':   // bidding opens: rising fanfare and a bell
+      [523, 659, 784, 1047].forEach((f,i)=>tone(c, f, t + i*0.12, 0.35, 'triangle', 0.22));
+      tone(c, 1047, t + 0.5, 1.4, 'sine', 0.25); tone(c, 1568, t + 0.5, 1.2, 'sine', 0.08);
+      break;
+    case 'bid':     // someone bid: bright double ding
+      tone(c, 1319, t, 0.18, 'sine', 0.22); tone(c, 1760, t + 0.11, 0.3, 'sine', 0.2);
+      break;
+    case 'mine':    // my bid is in: quick rising chime
+      [880, 1109, 1319].forEach((f,i)=>tone(c, f, t + i*0.07, 0.28, 'triangle', 0.2));
+      break;
+    case 'outbid':  // I've been outbid: falling alert
+      tone(c, 740, t, 0.22, 'square', 0.07, 520); tone(c, 620, t + 0.2, 0.3, 'square', 0.07, 410);
+      break;
+    case 'tick':    // final 10 seconds
+      tone(c, 1500, t, 0.06, 'square', 0.05);
+      break;
+    case 'end':     // hammer down: three knocks
+      [0, 0.28, 0.56].forEach(d=>tone(c, 180, t + d, 0.18, 'triangle', 0.35, 70));
+      break;
+  }
+}
+
 // ── Share / ask ──
 function shareAuction(){
   kgTrack('share', auction.id);
@@ -977,8 +1037,8 @@ function trackBoardEvents(sorted){
     if(leader && leader.id!==lastLeaderId && !seenBidIds.has(leader.id)){
       const mine = myOffer();
       if(isMyAmount(leader.amount)) liveToast(tr('toast_lead', rm(leader.amount)), 'win');
-      else if(mine && sorted.some(b=>isMyAmount(b.amount))) liveToast(tr('toast_outbid', rm(leader.amount)), 'out');
-      else liveToast(tr('toast_new_lead', rm(leader.amount)), 'lead');
+      else if(mine && sorted.some(b=>isMyAmount(b.amount))){ liveToast(tr('toast_outbid', rm(leader.amount)), 'out'); playSound('outbid'); }
+      else { liveToast(tr('toast_new_lead', rm(leader.amount)), 'lead'); playSound('bid'); }
     }
   }
   seenBidIds = ids; lastLeaderId = sorted[0] ? sorted[0].id : null;
@@ -1201,8 +1261,8 @@ function startTimer(){
     const diff=target.getTime()-Date.now();
     if(diff<=0){
       clearInterval(timerInterval); timerInterval=null;
-      if(soon){ endedState=null; liveToast(tr('toast_open'), 'lead'); refreshAuction().then(()=>{ if(document.getElementById('bidModal').classList.contains('open') && bidderInfo) showOfferForm(); }); }
-      else onAuctionEnded();
+      if(soon){ endedState=null; liveToast(tr('toast_open'), 'lead'); playSound('start'); refreshAuction().then(()=>{ if(document.getElementById('bidModal').classList.contains('open') && bidderInfo) showOfferForm(); }); }
+      else { playSound('end'); onAuctionEnded(); }
       return;
     }
     const d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,sec=Math.floor(diff/1000)%60;
@@ -1215,6 +1275,7 @@ function startTimer(){
     if(last) tEl.innerHTML=`<div class="timer-seg big"><div class="timer-num">${sec}<small>.${ms}</small></div><div class="timer-lbl">${tr('u_sec')}</div></div>`;
     else if(compact) tEl.innerHTML=`<div class="timer-seg wide"><div class="timer-num">${d>0?d+tr('d')+' ':''}${p2(h)}:${p2(m)}:${p2(sec)}<small class="ms">.${ms}</small></div></div>`;
     else tEl.innerHTML=(d>0?seg(d,tr('u_days')):'')+seg(h,tr('u_hrs'))+seg(m,tr('u_min'))+seg(sec,tr('u_sec'))+`<div class="timer-seg ms-seg"><div class="timer-num">${ms}</div><div class="timer-lbl">${tr('u_ms')}</div></div>`;
+    if(last && sec<10 && sec!==lastBeepSec){ lastBeepSec = sec; playSound('tick'); }
     const st=document.getElementById('stickyTime');
     if(st){
       st.textContent = last ? tr('sb_ends', sec+'.'+ms+tr('s')) : tr(soon?'sb_opens':'sb_ends', (d>0?d+tr('d')+' ':'')+(d>0||h>0?h+tr('h')+' ':'')+m+tr('m')+' '+p2(sec)+'.'+ms.slice(0,2)+tr('s'));
@@ -1691,6 +1752,7 @@ async function submitBid(fromBar){
     saveMyOffer({amount, at:new Date().toISOString(), saved:true, verified:data.verified===true});
     liveToast(tr('toast_lead', rm(amount)), 'win');
     bidInc = PUSH_STEPS[0];
+    playSound('mine');
     await refreshAuction();
     if(inModal && document.getElementById('bidAmount')) setModal(bidPanelHTML());
   } catch(error){
