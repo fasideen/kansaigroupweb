@@ -165,7 +165,7 @@ function kgTrack(event, auctionId){
       device:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop', referrer:ref.slice(0,100), path:location.pathname }).then(function(){},function(){});
   } catch(e){}
 }
-let auctions = [], topBid = {}, bidCount = {};
+let auctions = [], topBid = {}, bidCount = {}, soldMap = {};
 function paintStatic(){
   const set=(id,html)=>{ const e=document.getElementById(id); if(e) e.innerHTML=html; };
   set('navBack', tr('nav_site')); set('alBadge', tr('al_badge')); set('alH1', tr('al_h1')); set('alSub', tr('al_sub'));
@@ -199,7 +199,7 @@ function card(a){
   const cd = countdown(cdTarget);
   return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="auction-car.html?id=${esc(a.id)}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
-      <span class="tag ${closed?'tag-end':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?tr('al_closed'):soon?tr('al_opens'):'<i></i>'+tr('live')}</span>
+      <span class="tag ${closed?'tag-end':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):'<i></i>'+tr('live')}</span>
       ${photos.length>1?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
     </div>
     <div class="body">
@@ -249,7 +249,9 @@ async function load(){
       const nextBids=await readAll(()=>sb.from('public_bids').select('id,auction_id,amount').order('id'));
       nextBids.forEach(b=>{ nextCounts[b.auction_id]=(nextCounts[b.auction_id]||0)+1; nextTop[b.auction_id]=Math.max(nextTop[b.auction_id]||0,Number(b.amount)); });
     }
-    auctions=nextAuctions; topBid=nextTop; bidCount=nextCounts;
+    const closedIds=nextAuctions.filter(isClosed).map(a=>a.id), nextSold={};
+    if(closedIds.length){ try { const {data}=await sb.rpc('auction_results',{p_ids:closedIds}); (data||[]).forEach(r=>{ nextSold[r.auction_id]=r.sold; }); } catch(e){} }
+    auctions=nextAuctions; topBid=nextTop; bidCount=nextCounts; soldMap=nextSold;
     document.getElementById('listConnection').style.display='none';
     render();
     return true;

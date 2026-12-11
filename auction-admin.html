@@ -151,6 +151,7 @@
       <div class="hint" id="uploadStatus"></div>
     </div>
     <div class="field"><label>Starting Price (RM, duty-paid)</label><input type="number" class="mono" id="startPrice" placeholder="0"><div class="hint">The base price bidding starts from. Import duty and AP are already included.</div></div>
+    <div class="field"><label>🔒 Minimum Selling Price (RM, hidden)</label><input type="number" class="mono" id="reservePrice" placeholder="Optional"><div class="hint">Never shown to the public. If bidding ends below this price the auction is marked <strong>Not sold</strong> and buyers see "Not sold, make an offer on WhatsApp". Leave empty to sell to the highest bid.</div></div>
     <div class="field">
       <label>Additional Charges (optional)</label>
       <div id="extraLines"></div>
@@ -234,6 +235,7 @@ async function readAll(buildQuery){
 
 
 let extraLines = [];
+let reservesById={};
 let auctionsById = {}; // cache so Edit does not need to embed JSON in HTML
 
 function esc(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -366,6 +368,10 @@ async function saveAuction(){
   const startsVal = document.getElementById('startsAt').value;
   if(startsVal && !Number.isFinite(new Date(startsVal).getTime())){ toast('Choose a valid start time, or leave it empty to open bidding now.'); return; }
   if(startsVal && deadlineVal && new Date(startsVal)>=new Date(deadlineVal)){ toast('Bidding must start before it ends.'); return; }
+  const reserveVal = document.getElementById('reservePrice').value.trim();
+  const reserve = reserveVal ? Number(reserveVal) : null;
+  if(reserve!=null && (!Number.isFinite(reserve) || reserve<=0 || reserve>100000000)){ toast('Enter a valid minimum selling price, or leave it empty.'); return; }
+  if(reserve!=null && reserve<start){ toast('The minimum selling price cannot be below the starting price.'); return; }
 
   const payload = {
     car_name: carName,
@@ -387,6 +393,12 @@ async function saveAuction(){
     const {data,error}=await query.select('id');
     if(error) throw error;
     if(!data || data.length!==1) throw new Error('No listing was saved. Check owner permissions.');
+    const savedId = data[0].id;
+    const rq = reserve!=null
+      ? sb.from('auction_reserves').upsert({auction_id:savedId, reserve_price:reserve, updated_at:new Date().toISOString()})
+      : sb.from('auction_reserves').delete().eq('auction_id', savedId);
+    const {error:rErr} = await rq;
+    if(rErr) throw new Error('Listing saved, but the minimum selling price was not: '+rErr.message);
     savingAuction=false;
     toast(editId?'Listing updated':'Listing created'); closeCreate(); await loadAuctions();
   } catch(error){
@@ -410,7 +422,7 @@ function resetForm(){
   if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
   document.getElementById('editId').value='';
   // FIX: removed the non-existent 'photos' id that made this function crash
-  ['carName','year','specs','startPrice','startsAt','deadline','description'].forEach(id=>{
+  ['carName','year','specs','startPrice','reservePrice','startsAt','deadline','description'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.value='';
   });
   extraLines=[]; renderExtraLines();
@@ -430,6 +442,7 @@ function editAuction(id){
   document.getElementById('specs').value=a.specs||'';
   uploadedPhotos=(a.photos||[]).map(p=>({url:p.url})); renderPhotoPreview();
   document.getElementById('startPrice').value=a.starting_price||'';
+  document.getElementById('reservePrice').value=reservesById[a.id]||'';
   document.getElementById('description').value=a.description||'';
   extraLines=(a.extra_lines||[]).map(l=>({label:l.label,amount:l.amount})); renderExtraLines();
   if(a.deadline){ const d=new Date(a.deadline); const off=d.getTimezoneOffset(); const local=new Date(d.getTime()-off*60000); document.getElementById('deadline').value=local.toISOString().slice(0,16); }
@@ -710,6 +723,8 @@ async function loadAuctionsInner(silent){
   // Load all bids (staff can read full details)
   const allBids=await readAll(()=>sb.from('bids').select('*').order('amount',{ascending:false}).order('id'));
   auctionsById={}; auctions.forEach(a=>{ auctionsById[a.id]=a; });
+  const {data:resRows,error:resErr}=await sb.from('auction_reserves').select('auction_id,reserve_price');
+  reservesById={}; if(!resErr) (resRows||[]).forEach(r=>{ reservesById[r.auction_id]=Number(r.reserve_price); });
   const bidsByAuction = {}, removedByAuction = {};
   (allBids||[]).forEach(b=>{ const m = b.deleted_at ? removedByAuction : bidsByAuction; (m[b.auction_id]=m[b.auction_id]||[]).push(b); });
 
@@ -730,16 +745,21 @@ async function loadAuctionsInner(silent){
     const topVerifiedId = verified.length ? verified[0].id : null;
     const deadlineStr = a.deadline ? new Date(a.deadline).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'No deadline';
     const upcoming = !closed && a.starts_at && new Date(a.starts_at)>new Date();
+    const reserve = reservesById[a.id];
+    const topBidAmt = verified.length ? Math.max(...verified.map(b=>Number(b.amount))) : 0;
+    const met = topBidAmt>0 && (!reserve || topBidAmt>=reserve);
+    const reserveLine = reserve ? `🔒 Minimum RM ${rm(reserve)} (hidden) · ${met?'<strong style="color:#166534">met</strong>':`<strong style="color:#B91C1C">not met${topBidAmt?`, RM ${rm(reserve-topBidAmt)} short`:''}</strong>`}` : '🔒 No minimum price set';
     const startsStr = a.starts_at ? new Date(a.starts_at).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
 
     return `<div class="auction-item">
       <div class="auction-head">
         <div>
           <div class="auction-name">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
-          <div class="auction-meta">Public price: RM ${rm(topPrice)} · ${verified.length} live offer${verified.length===1?'':'s'}${unverified.length?` · <strong style="color:#7A5D12">${unverified.length} unverified (highest RM ${rm(topUnv)})</strong>`:''} · ${upcoming?`<strong style="color:#7A5D12">Bidding opens ${startsStr}</strong> · `:''}Closes ${deadlineStr}</div>
+          <div class="auction-meta">Public price: RM ${rm(topPrice)} · ${verified.length} live bid${verified.length===1?'':'s'}${unverified.length?` · <strong style="color:#7A5D12">${unverified.length} unverified (highest RM ${rm(topUnv)})</strong>`:''} · ${upcoming?`<strong style="color:#7A5D12">Bidding opens ${startsStr}</strong> · `:''}Closes ${deadlineStr}</div>
+          <div class="auction-meta">${reserveLine}</div>
           <div class="auction-meta" id="st-${a.id}"></div>
         </div>
-        <span class="badge ${closed||upcoming?'closed':'live'}">${closed?'Closed':upcoming?'Registration':'Live'}</span>
+        <span class="badge ${closed||upcoming?'closed':'live'}"${closed?` style="background:${met?'#DCFCE7;color:#166534':'#FEE2E2;color:#B91C1C'}"`:''}>${closed?(met?'Sold':'Not sold'):upcoming?'Registration':'Live'}</span>
       </div>
       <div class="auction-actions">
         <div class="link-box">${esc(new URL('auction-car.html?id='+encodeURIComponent(a.id),location.href).href)}</div>

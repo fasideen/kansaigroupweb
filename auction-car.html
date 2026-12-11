@@ -248,8 +248,8 @@
   @media (min-width:861px) { .sl-btn { display:inline-flex; } .mc { flex-basis:260px; } }
   @media (max-width:860px) {
     .col-left, .col-right { display:contents; }
-    .c-g { order:1; } .c-t { order:2; } .c-l { order:3; } .c-d { order:4; } .c-b { order:5; }
-    .grid .c-g, .grid .c-t, .grid .c-l, .grid .c-d, .grid .c-b { min-width:0; margin-top:0; }
+    .c-g { order:1; } .c-t { order:2; } .c-l { order:3; } .c-x { order:4; } .c-d { order:5; } .c-b { order:6; }
+    .grid .c-g, .grid .c-t, .grid .c-l, .grid .c-x, .grid .c-d, .grid .c-b { min-width:0; margin-top:0; }
     .details { padding:18px; } .d-list { columns:1; }
     .more-head h2 { font-size:26px; }
     .sticky-bar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; align-items:center; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)); background:rgba(17,24,39,0.97); color:#fff; box-shadow:0 -6px 24px rgba(0,0,0,0.25); transition:transform .25s; }
@@ -391,6 +391,83 @@
   .modal .wa-btn.ghost { background:#fff; color:#128C4B; border:1.5px solid #128C4B; }
   @media (max-width:420px) { .field-pair { grid-template-columns:1fr; gap:0; } }
   .dp-tag { display:inline-block; margin-top:10px; background:rgba(22,163,74,0.1); border:1px solid rgba(22,163,74,0.25); color:#166534; font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:6px; letter-spacing:0.3px; }
+  /* ── Phone-first bidding ── */
+  .push-btns.three { grid-template-columns:repeat(3,1fr) !important; }
+  .push-btns button.on, .bb-inc button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .wait-box { display:flex; gap:12px; align-items:center; text-align:left; background:#FFF8E6; border:1px solid #F3D58A; border-radius:12px; padding:12px 14px; margin:12px 0; font-size:13px; line-height:1.45; color:#6B4E00; }
+  .wait-spin { flex:none; width:22px; height:22px; border-radius:50%; border:3px solid #F3D58A; border-top-color:#B7791F; animation:spin 0.9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .timer.last .timer-seg.big { min-width:150px; border-color:var(--red); background:rgba(230,0,18,0.22); animation:beat 0.5s infinite; }
+  .timer.last .timer-num { font-size:40px; color:#fff; } .timer.last .timer-num small { font-size:24px; color:#FCA5A5; }
+  .sb-tm.last { color:#FCA5A5 !important; font-weight:700; }
+  .winner-box .wa-btn { margin-top:12px; }
+  .c-x { margin-top:18px; }
+  @media (prefers-reduced-motion:reduce) { .timer.last .timer-seg.big, .wait-spin { animation:none; } }
+  @media (max-width:860px) {
+    .c-g { order:1; } .c-t { order:2; } .c-l { order:3; } .c-x { order:4; } .c-d { order:5; } .c-b { order:6; }
+    .grid .c-x { margin-top:0; }
+    .crumbs { display:none; }
+    .gallery-main { aspect-ratio:16/9; max-height:34vh; }
+    .gallery .thumbs { display:none; }
+    .car-name { font-size:21px; }
+    .car-specs { font-size:12px; }
+    .c-t.panel { padding:14px; }
+    .price-block { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; text-align:left; padding:14px; margin:12px 0 4px; }
+    .price-block > .price-label, .price-block > .price-value, .price-block > .price-sub { grid-column:1; }
+    .price-block > #timerZone { grid-column:2; grid-row:1 / span 3; }
+    .price-block > .ends-at, .price-block > .winner-box { grid-column:1 / -1; }
+    .price-value { font-size:34px; }
+    #timerZone .timer-cap { margin-top:0; text-align:center; }
+    #timerZone .timer { flex-wrap:nowrap; gap:4px; margin-top:4px; }
+    #timerZone .timer-seg { min-width:36px; padding:6px 4px; }
+    #timerZone .timer-num { font-size:17px; }
+    #timerZone .timer.last .timer-seg.big { min-width:96px; }
+    #timerZone .timer.last .timer-num { font-size:30px; } #timerZone .timer.last .timer-num small { font-size:18px; }
+    body.has-bidbar .c-t .bid-btn { display:none; }
+    .board .board-head { margin-bottom:0; }
+    .sticky-bar.bidbar { display:grid; grid-template-columns:1fr; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); }
+    .bb-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:rgba(255,255,255,0.7); }
+    .bb-pr strong { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1px; color:#fff; margin-left:4px; }
+    .bb-inc { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .sticky-bar .bb-inc button { background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.25); color:#fff; min-height:46px; padding:0; border-radius:10px; font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; letter-spacing:0; text-transform:none; }
+    .sticky-bar .bb-inc button.on { background:#fff; color:var(--navy); border-color:#fff; }
+    .sticky-bar .bb-go { width:100%; min-height:54px; font-size:18px; }
+    .sticky-bar .bb-go.leading { background:var(--green); opacity:1; }
+    .sticky-bar .bb-go:disabled:not(.leading) { opacity:0.6; }
+    body.has-sticky.has-bidbar { padding-bottom:calc(190px + env(safe-area-inset-bottom,0px)); }
+  }
+  @keyframes beat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+  @media (max-width:860px) {
+    .live-badge { margin-bottom:10px; padding:4px 10px; font-size:10px; }
+    .gallery-main { max-height:26vh; }
+    .dp-tag { margin-top:6px; font-size:10.5px; padding:3px 8px; }
+    #bidStatus { margin-top:10px !important; }
+    #bidStatus .status-banner { padding:9px 12px; font-size:12.5px; }
+    #bidStatus .status-banner.only-id { display:none; }
+    .price-label { letter-spacing:1px; }
+    .price-value .cur { font-size:16px; }
+    #timerZone .timer-seg.wide { min-width:0; padding:7px 9px; }
+    #timerZone .timer-seg.wide .timer-num { font-size:18px; white-space:nowrap; }
+    .sticky-bar.bidbar { gap:7px; padding-top:8px; }
+    .bb-top { font-size:11px; }
+    .bb-pr strong { font-size:18px; margin-left:6px; }
+    .sticky-bar .bb-inc button { min-height:42px; }
+    .sticky-bar .bb-go { min-height:50px; }
+    body.has-sticky.has-bidbar { padding-bottom:calc(160px + env(safe-area-inset-bottom,0px)); }
+    .sticky-bar.flash { animation:barflash .9s 2; }
+  }
+  @keyframes barflash { 50% { box-shadow:0 -6px 0 0 #FCD34D, 0 -6px 24px rgba(0,0,0,0.25); } }
+  .ct-thumb { display:none; }
+  @media (max-width:860px) {
+    body.phase-live .c-t { order:1; } body.phase-live .c-l { order:2; } body.phase-live .c-g { order:3; }
+    body.phase-live .ct-thumb { display:block; float:right; width:84px; height:60px; object-fit:cover; border-radius:8px; margin:0 0 6px 10px; cursor:pointer; }
+    body.phase-live .c-t .price-block { clear:both; }
+  }
+  .timer-num small.ms { font-size:0.62em; color:#FCA5A5; margin-left:1px; }
+  .timer-seg.ms-seg { min-width:58px; border-color:rgba(230,0,18,0.45); } .timer-seg.ms-seg .timer-num { color:#FCA5A5; }
+  .timer.last .timer-seg.big { min-width:170px; }
+  @media (max-width:860px) { #timerZone .timer.last .timer-seg.big { min-width:118px; } #timerZone .timer-seg.wide .timer-num { font-size:16px; } }
+  @media (max-width:860px) { body.has-bidbar #boardCta { display:none; } }
 </style>
 </head>
 <body>
@@ -508,7 +585,7 @@ async function refreshAuction(){
 async function loadAuction(){
   if(!getAuctionId()){ setLoading(tr('no_listing')); return; }
   const ok = await refreshAuction();
-  if(ok){ kgTrack('view',auction.id); loadOthers(); initBidder(); loadPublicStats(); if(new URLSearchParams(location.search).get('enter_code')==='1'){ document.getElementById('bidModal').classList.add('open'); document.body.classList.add('modal-open'); showCodeScreen(); } }
+  if(ok){ kgTrack('view',auction.id); loadResult(); loadOthers(); initBidder(); loadPublicStats(); if(new URLSearchParams(location.search).get('enter_code')==='1'){ document.getElementById('bidModal').classList.add('open'); document.body.classList.add('modal-open'); showCodeScreen(); } }
   if(!pollInterval){
     // Keep polling ended listings too: the owner may reopen them or correct an offer.
     pollInterval = setInterval(refreshAuction,5000);
@@ -636,6 +713,7 @@ function renderPage(){
 
       <div class="col-right">
         <div class="c-t panel">
+          ${photos[0]?`<img class="ct-thumb" src="${esc(photos[0])}" alt="" onclick="document.querySelector('.c-g').scrollIntoView({behavior:'smooth'})">`:''}
           <h1 class="car-name">${esc(auction.car_name)}${auction.year?' · '+esc(auction.year):''}</h1>
           ${auction.specs?`<div class="car-specs">${esc(auction.specs)}</div>`:''}
           <div class="dp-tag">${tr('dp_tag')}</div>
@@ -646,7 +724,11 @@ function renderPage(){
             <div class="price-sub"><span class="bid-count" id="bidCount">${bids.length}</span> <span id="bidCountLbl">${tr('n_verified', bids.length)}</span> · ${tr('starting', rm(auction.starting_price))}</div>
             ${closed ? `
               <div class="winner-box">
-                ${bids.length ? `
+                ${auctionSold===false ? `
+                  <div class="timer-ended">${tr('not_sold')}</div>
+                  <div class="winner-note">${tr('not_sold_sub', rm(price))}</div>
+                  <a class="wa-btn" target="_blank" rel="noopener" onclick="kgTrack('whatsapp',auction.id)" href="https://wa.me/601151177026?text=${encodeURIComponent('Hi Kansai Group, I would like to make an offer on the '+nm+' ('+pageUrl()+')')}">${tr('not_sold_btn')}</a>
+                ` : bids.length ? `
                   <div class="winner-label">${tr('winner_label')}</div>
                   <div class="winner-name">${esc(topBidderLabel())}</div>
                   <div class="winner-amount">${tr('winner_amount', rm(price))}</div>
@@ -660,6 +742,18 @@ function renderPage(){
             ${endsAtText(closed)?`<div class="ends-at">${esc(endsAtText(closed))}</div>`:''}
           </div>
           <button class="bid-btn${upcoming&&isLiveBidder()?' ready':''}" id="bidBtn" ${closed?'disabled':''} onclick="openModal()">${ctaLabel()}</button>
+        </div>
+        <div class="c-l panel board" aria-label="Bid leaderboard">
+          <div class="board-head">
+            <div><div class="board-title">${closed?tr('board_final'):tr('board_title')}</div><div class="board-sub">${tr('board_sub')}${closed?'':tr('board_sub_live')}</div></div>
+            ${closed||upcoming?'':`<span class="board-live"><i></i>${tr('live')}</span>`}
+          </div>
+          <div class="chips" id="boardChips"></div>
+          <div id="feedList"></div>
+          ${closed?'':'<div id="boardCta"></div>'}
+        </div>
+
+        <div class="c-x panel">
           ${closed?'':`<ol class="how" id="howSteps" ${isLiveBidder()?'hidden':''} aria-label="How bidding works">
             <li><span>1</span>${tr('how1')}</li>
             <li><span>2</span>${tr('how2')}</li>
@@ -671,16 +765,6 @@ function renderPage(){
             <a class="wa" target="_blank" rel="noopener" onclick="kgTrack('whatsapp',auction.id)" href="https://wa.me/601151177026?text=${encodeURIComponent('Hi Kansai Group, I have a question about the '+nm+' ('+pageUrl()+')')}">${tr('ask')}</a>
           </div>
           <div class="trust" id="trustStrip">${trustHTML()}</div>
-        </div>
-
-        <div class="c-l panel board" aria-label="Offer leaderboard">
-          <div class="board-head">
-            <div><div class="board-title">${closed?tr('board_final'):tr('board_title')}</div><div class="board-sub">${tr('board_sub')}${closed?'':tr('board_sub_live')}</div></div>
-            ${closed||upcoming?'':`<span class="board-live"><i></i>${tr('live')}</span>`}
-          </div>
-          <div class="chips" id="boardChips"></div>
-          <div id="feedList"></div>
-          ${closed?'':'<div id="boardCta"></div>'}
         </div>
 
         <div class="c-b panel">
@@ -706,20 +790,20 @@ function renderPage(){
       ${tr('disclaimer')} <a href="auction-terms.html" style="text-decoration:underline">${tr('terms')}</a> · <a href="auction-privacy.html" style="text-decoration:underline">${tr('privacy')}</a>
     </div>
 
-    ${closed?'':`<div class="sticky-bar" id="stickyBar">
-      <div class="sb-l"><div class="sb-lbl">${tr('sb_highest')}</div><div class="sb-pr" id="stickyPrice"><small>RM</small> ${rm(price)}</div><div class="sb-tm" id="stickyTime"></div></div>
-      <button type="button" id="stickyBtn" onclick="openModal()">${ctaLabel(true)}</button>
-    </div>`}
+    ${closed?'':'<div class="sticky-bar" id="stickyBar"></div>'}
   `;
   document.body.classList.toggle('has-sticky', !closed);
-  renderFeed(); renderBidStatus(); updateSEO(); setupSticky(closed); renderMore();
+  // While bidding is live, phones put the price, timer and leaderboard first and the photos after.
+  document.body.classList.toggle('phase-live', !closed && !upcoming);
+  renderStickyBar(); renderFeed(); renderBidStatus(); updateSEO(); setupSticky(closed); renderMore();
   addSwipe(document.querySelector('.gallery-main'));
 }
 
 function updateCtas(){
   if(!auction || isClosed()) return;
   const b = document.getElementById('bidBtn'); if(b){ b.textContent = ctaLabel(); b.classList.toggle('ready', isUpcoming() && isLiveBidder()); }
-  const s = document.getElementById('stickyBtn'); if(s) s.textContent = ctaLabel(true);
+  renderStickyBar();
+  if(document.getElementById('boardCta')) renderBoardCta([...bids].sort(byRank));
   const h = document.getElementById('howSteps'); if(h) h.hidden = isLiveBidder();
   const dn = document.getElementById('depositNote'); if(dn) dn.hidden = isLiveBidder();
 }
@@ -732,7 +816,7 @@ function renderBidStatus(){
   const mine = myOffer();
   if(!auction){ setHTML(el,''); return; }
   if(!mine){
-    if(isLiveBidder() && !isClosed()) setHTML(el, `<div class="status-banner win"><span>${isUpcoming() ? tr('st_ready', esc(bidderInfo.name)) : tr('st_verified', esc(bidderInfo.name))}</span></div>`);
+    if(isLiveBidder() && !isClosed()) setHTML(el, `<div class="status-banner win only-id"><span>${isUpcoming() ? tr('st_ready', esc(bidderInfo.name)) : tr('st_verified', esc(bidderInfo.name))}</span></div>`);
     else if(isPendingBidder() && !isClosed()) setHTML(el, `<div class="status-banner pending"><span>${tr('st_registered', esc(bidderInfo.name), rm(DEPOSIT_RM))}</span></div>`);
     else setHTML(el,'');
     return;
@@ -740,7 +824,7 @@ function renderBidStatus(){
   const p = currentPrice(), closed = isClosed(), live = mineIsLive(mine);
   const myTop = Math.max(...(mine.amounts || [mine.amount]).map(Number));
   if(!closed && live && iLead()){ setHTML(el, `<div class="status-banner win big"><span>${tr('st_lead', rm(myTop))}</span></div>`); return; }
-  if(!closed && live && p > myTop && isLiveBidder()){ setHTML(el, `<div class="status-banner out big"><span>${tr('st_outbid', rm(myTop), rm(p))}</span><button type="button" onclick="openModal()">${tr('raise_to', rm(nextMinimumOffer()))}</button></div>`); return; }
+  if(!closed && live && p > myTop && isLiveBidder()){ setHTML(el, `<div class="status-banner out big"><span>${tr('st_outbid', rm(myTop), rm(p))}</span><button type="button" onclick="raiseNow()">${tr('raise_to', rm(currentPrice()+PUSH_STEPS[0]))}</button></div>`); return; }
   let cls = 'pending', txt;
   if(closed) txt = tr('st_closed', rm(mine.amount));
   else if(p > mine.amount){ cls = 'out'; txt = tr('st_outbid', rm(mine.amount), rm(p)); }
@@ -755,8 +839,28 @@ function setupSticky(closed){
   if(stickyObs){ stickyObs.disconnect(); stickyObs=null; }
   const btn = document.getElementById('bidBtn'), bar = document.getElementById('stickyBar');
   if(closed || !btn || !bar || !('IntersectionObserver' in window)) return;
-  stickyObs = new IntersectionObserver(es=>{ bar.classList.toggle('hide', es[0].isIntersecting); }, {threshold:0.5});
+  stickyObs = new IntersectionObserver(es=>{ bar.classList.toggle('hide', es[0].isIntersecting && !bar.classList.contains('bidbar')); }, {threshold:0.5});
   stickyObs.observe(btn);
+}
+// Phones: an approved bidder bids straight from the bar at the bottom of the screen:
+// pick +1,000 / +2,000 / +3,000, then tap Bid. Everyone else sees price, time and the next step.
+function renderStickyBar(){
+  const bar = document.getElementById('stickyBar'); if(!bar || !auction) return;
+  const canBid = isLiveBidder() && !isUpcoming() && !isClosed();
+  bar.classList.toggle('bidbar', canBid);
+  document.body.classList.toggle('has-bidbar', canBid);
+  if(canBid){
+    bar.classList.remove('hide');
+    if(!document.getElementById('barBidBtn')){
+      bar.innerHTML = `<div class="bb-top"><div class="bb-pr">${tr('sb_highest')}<strong id="stickyPrice">RM ${rm(currentPrice())}</strong></div><div class="sb-tm" id="stickyTime"></div></div>
+        <div class="bb-inc" role="group" aria-label="${esc(tr('push_aria'))}">${PUSH_STEPS.map(v=>`<button type="button" data-inc="${v}" onclick="bumpTo(${v})">+${rm(v)}</button>`).join('')}</div>
+        <button type="button" class="bb-go" id="barBidBtn" onclick="submitBid(true)"></button>`;
+    }
+    syncBidUI();
+    return;
+  }
+  bar.innerHTML = `<div class="sb-l"><div class="sb-lbl">${tr('sb_highest')}</div><div class="sb-pr" id="stickyPrice"><small>RM</small> ${rm(currentPrice())}</div><div class="sb-tm" id="stickyTime"></div></div>
+      <button type="button" id="stickyBtn" onclick="openModal()">${ctaLabel(true)}</button>`;
 }
 
 // ── Share / ask ──
@@ -1008,9 +1112,9 @@ function refreshLiveBits(){
   }
   if(bc) bc.textContent = bids.length;
   const bl = document.getElementById('bidCountLbl'); if(bl) bl.textContent = tr('n_verified', bids.length);
-  const sp = document.getElementById('stickyPrice'); if(sp) sp.innerHTML = `<small>RM</small> ${rm(p)}`;
+  const sp = document.getElementById('stickyPrice'); if(sp) sp.innerHTML = document.getElementById('barBidBtn') ? `RM ${rm(p)}` : `<small>RM</small> ${rm(p)}`;
   renderFeed(); renderBidStatus();
-  if(document.getElementById('bidAmount')) onAmountEdit();
+  syncBidUI();
 }
 
 // ── GALLERY + FULL-SCREEN VIEWER ──
@@ -1063,11 +1167,23 @@ document.addEventListener('keydown',e=>{
 });
 
 // ── TIMER ──
+// Whether a closed auction reached the seller's hidden minimum. Only true/false is public, never the amount.
+let auctionSold = null;
+async function loadResult(){
+  if(!auction || !isClosed()) return;
+  try {
+    const {data,error} = await sb.rpc('auction_results',{p_ids:[auction.id]});
+    if(error || !Array.isArray(data) || !data[0]) return;
+    const sold = data[0].sold;
+    if(sold!==auctionSold){ auctionSold = sold; renderPage(); }
+  } catch(e){}
+}
 async function onAuctionEnded(){
   // Mark the page ended immediately; preserve prices if the final refresh fails.
   endedState='closed';
   renderPage();
   await refreshAuction();
+  loadResult();
 }
 function startTimer(){
   if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
@@ -1091,11 +1207,22 @@ function startTimer(){
     }
     const d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,sec=Math.floor(diff/1000)%60;
     const seg=(n,l)=>`<div class="timer-seg"><div class="timer-num">${String(n).padStart(2,'0')}</div><div class="timer-lbl">${l}</div></div>`;
-    tEl.classList.toggle('soon', !soon && diff<36e5); tEl.classList.toggle('final', !soon && diff<6e5); tEl.classList.toggle('opening', soon);
-    tEl.innerHTML=(d>0?seg(d,tr('u_days')):'')+seg(h,tr('u_hrs'))+seg(m,tr('u_min'))+seg(sec,tr('u_sec'));
-    const st=document.getElementById('stickyTime'); if(st) st.textContent=tr(soon?'sb_opens':'sb_ends', (d>0?d+tr('d')+' ':'')+h+tr('h')+' '+m+tr('m'));
+    const last = !soon && diff<60000;
+    tEl.classList.toggle('soon', !soon && diff<36e5); tEl.classList.toggle('final', !soon && diff<6e5); tEl.classList.toggle('opening', soon); tEl.classList.toggle('last', last);
+    const ms = String(Math.floor(diff%1000)).padStart(3,'0');
+    const compact = window.matchMedia && matchMedia('(max-width:860px)').matches;
+    const p2 = n=>String(n).padStart(2,'0');
+    if(last) tEl.innerHTML=`<div class="timer-seg big"><div class="timer-num">${sec}<small>.${ms}</small></div><div class="timer-lbl">${tr('u_sec')}</div></div>`;
+    else if(compact) tEl.innerHTML=`<div class="timer-seg wide"><div class="timer-num">${d>0?d+tr('d')+' ':''}${p2(h)}:${p2(m)}:${p2(sec)}<small class="ms">.${ms}</small></div></div>`;
+    else tEl.innerHTML=(d>0?seg(d,tr('u_days')):'')+seg(h,tr('u_hrs'))+seg(m,tr('u_min'))+seg(sec,tr('u_sec'))+`<div class="timer-seg ms-seg"><div class="timer-num">${ms}</div><div class="timer-lbl">${tr('u_ms')}</div></div>`;
+    const st=document.getElementById('stickyTime');
+    if(st){
+      st.textContent = last ? tr('sb_ends', sec+'.'+ms+tr('s')) : tr(soon?'sb_opens':'sb_ends', (d>0?d+tr('d')+' ':'')+(d>0||h>0?h+tr('h')+' ':'')+m+tr('m')+' '+p2(sec)+'.'+ms.slice(0,2)+tr('s'));
+      st.classList.toggle('last', last);
+    }
   }
-  timerInterval=setInterval(tick,1000);
+  // Milliseconds run continuously, so redraw about 20 times a second (cheap: a few small elements).
+  timerInterval=setInterval(tick,47);
   tick();
 }
 
@@ -1142,7 +1269,8 @@ window.onLangChange = function(){
 const WA_NUMBER = '601151177026';
 const TERMS_VERSION = '2026-12-11-auction-1';
 const OFFERER_KEY = 'kansaiOfferer', MY_OFFERS_KEY = 'kansaiMyOffers', CODE_KEY = 'kansaiBidderCode';
-const PUSH_STEPS = [500, 1000, 2000, 5000];
+const PUSH_STEPS = [1000, 2000, 3000];
+let bidInc = PUSH_STEPS[0];   // the step the bidder picked; the bid is the current price plus this
 
 function readStore(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function writeStore(k,v){ try { if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -1272,11 +1400,13 @@ function registeredHTML(name, phone, ref){
       ${ref?`<div class="od-ref">${tr('s_reference')} <strong>${esc(ref)}</strong></div>`:''}
     </div>
     <p class="od-lead">${tr('rd_contact', esc(showPhone(phone)), rm(DEPOSIT_RM))}</p>
+    ${waitingHTML()}
     ${stepsHTML(1)}
     <button type="button" class="modal-submit full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>
     <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>
     <p class="modal-consent">${tr('rd_after')}</p>`;
 }
+function waitingHTML(){ return `<div class="wait-box" role="status"><span class="wait-spin" aria-hidden="true"></span><div><strong>${tr('wait_title')}</strong><br><span>${tr('wait_sub')}</span></div></div>`; }
 function pendingHTML(){
   const me = offerer();
   const name = (bidderInfo && bidderInfo.name) || (me && me.name) || '';
@@ -1285,6 +1415,7 @@ function pendingHTML(){
     ${headHTML(tr('pd_title'))}
     <div class="known-bidder-bar neutral"><div>${tr('m_bidding_as')} <strong>${esc(name)}</strong><br><span class="kb-sub">${tr('pd_sub', rm(DEPOSIT_RM))}</span></div></div>
     <p class="od-lead" style="text-align:left">${tr('pd_body', rm(DEPOSIT_RM))}</p>
+    ${waitingHTML()}
     ${stepsHTML(1)}
     <button type="button" class="modal-submit full" onclick="closeModal()">${tr('close')}</button>
     <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>`;
@@ -1306,11 +1437,9 @@ function bidPanelHTML(){
     <div class="push-box${leading?' leading':''}">
       <div class="push-lbl">${tr('m_your_bid')}</div>
       <div class="push-amt bebas" id="bidAmount" aria-live="polite"><small>RM</small> ${rm(bidSel)}</div>
-      <div class="push-moved" id="pushMoved"></div>
-      <div class="push-btns" role="group" aria-label="${esc(tr('push_aria'))}">
-        ${PUSH_STEPS.map(s=>`<button type="button" onclick="bumpTo(${s})">+${rm(s)}</button>`).join('')}
+      <div class="push-btns three" role="group" aria-label="${esc(tr('push_aria'))}">
+        ${PUSH_STEPS.map(v=>`<button type="button" data-inc="${v}" onclick="bumpTo(${v})">+${rm(v)}</button>`).join('')}
       </div>
-      <button type="button" class="link-btn push-reset" onclick="resetBid()">${tr('push_reset')}</button>
       <div class="modal-hint" id="bidHint"></div>
     </div>
     <div class="modal-error" id="modalError" role="alert"></div>
@@ -1351,8 +1480,7 @@ function showOfferForm(){
   if(isLiveBidder()){
     formMode = 'code';
     if(isUpcoming()){ setModal(readyHTML()); return; }
-    if(!bidSel || bidSel < nextMinimumOffer()) bidSel = nextMinimumOffer();
-    setModal(bidPanelHTML()); onAmountEdit(); return;
+    setModal(bidPanelHTML()); syncBidUI(); return;
   }
   if(isPendingBidder()){ formMode = 'pending'; setModal(pendingHTML()); return; }
   formMode = 'offer'; showRegister();
@@ -1399,12 +1527,33 @@ function applyBidderInfo(r){
   if(now==='live' && before && before!=='live') liveToast(tr('toast_verified'), 'win');
   updateCtas(); renderBidStatus();
 }
+// While a registration waits for staff approval, check quietly every 8 seconds. As soon as it is
+// approved the page, the bar and any open screen switch to "ready" with no refresh.
+let approvalTimer = null;
+function watchApproval(){
+  if(approvalTimer || !isPendingBidder()) return;
+  approvalTimer = setInterval(async ()=>{
+    if(document.hidden) return;
+    if(!bidderCode || !isPendingBidder()){ clearInterval(approvalTimer); approvalTimer=null; return; }
+    const r = await verifyCode(bidderCode);
+    if(r.error) return;
+    applyBidderInfo(r);
+    if(isLiveBidder()){
+      clearInterval(approvalTimer); approvalTimer=null;
+      liveToast(tr('toast_approved'), 'win');
+      const modalOpen = document.getElementById('bidModal').classList.contains('open');
+      if(modalOpen && formMode!=='code') showOfferForm();
+      renderFeed(); syncBidUI();
+    }
+  }, 8000);
+}
 async function initBidder(){
   if(!bidderCode) return;
   const fromLink = (function(){ try { const v = sessionStorage.getItem('kansaiCodeFromLink'); sessionStorage.removeItem('kansaiCodeFromLink'); return !!v; } catch(e){ return false; } })();
   const r = await verifyCode(bidderCode);
   if(r.error) return;
   applyBidderInfo(r);
+  watchApproval();
   if(fromLink){
     if(isLiveBidder()) liveToast(tr('toast_welcome', r.name), 'win');
     else if(r.ok && r.status!=='blocked') liveToast(tr('toast_code_saved'), 'lead');
@@ -1426,32 +1575,39 @@ async function submitCode(){
 
 // ── Push the price up ──
 function amountVal(){ return bidSel; }
-function bumpTo(inc){
-  const min = nextMinimumOffer();
-  bidSel = Math.max(bidSel || min, min) + inc;
-  onAmountEdit(true);
+// Base = the current price rounded up to a whole RM 500; the bid is base + the chosen step.
+function bidAmountNow(){ return (nextMinimumOffer() - MIN_INCREMENT) + bidInc; }
+function bumpTo(inc){ bidInc = inc; syncBidUI(true); }
+// "Raise" from the outbid banner: on a phone the bar is already there, so pick +1,000 and point at it.
+function raiseNow(){
+  bidInc = PUSH_STEPS[0]; syncBidUI(true);
+  const bar = document.getElementById('barBidBtn');
+  if(bar && bar.offsetParent){ const sb = document.getElementById('stickyBar'); sb.classList.remove('flash'); void sb.offsetWidth; sb.classList.add('flash'); return; }
+  openModal();
 }
-function resetBid(){ bidSel = nextMinimumOffer(); onAmountEdit(true); }
-function onAmountEdit(pulse){
-  const el = document.getElementById('bidAmount'); if(!el) return;
-  const minimum = nextMinimumOffer();
-  const moved = document.getElementById('pushMoved');
-  if(bidSel < minimum){
-    bidSel = minimum;
-    if(moved){ moved.textContent = tr('push_moved', rm(currentPrice())); moved.classList.add('show'); }
-    pulse = true;
+function resetBid(){ bidInc = PUSH_STEPS[0]; syncBidUI(true); }
+function onAmountEdit(pulse){ syncBidUI(pulse); }
+// One place keeps the modal panel and the phone bar in step with the live price.
+function syncBidUI(pulse){
+  if(!auction) return;
+  if(!submittingBid) bidSel = bidAmountNow();
+  const leading = iLead();
+  document.querySelectorAll('[data-inc]').forEach(b=>{ const on = Number(b.dataset.inc)===bidInc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const label = isClosed() ? tr('m_btn_closed') : !dataFresh ? tr('m_reconnecting') : leading ? tr('push_leading') : tr('push_go', rm(bidSel));
+  const off = !dataFresh || isClosed() || isUpcoming() || leading;
+  const el = document.getElementById('bidAmount');
+  if(el){
+    el.innerHTML = `<small>RM</small> ${rm(bidSel)}`;
+    if(pulse){ el.classList.remove('bumped'); void el.offsetWidth; el.classList.add('bumped'); }
+    const hint = document.getElementById('bidHint');
+    if(hint) hint.textContent = tr('push_hint_above', rm(bidSel-currentPrice()));
+    const oc = document.getElementById('ocPrice'); if(oc) oc.textContent = 'RM '+rm(currentPrice());
+    const box = el.closest('.push-box'); if(box) box.classList.toggle('leading', leading);
+    const button = document.getElementById('submitBidBtn');
+    if(button && !submittingBid){ button.disabled = off; button.textContent = label; }
   }
-  el.innerHTML = `<small>RM</small> ${rm(bidSel)}`;
-  if(pulse){ el.classList.remove('bumped'); void el.offsetWidth; el.classList.add('bumped'); }
-  const hint = document.getElementById('bidHint');
-  if(hint) hint.textContent = bidSel===minimum ? tr('push_hint_min', rm(minimum)) : tr('push_hint_above', rm(bidSel-currentPrice()));
-  const oc = document.getElementById('ocPrice'); if(oc) oc.textContent = 'RM '+rm(currentPrice());
-  const box = el.closest('.push-box'); const leading = iLead(); if(box) box.classList.toggle('leading', leading);
-  const button = document.getElementById('submitBidBtn');
-  if(button && !submittingBid){
-    button.disabled = !dataFresh || isClosed() || isUpcoming() || leading;
-    button.textContent = isClosed() ? tr('m_btn_closed') : !dataFresh ? tr('m_reconnecting') : leading ? tr('push_leading') : tr('push_go', rm(bidSel));
-  }
+  const bar = document.getElementById('barBidBtn');
+  if(bar && !submittingBid){ bar.disabled = off; bar.textContent = label; bar.classList.toggle('leading', leading); }
 }
 
 // ── Register ──
@@ -1494,7 +1650,8 @@ async function submitRegistration(){
     if(d.code) setBidderCode(d.code, {ok:true, name, status:d.status, can_bid:!!d.can_bid});
     writeStore(STATUS_KEY, d.status);
     setModal(registeredHTML(name, phone, d.reference));
-    renderBidStatus(); updateCtas();
+    formMode = 'pending';
+    renderBidStatus(); updateCtas(); watchApproval();
   } catch(error){
     console.error(error);
     if(error && error.code==='P0001' && /cannot (register|make offers)/i.test(error.message||'')){ setModal(blockedHTML()); return; }
@@ -1506,40 +1663,42 @@ async function submitRegistration(){
 }
 
 // ── Bid (approved device) ──
-async function submitBid(){
+async function submitBid(fromBar){
   if(submittingBid) return;
-  clearErr();
-  const btn = document.getElementById('submitBidBtn');
-  submittingBid = true; btn.textContent = tr('m_sending'); btn.disabled = true;
+  const inModal = !fromBar && !!document.getElementById('submitBidBtn');
+  const fail = msg => { if(inModal) modalErr(msg); else liveToast(msg.replace(/<[^>]+>/g,''), 'out'); };
+  if(inModal) clearErr();
+  const btn = document.getElementById(inModal ? 'submitBidBtn' : 'barBidBtn'); if(!btn) return;
+  const amount = bidAmountNow();          // exactly what the button showed
+  submittingBid = true; bidSel = amount; btn.textContent = tr('m_sending'); btn.disabled = true;
   try {
-    if(!(await refreshAuction())){ modalErr(tr('e_conn')); return; }
-    if(isClosed()){ modalErr(tr('e_closed')); return; }
-    if(isUpcoming()){ modalErr(tr('e_not_started', opensText())); return; }
-    const amount = bidSel;
-    if(!validOfferAmount(amount)){ modalErr(tr('e_new_min', rm(nextMinimumOffer()))); return; }
+    if(!(await refreshAuction())){ fail(tr('e_conn')); return; }
+    if(isClosed()){ fail(tr('e_closed')); return; }
+    if(isUpcoming()){ fail(tr('e_not_started', opensText())); return; }
+    if(!validOfferAmount(amount)){ fail(tr('e_moved', rm(currentPrice()))); return; }
     let {data,error} = await sb.rpc('bid_with_code',{p_auction:auction.id, p_amount:amount, p_code:bidderCode});
     if(error && error.code==='PGRST202'){
       ({data,error} = await sb.rpc('place_bid',{p_auction:auction.id, p_amount:amount, p_code:bidderCode}));
       if(data && data.ok) data.verified = true;
     }
     if(error){
-      if(error.code==='P0001' && /not recognised/i.test(error.message||'')){ forgetBidder(); showRegister(); modalErr(tr('e_not_found_device')); return; }
-      modalErr(error.code==='P0001' ? error.message : tr('e_bid_confirm'));
+      if(error.code==='P0001' && /not recognised/i.test(error.message||'')){ forgetBidder(); openModal(); liveToast(tr('e_not_found_device'), 'out'); return; }
+      fail(error.code==='P0001' ? error.message : tr('e_bid_confirm'));
       await refreshAuction(); return;
     }
     if(!data || data.ok!==true) throw new Error('No bid confirmation received.');
     kgTrack('bid_submit', auction.id);
     saveMyOffer({amount, at:new Date().toISOString(), saved:true, verified:data.verified===true});
     liveToast(tr('toast_lead', rm(amount)), 'win');
+    bidInc = PUSH_STEPS[0];
     await refreshAuction();
-    bidSel = nextMinimumOffer();
-    if(document.getElementById('bidAmount')) setModal(bidPanelHTML());
+    if(inModal && document.getElementById('bidAmount')) setModal(bidPanelHTML());
   } catch(error){
     console.error(error);
-    modalErr(tr('e_bid_confirm'));
+    fail(tr('e_bid_confirm'));
   } finally {
     submittingBid = false;
-    if(document.getElementById('bidAmount')) onAmountEdit();
+    syncBidUI();
   }
 }
 
