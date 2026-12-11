@@ -153,6 +153,7 @@
   .push-btns button:active { transform:scale(0.96); }
   .push-reset { margin-top:8px; font-size:12.5px; }
   @media (max-width:420px){ .push-btns { grid-template-columns:repeat(2,1fr); } }
+  .tag.you.big { font-size:12px; padding:3px 10px; margin-left:0; background:#16a34a; color:#fff; }
   .switch-row { text-align:center; margin-top:18px; }
   .switch-row .link-btn { color:var(--muted); font-weight:500; font-size:12.5px; }
   .wa-optional { display:block; text-align:center; margin-top:4px; }
@@ -330,6 +331,7 @@
   /* ===== offer flow ===== */
   body.modal-open { overflow:hidden; }
   .how { list-style:none; margin-top:14px; display:grid; gap:8px; }
+  .how[hidden] { display:none; }
   .how li { display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--muted); line-height:1.4; }
   .how li span { flex:0 0 22px; height:22px; border-radius:50%; background:var(--bg-alt); border:1px solid var(--border); color:var(--ink); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; }
   .status-banner.pending { background:rgba(200,162,60,0.1); border:1px solid rgba(200,162,60,0.35); color:#7A5D12; }
@@ -658,7 +660,7 @@ function renderPage(){
             ${endsAtText(closed)?`<div class="ends-at">${esc(endsAtText(closed))}</div>`:''}
           </div>
           <button class="bid-btn${upcoming&&isLiveBidder()?' ready':''}" id="bidBtn" ${closed?'disabled':''} onclick="openModal()">${ctaLabel()}</button>
-          ${closed?'':`<ol class="how" id="howSteps" ${isLiveBidder()?'hidden':''} aria-label="How offers work">
+          ${closed?'':`<ol class="how" id="howSteps" ${isLiveBidder()?'hidden':''} aria-label="How bidding works">
             <li><span>1</span>${tr('how1')}</li>
             <li><span>2</span>${tr('how2')}</li>
             <li><span>3</span>${tr('how3')}</li>
@@ -928,7 +930,7 @@ function renderFeed(){
     return `<div class="lb-row${lead?' lead':''}${isMine?' mine':''}${animate?' fresh':''}">
       ${rankBadge(i)}
       <div class="lb-who">
-        <div class="lb-name">${isMine?`<strong>${tr('you_name')}</strong>`:esc(label)}${isMine?`<span class="tag you">${lead?tr('tag_you_lead'):tr('tag_you')}</span>`:''}${isNew?`<span class="tag new">${tr('tag_new')}</span>`:''}${lead&&!closed?`<span class="tag crown">${tr('tag_leader')}</span>`:''}</div>
+        <div class="lb-name">${isMine?`<span class="tag you big">${lead&&!closed?tr('tag_you_lead'):tr('you_name')}</span>`:esc(label)}${isNew?`<span class="tag new">${tr('tag_new')}</span>`:''}${lead&&!closed&&!isMine?`<span class="tag crown">${tr('tag_leader')}</span>`:''}</div>
         <div class="lb-sub">${sub}</div>
       </div>
       <div class="lb-amt">RM ${rm(b.amount)}</div>
