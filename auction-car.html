@@ -130,6 +130,29 @@
   .modal-field input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:9px; font-size:16px; font-family:'Inter',sans-serif; background:var(--bg-alt); outline:none; }
   .modal-field input:focus { border-color:var(--red); background:#fff; }
   .modal-field input.mono { font-family:'JetBrains Mono',monospace; }
+  /* Registration window + push-the-price bidding */
+  .live-badge.soon { background:rgba(200,162,60,0.12); border-color:rgba(200,162,60,0.4); color:#8a6d1f; }
+  .live-badge.soon .live-dot { background:var(--gold); }
+  .timer-cap { text-align:center; margin-top:14px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.55); }
+  .timer-cap:empty { display:none; }
+  .timer-cap:not(:empty) + .timer { margin-top:8px; }
+  .timer.opening .timer-seg { border-color:rgba(200,162,60,0.45); background:rgba(200,162,60,0.12); }
+  .bid-btn.ready { background:#166534; }
+  .push-box { margin:14px 0 6px; padding:16px; border:1.5px solid var(--border); border-radius:12px; text-align:center; background:#fff; transition:border-color .2s, background .2s; }
+  .push-box.leading { border-color:#16a34a; background:rgba(22,163,74,0.05); }
+  .push-lbl { font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+  .push-amt { font-family:'Bebas Neue',sans-serif; font-size:48px; line-height:1.05; color:#111827; letter-spacing:1px; margin:4px 0 2px; }
+  .push-amt small { font-size:20px; color:var(--gold); margin-right:4px; }
+  .push-amt.bumped { animation:pushPop .35s ease; }
+  @keyframes pushPop { 0%{transform:scale(1);} 40%{transform:scale(1.08); color:var(--red);} 100%{transform:scale(1);} }
+  .push-moved { display:none; font-size:12.5px; color:#b45309; margin-bottom:6px; }
+  .push-moved.show { display:block; }
+  .push-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .push-btns button { min-height:48px; border:1.5px solid var(--red); background:rgba(230,0,18,0.05); color:var(--red); border-radius:10px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; cursor:pointer; touch-action:manipulation; }
+  .push-btns button:hover { background:rgba(230,0,18,0.1); }
+  .push-btns button:active { transform:scale(0.96); }
+  .push-reset { margin-top:8px; font-size:12.5px; }
+  @media (max-width:420px){ .push-btns { grid-template-columns:repeat(2,1fr); } }
   .quick-bumps { display:flex; gap:8px; margin-top:8px; }
   .quick-bumps button { flex:1; padding:9px; border:1.5px solid var(--border); background:#fff; border-radius:8px; font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; color:var(--red); cursor:pointer; }
   .quick-bumps button:hover { border-color:var(--red); background:rgba(230,0,18,0.04); }
@@ -457,9 +480,9 @@ async function refreshAuction(){
       photos = (auction.photos||[]).map(p=>p && p.url).filter(Boolean);
       if(!photos.length) photos = ['https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800'];
       connectionState(true);
-      const closed = isClosed();
-      if(changed || endedState!==closed){
-        endedState = closed;
+      const ph = phase();
+      if(changed || endedState!==ph){
+        endedState = ph;
         renderPage();
         startTimer();
       } else refreshLiveBits();
@@ -509,6 +532,10 @@ function topBidderLabel(){
   const top = [...bids].sort(byRank)[0];
   return top.bidder_label || 'Bidder';
 }
+// Before starts_at the listing is in its registration window: no bids yet.
+function opensAt(){ return auction && auction.starts_at ? new Date(auction.starts_at) : null; }
+function isUpcoming(){ const o = opensAt(); return !!(o && o.getTime() > Date.now() && !isClosed()); }
+function phase(){ return isClosed() ? 'closed' : isUpcoming() ? 'upcoming' : 'live'; }
 function isClosed(){
   if(auction.status === 'closed') return true;
   if(auction.deadline && new Date(auction.deadline) <= new Date()) return true;
@@ -550,8 +577,14 @@ function toggleSpecs(){
   b.textContent = open ? tr('show_fewer_specs') : tr('show_all_specs', l.children.length);
 }
 
+function ctaLabel(short){
+  if(isClosed()) return tr('btn_closed');
+  if(isLiveBidder()) return isUpcoming() ? tr(short?'sb_ready':'btn_ready') : tr(short?'sb_bid':'btn_bid');
+  if(isPendingBidder()) return tr(short?'sb_pending':'btn_pending');
+  return tr(short?'sb_register':'btn_register');
+}
 function renderPage(){
-  const closed = isClosed();
+  const closed = isClosed(), upcoming = isUpcoming();
   const price = currentPrice();
   const extraLines = auction.extra_lines || [];
   const nm = [auction.car_name, auction.year].filter(Boolean).join(' ');
@@ -568,8 +601,8 @@ function renderPage(){
 
   document.getElementById('wrap').innerHTML = `
     <div class="crumbs" aria-label="Breadcrumb"><a href="index.html">${tr('home')}</a><span>›</span><a href="auctions.html">${tr('live_auctions')}</a><span>›</span><span class="cur">${esc(nm)}</span></div>
-    <div class="${closed?'live-badge closed':'live-badge'}">
-      <span class="live-dot"></span>${closed?tr('badge_closed'):tr('badge_live')}
+    <div class="${closed?'live-badge closed':upcoming?'live-badge soon':'live-badge'}">
+      <span class="live-dot"></span>${closed?tr('badge_closed'):upcoming?tr('badge_soon'):tr('badge_live')}
     </div>
     <div class="grid">
       <div class="col-left">
@@ -599,7 +632,7 @@ function renderPage(){
           <div class="dp-tag">${tr('dp_tag')}</div>
           <div id="bidStatus" style="margin-top:14px"></div>
           <div class="price-block">
-            <div class="price-label">${closed?tr('price_final'):tr('price_current')}</div>
+            <div class="price-label">${closed?tr('price_final'):upcoming?tr('price_start'):tr('price_current')}</div>
             <div class="price-value bebas" id="priceValue"><span class="cur">RM</span> ${rm(price)}</div>
             <div class="price-sub"><span class="bid-count" id="bidCount">${bids.length}</span> <span id="bidCountLbl">${tr('n_verified', bids.length)}</span> · ${tr('starting', rm(auction.starting_price))}</div>
             ${closed ? `
@@ -613,10 +646,11 @@ function renderPage(){
                   <div class="timer-ended">${tr('no_offers_closed')}</div>
                 `}
               </div>
-            ` : '<div id="timerZone"><div class="timer" id="timer"></div></div>'}
+            ` : '<div id="timerZone"><div class="timer-cap" id="timerCap"></div><div class="timer" id="timer"></div></div>'}
+            ${upcoming?`<div class="ends-at">${esc(tr('opens', opensText()))}</div>`:''}
             ${endsAtText(closed)?`<div class="ends-at">${esc(endsAtText(closed))}</div>`:''}
           </div>
-          <button class="bid-btn" id="bidBtn" ${closed?'disabled':''} onclick="openModal()">${closed?tr('btn_closed'):(isLiveBidder()?tr('btn_bid'):tr('btn_offer'))}</button>
+          <button class="bid-btn${upcoming&&isLiveBidder()?' ready':''}" id="bidBtn" ${closed?'disabled':''} onclick="openModal()">${ctaLabel()}</button>
           ${closed?'':`<ol class="how" id="howSteps" ${isLiveBidder()?'hidden':''} aria-label="How offers work">
             <li><span>1</span>${tr('how1')}</li>
             <li><span>2</span>${tr('how2')}</li>
@@ -664,7 +698,7 @@ function renderPage(){
 
     ${closed?'':`<div class="sticky-bar" id="stickyBar">
       <div class="sb-l"><div class="sb-lbl">${tr('sb_highest')}</div><div class="sb-pr" id="stickyPrice"><small>RM</small> ${rm(price)}</div><div class="sb-tm" id="stickyTime"></div></div>
-      <button type="button" id="stickyBtn" onclick="openModal()">${isLiveBidder()?tr('sb_bid'):tr('sb_offer')}</button>
+      <button type="button" id="stickyBtn" onclick="openModal()">${ctaLabel(true)}</button>
     </div>`}
   `;
   document.body.classList.toggle('has-sticky', !closed);
@@ -674,8 +708,8 @@ function renderPage(){
 
 function updateCtas(){
   if(!auction || isClosed()) return;
-  const b = document.getElementById('bidBtn'); if(b) b.textContent = isLiveBidder() ? tr('btn_bid') : tr('btn_offer');
-  const s = document.getElementById('stickyBtn'); if(s) s.textContent = isLiveBidder() ? tr('sb_bid') : tr('sb_offer');
+  const b = document.getElementById('bidBtn'); if(b){ b.textContent = ctaLabel(); b.classList.toggle('ready', isUpcoming() && isLiveBidder()); }
+  const s = document.getElementById('stickyBtn'); if(s) s.textContent = ctaLabel(true);
   const h = document.getElementById('howSteps'); if(h) h.hidden = isLiveBidder();
   const dn = document.getElementById('depositNote'); if(dn) dn.hidden = isLiveBidder();
 }
@@ -688,8 +722,8 @@ function renderBidStatus(){
   const mine = myOffer();
   if(!auction){ setHTML(el,''); return; }
   if(!mine){
-    if(isLiveBidder() && !isClosed()) setHTML(el, `<div class="status-banner win"><span>${tr('st_verified', esc(bidderInfo.name))}</span></div>`);
-    else if(isPendingBidder() && !isClosed()) setHTML(el, `<div class="status-banner pending"><span>${tr('st_registered', esc(bidderInfo.name))}</span></div>`);
+    if(isLiveBidder() && !isClosed()) setHTML(el, `<div class="status-banner win"><span>${isUpcoming() ? tr('st_ready', esc(bidderInfo.name)) : tr('st_verified', esc(bidderInfo.name))}</span></div>`);
+    else if(isPendingBidder() && !isClosed()) setHTML(el, `<div class="status-banner pending"><span>${tr('st_registered', esc(bidderInfo.name), rm(DEPOSIT_RM))}</span></div>`);
     else setHTML(el,'');
     return;
   }
@@ -699,7 +733,7 @@ function renderBidStatus(){
   else if(p > mine.amount){ cls = 'out'; txt = tr('st_outbid', rm(mine.amount), rm(p)); }
   else if(live){ cls = 'win'; txt = tr('st_lead', rm(mine.amount)); }
   else txt = tr('st_pending', rm(mine.amount));
-  setHTML(el, `<div class="status-banner ${cls}"><span>${txt}</span>${(closed||cls==='win')?'':`<button type="button" onclick="openModal(${nextMinimumOffer()})">${cls==='out'?tr('raise_to', rm(nextMinimumOffer())):tr('raise')}</button>`}</div>`);
+  setHTML(el, `<div class="status-banner ${cls}"><span>${txt}</span>${(closed||cls==='win'||!isLiveBidder())?'':`<button type="button" onclick="openModal()">${cls==='out'?tr('raise_to', rm(nextMinimumOffer())):tr('raise')}</button>`}</div>`);
 }
 
 // ── Sticky bid bar (phones): hidden while the main Make an Offer button is on screen ──
@@ -838,6 +872,8 @@ function renderChips(sorted){
   const lastHour = isClosed() ? 0 : sorted.filter(b=>now-new Date(b.created_at).getTime() < 36e5).length;
   if(lastHour>=2) chips.push(`<span class="chip hot">${tr('chip_hot', lastHour)}</span>`);
   else if(lastHour===1) chips.push(`<span class="chip warm">${tr('chip_warm')}</span>`);
+  const people = new Set(sorted.map(b=>b.bidder_label||b.id)).size;
+  if(people>=2) chips.push(`<span class="chip hot">${tr('chip_battle', people)}</span>`);
   if(sorted.length) chips.push(`<span class="chip">${tr('chip_count', sorted.length)}</span>`);
   if(sorted.length) chips.push(`<span class="chip">${tr('chip_above', rm(Number(sorted[0].amount)-Number(auction.starting_price||0)))}</span>`);
   if(!isClosed() && auction.deadline){
@@ -861,8 +897,8 @@ function renderFeed(){
   if(!sorted.length){
     setHTML(list, `<div class="board-empty">
         <div class="be-icon" aria-hidden="true">🏁</div>
-        <div class="be-title">${closed?tr('be_closed_title'):tr('be_open_title')}</div>
-        <div class="be-sub">${closed?tr('be_closed_sub'):tr('be_open_sub', rm(nextMinimumOffer()))}</div>
+        <div class="be-title">${closed?tr('be_closed_title'):isUpcoming()?tr('be_soon_title'):tr('be_open_title')}</div>
+        <div class="be-sub">${closed?tr('be_closed_sub'):isUpcoming()?tr('be_soon_sub', rm(nextMinimumOffer())):tr('be_open_sub', rm(nextMinimumOffer()))}</div>
       </div>${pendingMine?pendingRowHTML(pendingMine,1):''}`);
     renderBoardCta(sorted);
     return;
@@ -911,8 +947,15 @@ function renderBoardCta(sorted){
   const mine = myOffer();
   const leading = mine && sorted[0] && Number(sorted[0].amount)===Number(mine.amount);
   if(leading){ setHTML(el, `<div class="cta-note win">${tr('cta_leading')}</div>`); return; }
-  setHTML(el, `<button type="button" class="beat-btn" onclick="openModal(${next})">
-      <span>${isLiveBidder() ? (sorted.length ? tr('cta_bid_now') : tr('cta_open_bidding')) : (sorted.length ? tr('cta_beat') : tr('cta_opening'))}</span><strong>RM ${rm(next)}</strong>
+  if(isPendingBidder()){ setHTML(el, `<div class="cta-note">${tr('cta_pending', rm(DEPOSIT_RM))}</div>`); return; }
+  if(isUpcoming()){
+    setHTML(el, isLiveBidder() ? `<div class="cta-note win">${tr('cta_ready')}</div>`
+      : `<button type="button" class="beat-btn" onclick="openModal()"><span>${tr('cta_register')}</span><strong>RM ${rm(DEPOSIT_RM)} ${tr('cta_deposit')}</strong></button>`);
+    return;
+  }
+  if(!isLiveBidder()){ setHTML(el, `<button type="button" class="beat-btn" onclick="openModal()"><span>${tr('cta_register_live')}</span><strong>RM ${rm(DEPOSIT_RM)} ${tr('cta_deposit')}</strong></button>`); return; }
+  setHTML(el, `<button type="button" class="beat-btn" onclick="openModal()">
+      <span>${sorted.length ? tr('cta_beat') : tr('cta_open_bidding')}</span><strong>RM ${rm(next)}</strong>
     </button>`);
 }
 
@@ -1009,27 +1052,35 @@ document.addEventListener('keydown',e=>{
 // ── TIMER ──
 async function onAuctionEnded(){
   // Mark the page ended immediately; preserve prices if the final refresh fails.
-  endedState=true;
+  endedState='closed';
   renderPage();
   await refreshAuction();
 }
 function startTimer(){
   if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
   if(isClosed()) return;
-  if(!auction.deadline){
+  const soon = isUpcoming();
+  const cap=document.getElementById('timerCap'); if(cap) cap.textContent = soon ? tr('opens_in') : (auction.deadline ? tr('ends_in') : '');
+  if(!soon && !auction.deadline){
     const tEl=document.getElementById('timer'); if(tEl) tEl.textContent=tr('open_offers');
     const st=document.getElementById('stickyTime'); if(st) st.textContent=tr('no_deadline');
     return;
   }
   function tick(){
     const tEl=document.getElementById('timer'); if(!tEl) return;
-    const diff=new Date(auction.deadline).getTime()-Date.now();
-    if(diff<=0){ clearInterval(timerInterval); timerInterval=null; onAuctionEnded(); return; }
+    const target = soon ? opensAt() : new Date(auction.deadline);
+    const diff=target.getTime()-Date.now();
+    if(diff<=0){
+      clearInterval(timerInterval); timerInterval=null;
+      if(soon){ endedState=null; liveToast(tr('toast_open'), 'lead'); refreshAuction().then(()=>{ if(document.getElementById('bidModal').classList.contains('open') && bidderInfo) showOfferForm(); }); }
+      else onAuctionEnded();
+      return;
+    }
     const d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,sec=Math.floor(diff/1000)%60;
     const seg=(n,l)=>`<div class="timer-seg"><div class="timer-num">${String(n).padStart(2,'0')}</div><div class="timer-lbl">${l}</div></div>`;
-    tEl.classList.toggle('soon', diff<36e5); tEl.classList.toggle('final', diff<6e5);
+    tEl.classList.toggle('soon', !soon && diff<36e5); tEl.classList.toggle('final', !soon && diff<6e5); tEl.classList.toggle('opening', soon);
     tEl.innerHTML=(d>0?seg(d,tr('u_days')):'')+seg(h,tr('u_hrs'))+seg(m,tr('u_min'))+seg(sec,tr('u_sec'));
-    const st=document.getElementById('stickyTime'); if(st) st.textContent=tr('sb_ends', (d>0?d+tr('d')+' ':'')+h+tr('h')+' '+m+tr('m'));
+    const st=document.getElementById('stickyTime'); if(st) st.textContent=tr(soon?'sb_opens':'sb_ends', (d>0?d+tr('d')+' ':'')+h+tr('h')+' '+m+tr('m'));
   }
   timerInterval=setInterval(tick,1000);
   tick();
@@ -1037,9 +1088,9 @@ function startTimer(){
 
 // ── DEPOSIT, TRUST DETAILS, LANGUAGE ──
 // Set the deposit in RM to show it upfront (e.g. 2000). null shows "amount confirmed on WhatsApp".
-const DEPOSIT_RM = null;
+const DEPOSIT_RM = 500;
 // Show the verified-bidder count only once it reads as reassuring.
-const MIN_VERIFIED_TO_SHOW = 5;
+const MIN_VERIFIED_TO_SHOW = 1;
 let recentResults = [], verifiedCount = null;
 function depositText(){ return DEPOSIT_RM ? tr('deposit_amt', rm(DEPOSIT_RM)) : tr('deposit'); }
 function trustHTML(){
@@ -1061,31 +1112,31 @@ window.onLangChange = function(){
   if(!auction){ setLoading(tr('loading')); return; }
   renderPage(); startTimer(); updateCtas();
   const modalOpen=document.getElementById('bidModal').classList.contains('open');
-  if(modalOpen && document.getElementById('bidAmount')) showOfferForm(amountVal()||undefined);
-  else if(modalOpen && document.getElementById('codeIn')) showCodeScreen();
+  if(modalOpen && document.getElementById('codeIn')) showCodeScreen();
+  else if(modalOpen && document.getElementById('regName')) showRegister();
+  else if(modalOpen && bidderInfo) showOfferForm();
 };
 
-// ── OFFER FLOW ──────────────────────────────────────────────────────────────
-// 1. The visitor enters an amount, their name and WhatsApp number, and taps Send.
-// 2. The offer is saved as UNVERIFIED (rpc submit_offer). Staff see it at once in the
-//    Auction Manager; it is not shown publicly until staff approve that bidder.
-// 3. WhatsApp opens with the offer prepared for our sales number. The visitor taps Send.
-// Registration happens ONCE. submit_offer returns the new bidder's code to this device, and from
-// then on the device bids with bid_with_code: no form and no WhatsApp.
-//   pending  → saved as unverified on the registration, goes live when staff approve
-//   approved → live at once (place_bid), like a normal auction bid
-// Another device, or a registration made before this: the approval WhatsApp link (#code=…)
-// activates it in one tap, or the bidder can type the code.
+// ── REGISTER, THEN BID ──────────────────────────────────────────────────────
+// 1. Registration window (before starts_at) or any time before the end: the visitor registers
+//    once with name + WhatsApp number (rpc register_for_auction). This device keeps the bidder code.
+// 2. WhatsApp opens so they can pay the RM 500 refundable deposit. Staff confirm it and approve
+//    them in the Auction Manager.
+// 3. When bidding is live, an approved device pushes the price up with +RM buttons (bid_with_code
+//    → place_bid). No typing, no WhatsApp. Bids are refused by the database before starts_at.
+// Another device: the approval WhatsApp link (#code=…) activates it in one tap, or the bidder
+// types the code.
 const WA_NUMBER = '601151177026';
-const TERMS_VERSION = '2026-11-28-offer-1';
+const TERMS_VERSION = '2026-12-11-auction-1';
 const OFFERER_KEY = 'kansaiOfferer', MY_OFFERS_KEY = 'kansaiMyOffers', CODE_KEY = 'kansaiBidderCode';
+const PUSH_STEPS = [500, 1000, 2000, 5000];
 
 function readStore(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function writeStore(k,v){ try { if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 
 let bidderCode = null, bidderInfo = null;
 try { bidderCode = localStorage.getItem(CODE_KEY); } catch(e){}
-let formMode = 'offer';        // 'offer' (first time: name + phone) · 'pending' (registered, awaiting approval) · 'code' (verified: live bids)
+let formMode = 'offer';        // 'offer' (not registered) · 'pending' (registered, deposit not confirmed) · 'code' (approved)
 const STATUS_KEY = 'kansaiBidderStatus';
 function isLiveBidder(){ return !!(bidderCode && bidderInfo && bidderInfo.ok && bidderInfo.can_bid); }
 function isPendingBidder(){ return !!(bidderCode && bidderInfo && bidderInfo.ok && !bidderInfo.can_bid && bidderInfo.status!=='blocked'); }
@@ -1093,8 +1144,9 @@ function setBidderCode(code, info){
   bidderCode = code || null; bidderInfo = info || null;
   try { if(code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY); } catch(e){}
 }
-let editIdentity = false;      // show the name/phone fields even when we remember them
+let editIdentity = false;
 let submittingBid = false;
+let bidSel = 0;                // the amount chosen with the push buttons
 
 function offerer(){ const o = readStore(OFFERER_KEY); return o && o.name && o.phone ? o : null; }
 function myOffer(){ const m = readStore(MY_OFFERS_KEY) || {}; return auction ? m[auction.id] || null : null; }
@@ -1103,8 +1155,7 @@ function saveMyOffer(rec){ const m = readStore(MY_OFFERS_KEY) || {}; m[auction.i
 function setModal(html){ document.getElementById('modalInner').innerHTML = html; }
 function modalErr(msg, waUrl){
   const e = document.getElementById('modalError'); if(!e) return;
-  e.textContent = msg;
-  if(waUrl){ const a = document.createElement('a'); a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.className = 'err-wa'; a.textContent = tr('e_send_wa_instead'); e.appendChild(a); }
+  e.innerHTML = esc(msg) + (waUrl ? ` <a href="${esc(waUrl)}" target="_blank" rel="noopener">${tr('e_send_wa_instead')}</a>` : '');
   e.style.display = 'block';
 }
 function clearErr(){ const e = document.getElementById('modalError'); if(e){ e.textContent=''; e.style.display='none'; } }
@@ -1138,21 +1189,21 @@ function showPhone(d){
   if(/^60\d{8,10}$/.test(d)){ const r = d.slice(2); return '+60 '+r.slice(0,2)+'-'+r.slice(2,r.length-4)+' '+r.slice(-4); }
   return '+'+d;
 }
-function makeRef(){
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', buf = new Uint32Array(6);
-  (window.crypto||window.msCrypto).getRandomValues(buf);
-  return 'KG-'+Array.from(buf, n=>chars[n%chars.length]).join('');
-}
 
 function nextMinimumOffer(){ return Math.ceil((currentPrice()+MIN_INCREMENT)/MIN_INCREMENT)*MIN_INCREMENT; }
 function validOfferAmount(amount){
   return Number.isSafeInteger(amount) && amount>0 && amount<=100000000 && amount%MIN_INCREMENT===0 && amount>=nextMinimumOffer();
 }
+function iLead(){
+  const mine = myOffer();
+  if(!mine || !bids.length) return false;
+  const top = [...bids].sort(byRank)[0];
+  return Number(top.amount)===Number(mine.amount);
+}
 
-// ── Screens ──
 function stepsHTML(active){
   const steps = [tr('step1'),tr('step2'),tr('step3')];
-  return `<ol class="steps" aria-label="How offers work">${steps.map((s,i)=>`<li class="${i<active?'done':i===active?'now':''}"><span>${i<active?'✓':i+1}</span>${esc(s)}</li>`).join('')}</ol>`;
+  return `<ol class="steps" aria-label="How bidding works">${steps.map((s,i)=>`<li class="${i<active?'done':i===active?'now':''}"><span>${i<active?'✓':i+1}</span>${esc(s)}</li>`).join('')}</ol>`;
 }
 function headHTML(title){
   return `<div class="modal-head"><h2 class="modal-title bebas" id="modalTitle">${esc(title)}</h2><button type="button" class="modal-x" aria-label="Close" onclick="closeModal()">×</button></div>`;
@@ -1160,46 +1211,92 @@ function headHTML(title){
 function carStripHTML(){
   return `<div class="offer-car"><img src="${esc(photos[0])}" alt=""><div class="oc-txt"><div class="oc-name">${esc(carTitle())}</div><div class="oc-price">${tr('m_current')} <strong id="ocPrice">RM ${rm(currentPrice())}</strong></div></div></div>`;
 }
+function opensText(){
+  const o = opensAt(); if(!o) return '';
+  const loc = {en:'en-MY', bm:'ms-MY', zh:'zh-CN'}[KGI18N.lang()] || 'en-MY';
+  return o.toLocaleString(loc,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}) + (KGI18N.lang()==='zh' ? '（马来西亚时间）' : ' MYT');
+}
 
-function offerFormHTML(prevAmount){
+// ── Screens ──
+function registerHTML(){
   const me = offerer();
-  const isCode = formMode==='code' && bidderInfo;
-  const isPending = formMode==='pending' && bidderInfo;
-  const registered = isCode || isPending;
-  const askIdentity = !registered && (!me || editIdentity);
-  const agreed = !!(me && me.terms===TERMS_VERSION);
-  let who = '';
-  if(isCode) who = `<div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('m_instant')}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>`;
-  else if(isPending) who = `<div class="known-bidder-bar neutral"><div>${tr('m_bidding_as')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('m_awaiting')}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>`;
-  else if(!askIdentity) who = `<div class="known-bidder-bar neutral"><div>${tr('m_sending_as')} <strong>${esc(me.name)}</strong><br><span class="kb-sub">${esc(showPhone(me.phone))}</span></div><button type="button" onclick="changeIdentity()">${tr('m_change')}</button></div>`;
-  else who = `
+  return `
+    ${headHTML(tr('r_title'))}
+    ${carStripHTML()}
+    <p class="modal-sub">${isUpcoming() ? tr('r_sub_soon', esc(opensText())) : tr('r_sub_live')}</p>
     <div class="field-pair">
       <div class="modal-field"><label for="regName">${tr('m_name')}</label><input type="text" id="regName" placeholder="${esc(tr('m_name_ph'))}" autocomplete="name" maxlength="80" value="${esc(me?me.name:'')}" oninput="fieldOk('regName')"><div class="field-err" id="regNameErr"></div></div>
       <div class="modal-field"><label for="regPhone">${tr('m_phone')}</label><input type="tel" id="regPhone" placeholder="012-345 6789" autocomplete="tel" inputmode="tel" maxlength="24" value="${esc(me?showPhone(me.phone):'')}" oninput="fieldOk('regPhone')"><div class="field-err" id="regPhoneErr"></div></div>
-    </div>`;
+    </div>
+    <p class="deposit-note"><span aria-hidden="true">🛡️</span> ${esc(depositText())}</p>
+    <label class="chk"><input type="checkbox" id="regAgree" ${me&&me.terms===TERMS_VERSION?'checked':''} onchange="clearErr()"><span>${tr('r_agree', termsLinks(), `<a href="auction-privacy.html" target="_blank" rel="noopener">${tr('privacy_notice')}</a>`)}</span></label>
+    <div class="modal-error" id="modalError" role="alert"></div>
+    <button type="button" class="modal-submit full" id="regBtn" onclick="submitRegistration()">${tr('r_btn')}</button>
+    ${stepsHTML(0)}
+    <div class="alt-row"><button type="button" class="link-btn" onclick="showCodeScreen()">${tr('m_have_code')}</button></div>`;
+}
+function depositMessage(name, phone, ref){
+  return ['Hi Kansai Group, I have registered for the auction.', '',
+    'Vehicle: '+carTitle(), 'Name: '+name, 'WhatsApp: '+showPhone(phone)]
+    .concat(ref ? ['Registration: '+ref] : [])
+    .concat(['Listing: '+pageUrl(), 'Agreed to Auction Terms '+TERMS_VERSION, '', 'Please send me the details to pay the RM '+rm(DEPOSIT_RM)+' refundable deposit.'])
+    .join('\n');
+}
+function registeredHTML(name, phone, ref, opened){
+  const url = waHref(depositMessage(name, phone, ref));
   return `
-    ${headHTML(isCode ? tr('m_title_bid') : tr('m_title_offer'))}
+    ${headHTML(tr('rd_title'))}
+    <div class="offer-done">
+      <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="od-car">${esc(name)}</div>
+      ${ref?`<div class="od-ref">${tr('s_reference')} <strong>${esc(ref)}</strong></div>`:''}
+    </div>
+    <p class="od-lead">${opened ? tr('rd_opened', rm(DEPOSIT_RM)) : tr('rd_send', rm(DEPOSIT_RM))}</p>
+    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${opened?tr('s_wa_again'):tr('rd_wa')}</a>
+    ${stepsHTML(1)}
+    <p class="modal-consent">${tr('rd_after')}</p>
+    <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>`;
+}
+function pendingHTML(){
+  const me = offerer();
+  const name = (bidderInfo && bidderInfo.name) || (me && me.name) || '';
+  const url = waHref(depositMessage(name, me ? me.phone : '', null));
+  return `
+    ${headHTML(tr('pd_title'))}
+    <div class="known-bidder-bar neutral"><div>${tr('m_bidding_as')} <strong>${esc(name)}</strong><br><span class="kb-sub">${tr('pd_sub', rm(DEPOSIT_RM))}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>
+    <p class="od-lead" style="text-align:left">${tr('pd_body', rm(DEPOSIT_RM))}</p>
+    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_wa')}</a>
+    ${stepsHTML(1)}
+    <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
+}
+function readyHTML(){
+  return `
+    ${headHTML(tr('rdy_title'))}
+    <div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('rdy_sub')}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>
+    <p class="od-lead" style="text-align:left">${tr('rdy_body', esc(opensText()))}</p>
+    ${stepsHTML(3)}
+    <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
+}
+function bidPanelHTML(){
+  const leading = iLead();
+  return `
+    ${headHTML(tr('m_title_bid'))}
     ${carStripHTML()}
-    <div class="modal-field">
-      <label for="bidAmount">${isCode ? tr('m_your_bid') : tr('m_your_offer')}</label>
-      <div class="amt-wrap"><span class="amt-cur">RM</span><input type="text" class="mono" id="bidAmount" inputmode="numeric" autocomplete="off" aria-describedby="bidHint" value="${rm(prevAmount||nextMinimumOffer())}" oninput="onAmountInput(this)"></div>
-      <div class="quick-bumps">
-        <button type="button" onclick="bumpTo(500)">+500</button>
-        <button type="button" onclick="bumpTo(1000)">+1,000</button>
-        <button type="button" onclick="bumpTo(5000)">+5,000</button>
+    <div class="known-bidder-bar"><div><span class="vb-tick" aria-hidden="true">✓</span> ${tr('m_verified')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${tr('m_instant')}</span></div><button type="button" onclick="notYou()">${tr('m_not_you')}</button></div>
+    <div class="push-box${leading?' leading':''}">
+      <div class="push-lbl">${tr('m_your_bid')}</div>
+      <div class="push-amt bebas" id="bidAmount" aria-live="polite"><small>RM</small> ${rm(bidSel)}</div>
+      <div class="push-moved" id="pushMoved"></div>
+      <div class="push-btns" role="group" aria-label="${esc(tr('push_aria'))}">
+        ${PUSH_STEPS.map(s=>`<button type="button" onclick="bumpTo(${s})">+${rm(s)}</button>`).join('')}
       </div>
+      <button type="button" class="link-btn push-reset" onclick="resetBid()">${tr('push_reset')}</button>
       <div class="modal-hint" id="bidHint"></div>
     </div>
-    ${who}
-    ${registered ? '' : `<label class="chk"><input type="checkbox" id="regAgree" ${agreed?'checked':''} onchange="clearErr()"><span>${tr('m_agree', termsLinks(), `<a href="auction-privacy.html" target="_blank" rel="noopener">${tr('privacy_notice')}</a>`)}</span></label>`}
     <div class="modal-error" id="modalError" role="alert"></div>
-    <button type="button" class="modal-submit full" id="submitBidBtn" onclick="${registered?'submitBid()':'submitOffer()'}">${isCode?tr('m_btn_bid'):tr('m_btn_send')}</button>
-    ${isCode ? `<p class="modal-consent">${tr('m_consent_bid', termsLinks())}</p>`
-      : isPending ? `<p class="modal-consent">${tr('m_consent_pending')}</p>`
-      : `${stepsHTML(0)}<p class="modal-consent">${tr('m_consent_first')} ${esc(depositText())}</p>
-         <div class="alt-row"><button type="button" class="link-btn" onclick="showCodeScreen()">${tr('m_have_code')}</button></div>`}`;
+    <button type="button" class="modal-submit full push-go" id="submitBidBtn" onclick="submitBid()">${tr('m_btn_bid')}</button>
+    <p class="modal-consent">${tr('m_consent_bid', termsLinks())}</p>`;
 }
-
 function codeHTML(){
   return `
     ${headHTML(tr('code_title'))}
@@ -1207,120 +1304,66 @@ function codeHTML(){
     <div class="modal-field"><label for="codeIn">${tr('code_label')}</label><input type="text" id="codeIn" class="code-in" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')submitCode()"></div>
     <div class="modal-error" id="modalError" role="alert"></div>
     <button type="button" class="modal-submit full" id="codeBtn" onclick="submitCode()">${tr('code_btn')}</button>
-    <div class="alt-row"><button type="button" class="link-btn" onclick="showOfferForm()">${tr('code_no')}</button></div>`;
+    <div class="alt-row"><button type="button" class="link-btn" onclick="showRegister()">${tr('code_no')}</button></div>`;
 }
-
-function offerMessage(o, ref){
-  const lines = ['Hi Kansai Group, I would like to make an offer.', '',
-    'Vehicle: '+carTitle(), 'My offer: RM '+rm(o.amount), 'Name: '+o.name, 'WhatsApp: '+showPhone(o.phone)];
-  if(ref) lines.push('Reference: '+ref);
-  lines.push('Listing: '+pageUrl(), 'Agreed to Auction Terms '+TERMS_VERSION, '', 'Please verify me and let me know the refundable deposit details.');
-  return lines.join('\n');
-}
-
-function successHTML(o, res, opened){
-  const saved = res.mode==='saved';
-  const already = res.existing && res.status==='approved';   // verified number, new device
-  const url = already ? waHref(['Hi Kansai Group, I am already verified. Please send my bidder link for this device.','','Name: '+o.name,'WhatsApp: '+showPhone(o.phone),'Listing: '+pageUrl()].join('\n')) : waHref(offerMessage(o, res.ref));
-  if(already) return `
-    ${headHTML(tr('s_already_title'))}
-    <p class="od-lead" style="text-align:left">${tr('s_already_body', rm(o.amount))}</p>
-    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('s_ask_link')}</a>
-    <button type="button" class="modal-submit full" onclick="showCodeScreen()">${tr('s_enter_code')}</button>
-    <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>`;
-  const lead = saved ? (opened ? tr('s_saved_opened') : tr('s_saved')) : (opened ? tr('s_wa_opened') : tr('s_wa'));
-  return `
-    ${headHTML(saved ? tr('s_received') : tr('s_almost'))}
-    <div class="offer-done">
-      <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <div class="od-amt bebas"><small>RM</small> ${rm(o.amount)}</div>
-      <div class="od-car">${esc(carTitle())}</div>
-      ${res.ref?`<div class="od-ref">${tr('s_reference')} <strong>${esc(res.ref)}</strong></div>`:''}
-    </div>
-    <p class="od-lead">${lead}</p>
-    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${opened?tr('s_wa_again'):tr('s_wa_send')}</a>
-    ${stepsHTML(1)}
-    <p class="modal-consent">${tr('s_once')}</p>
-    <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>`;
-}
-
-function liveSuccessHTML(amount){
-  return `
-    ${headHTML(tr('ls_title'))}
-    <div class="offer-done win">
-      <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <div class="od-lead-big">${tr('ls_top')}</div>
-      <div class="od-amt bebas"><small>RM</small> ${rm(amount)}</div>
-      <div class="od-car">${esc(carTitle())}</div>
-    </div>
-    <p class="od-lead">${tr('ls_body')}</p>
-    <button type="button" class="modal-submit full" onclick="closeModalAndRefresh()">${tr('ls_back')}</button>`;
-}
-function pendingSavedHTML(amount, ref){
-  return `
-    ${headHTML(tr('ps_title'))}
-    <div class="offer-done">
-      <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <div class="od-amt bebas"><small>RM</small> ${rm(amount)}</div>
-      <div class="od-car">${esc(carTitle())}</div>
-      ${ref?`<div class="od-ref">${tr('ps_registration')} <strong>${esc(ref)}</strong></div>`:''}
-    </div>
-    <p class="od-lead">${tr('ps_body')}</p>
-    ${stepsHTML(2)}
-    <button type="button" class="modal-cancel full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>`;
-}
-
 function blockedHTML(){
   return `${headHTML(tr('b_title'))}
     <p class="modal-sub">${tr('b_body')}</p>
-    <a class="wa-btn" target="_blank" rel="noopener" href="${waHref('Hi Kansai Group, I could not submit an offer for '+carTitle()+' ('+pageUrl()+').')}">${tr('b_contact')}</a>
+    <a class="wa-btn" target="_blank" rel="noopener" href="${waHref('Hi Kansai Group, I could not register for '+carTitle()+' ('+pageUrl()+').')}">${tr('b_contact')}</a>
     <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
+}
+function alreadyHTML(name, phone){
+  const url = waHref(['Hi Kansai Group, I am already verified. Please send my bidder link for this device.','','Name: '+name,'WhatsApp: '+showPhone(phone),'Listing: '+pageUrl()].join('\n'));
+  return `
+    ${headHTML(tr('s_already_title'))}
+    <p class="od-lead" style="text-align:left">${tr('al_body')}</p>
+    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('s_ask_link')}</a>
+    <button type="button" class="modal-submit full" onclick="showCodeScreen()">${tr('s_enter_code')}</button>
+    <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('s_done')}</button>`;
 }
 
 function focusFirst(){
   const el = document.querySelector('#modalInner input:not([type=checkbox])');
   if(el && window.matchMedia('(hover:hover)').matches) el.focus();
 }
-function showOfferForm(prevAmount){
-  if(formMode==='code' && !bidderInfo) formMode = 'offer';
-  setModal(offerFormHTML(prevAmount));
-  onAmountEdit(); focusFirst();
+// Show the right screen for this device's registration and the auction's phase.
+function showOfferForm(){
+  if(isLiveBidder()){
+    formMode = 'code';
+    if(isUpcoming()){ setModal(readyHTML()); return; }
+    if(!bidSel || bidSel < nextMinimumOffer()) bidSel = nextMinimumOffer();
+    setModal(bidPanelHTML()); onAmountEdit(); return;
+  }
+  if(isPendingBidder()){ formMode = 'pending'; setModal(pendingHTML()); return; }
+  formMode = 'offer'; showRegister();
 }
+function showRegister(){ setModal(registerHTML()); focusFirst(); }
 function showCodeScreen(){ setModal(codeHTML()); focusFirst(); }
-function notYou(){ forgetBidder(); showOfferForm(); }
-function changeIdentity(){
-  const a = amountVal();
-  editIdentity = true; showOfferForm(a||undefined);
-}
+function notYou(){ forgetBidder(); showRegister(); }
 function fieldOk(id){ const e=document.getElementById(id+'Err'); if(e){ e.textContent=''; e.classList.remove('show'); } const i=document.getElementById(id); if(i) i.removeAttribute('aria-invalid'); clearErr(); }
 function fieldBad(id,msg){ const e=document.getElementById(id+'Err'); if(e){ e.textContent=msg; e.classList.add('show'); } const i=document.getElementById(id); if(i){ i.setAttribute('aria-invalid','true'); } }
 
 async function verifyCode(code){
   try {
     const {data,error} = await sb.rpc('verify_bidder',{p_code:code});
-    if(error || !data) return {ok:false,error:true};
-    return data;
-  } catch(error){ return {ok:false,error:true}; }
+    if(error) return {error};
+    return data || {ok:false};
+  } catch(e){ return {error:e}; }
 }
-
-async function openModal(prefill){
-  if(typeof prefill!=='number') prefill = undefined;
+async function openModal(){
   if(!(await refreshAuction()) || isClosed()) return;
-  if(prefill && prefill < nextMinimumOffer()) prefill = undefined;
   kgTrack('bid_open', auction.id);
   document.getElementById('bidModal').classList.add('open');
   document.body.classList.add('modal-open');
-  editIdentity = false;
-  if(!bidderCode){ formMode='offer'; showOfferForm(prefill); return; }
+  editIdentity = false; bidSel = 0;
+  if(!bidderCode){ formMode='offer'; showRegister(); return; }
   // Recheck a saved code every time: staff may have approved, removed or blocked the bidder since.
   if(!bidderInfo) setModal(`<div class="loading" style="padding:40px 10px">${tr('m_checking_reg')}</div>`);
   const r = await verifyCode(bidderCode);
   if(!r.error) applyBidderInfo(r);
   if(r.ok && r.status==='blocked'){ setModal(blockedHTML()); return; }
-  formMode = isLiveBidder() ? 'code' : isPendingBidder() ? 'pending' : 'offer';
-  showOfferForm(prefill);
+  showOfferForm();
 }
-
 // Keep this device's bidder state in step with the server; celebrate approval once.
 function applyBidderInfo(r){
   if(!r || !r.ok){ setBidderCode(null, null); writeStore(STATUS_KEY, null); updateCtas(); renderBidStatus(); return; }
@@ -1328,11 +1371,6 @@ function applyBidderInfo(r){
   const now = r.can_bid ? 'live' : r.status;
   const before = readStore(STATUS_KEY);
   writeStore(STATUS_KEY, now);
-  if(now==='live'){   // approval publishes every offer this registration already sent
-    const m = readStore(MY_OFFERS_KEY) || {}; let changed = false;
-    Object.keys(m).forEach(k=>{ if(m[k] && !m[k].verified){ m[k].verified = true; changed = true; } });
-    if(changed) writeStore(MY_OFFERS_KEY, m);
-  }
   if(now==='live' && before && before!=='live') liveToast(tr('toast_verified'), 'win');
   updateCtas(); renderBidStatus();
 }
@@ -1348,7 +1386,6 @@ async function initBidder(){
     else liveToast(tr('toast_link_invalid'), 'out');
   }
 }
-
 async function submitCode(){
   const code = document.getElementById('codeIn').value.trim().toUpperCase();
   if(code.length < 8){ modalErr(tr('e_code_short')); return; }
@@ -1357,45 +1394,42 @@ async function submitCode(){
   btn.textContent=tr('code_btn'); btn.disabled=false;
   if(r.error){ modalErr(tr('e_code_conn')); return; }
   if(!r.ok){ modalErr(tr('e_code_unknown')); return; }
-  if(!r.can_bid){
-    modalErr(r.status==='blocked' ? tr('e_code_blocked') : tr('e_code_pending'));
-    return;
-  }
-  setBidderCode(code, r); applyBidderInfo(r); formMode='code';
+  if(r.status==='blocked'){ modalErr(tr('e_code_blocked')); return; }
+  setBidderCode(code, r); applyBidderInfo(r);
   showOfferForm();
 }
 
-function amountVal(){ const i = document.getElementById('bidAmount'); return i ? Number(String(i.value).replace(/[^0-9]/g,'')) : 0; }
-function onAmountInput(el){
-  const n = String(el.value).replace(/[^0-9]/g,'').slice(0,9);
-  el.value = n ? Number(n).toLocaleString('en-MY') : '';
-  onAmountEdit();
-}
+// ── Push the price up ──
+function amountVal(){ return bidSel; }
 function bumpTo(inc){
-  const input = document.getElementById('bidAmount');
-  const current = amountVal();
-  const base = validOfferAmount(current) ? current : nextMinimumOffer()-MIN_INCREMENT;
-  input.value = rm(base+inc);
-  onAmountEdit();
+  const min = nextMinimumOffer();
+  bidSel = Math.max(bidSel || min, min) + inc;
+  onAmountEdit(true);
 }
-function onAmountEdit(){
-  const input = document.getElementById('bidAmount'); if(!input) return;
-  const minimum = nextMinimumOffer(), amount = amountVal();
-  const valid = validOfferAmount(amount);
+function resetBid(){ bidSel = nextMinimumOffer(); onAmountEdit(true); }
+function onAmountEdit(pulse){
+  const el = document.getElementById('bidAmount'); if(!el) return;
+  const minimum = nextMinimumOffer();
+  const moved = document.getElementById('pushMoved');
+  if(bidSel < minimum){
+    bidSel = minimum;
+    if(moved){ moved.textContent = tr('push_moved', rm(currentPrice())); moved.classList.add('show'); }
+    pulse = true;
+  }
+  el.innerHTML = `<small>RM</small> ${rm(bidSel)}`;
+  if(pulse){ el.classList.remove('bumped'); void el.offsetWidth; el.classList.add('bumped'); }
   const hint = document.getElementById('bidHint');
-  hint.textContent = valid ? tr('m_hint_ok', rm(minimum), rm(MIN_INCREMENT)) : tr('m_hint_bad', rm(minimum), rm(MIN_INCREMENT));
-  hint.classList.toggle('bad', !valid && input.value!=='');
-  input.toggleAttribute('aria-invalid', !valid && input.value!=='');
+  if(hint) hint.textContent = bidSel===minimum ? tr('push_hint_min', rm(minimum)) : tr('push_hint_above', rm(bidSel-currentPrice()));
   const oc = document.getElementById('ocPrice'); if(oc) oc.textContent = 'RM '+rm(currentPrice());
+  const box = el.closest('.push-box'); const leading = iLead(); if(box) box.classList.toggle('leading', leading);
   const button = document.getElementById('submitBidBtn');
   if(button && !submittingBid){
-    button.disabled = !valid || !dataFresh || isClosed();
-    const verb = formMode==='code' ? tr('m_btn_bid') : tr('m_btn_send');
-    button.textContent = isClosed() ? tr('m_btn_closed') : !dataFresh ? tr('m_reconnecting') : valid ? `${verb} · RM ${rm(amount)}` : verb;
+    button.disabled = !dataFresh || isClosed() || isUpcoming() || leading;
+    button.textContent = isClosed() ? tr('m_btn_closed') : !dataFresh ? tr('m_reconnecting') : leading ? tr('push_leading') : tr('push_go', rm(bidSel));
   }
 }
 
-// Open the WhatsApp tab during the tap itself, so phone browsers do not block it.
+// ── Register ──
 function openPending(){
   let w = null;
   try { w = window.open('', '_blank'); if(w){ w.document.title='Opening WhatsApp…'; w.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px;color:#444">Opening WhatsApp…</p>'; } } catch(e){ w = null; }
@@ -1403,115 +1437,88 @@ function openPending(){
 }
 function routePopup(w,url){ if(w && !w.closed){ try { w.opener=null; w.location.href=url; return true; } catch(e){} } return false; }
 function closePopup(w){ try { if(w && !w.closed) w.close(); } catch(e){} }
-function userError(message){ const e = new Error(message); e.userFacing = true; return e; }
-
-async function sendOffer(o){
-  const res = await sb.rpc('submit_offer',{p_auction:auction.id, p_amount:o.amount, p_name:o.name, p_phone:o.phone, p_terms:TERMS_VERSION});
-  if(!res.error){
-    const d = res.data;
-    if(!d || d.ok!==true) throw new Error('No offer confirmation received.');
-    return {mode:'saved', ref:d.reference||null, status:d.bidder_status||'pending', verified:d.verified===true, existing:d.existing===true, code:d.code||null};
-  }
-  if(res.error.code==='P0001') throw userError(res.error.message);
+async function registerRpc(name, phone){
+  const res = await sb.rpc('register_for_auction',{p_auction:auction.id, p_name:name, p_phone:phone, p_terms:TERMS_VERSION});
+  if(!res.error) return res.data;
   if(res.error.code!=='PGRST202') throw res.error;
-  // submit_offer is not deployed yet: save the registration; the offer travels on WhatsApp.
-  const r = await sb.rpc('register_bidder',{p_name:o.name, p_phone:o.phone, p_terms:TERMS_VERSION, p_auction:auction.id});
-  if(r.error){ if(r.error.code==='P0001') throw userError(r.error.message); throw r.error; }
-  const st = (r.data && r.data.status) || 'pending';
-  if(st==='blocked'){ const e = userError('blocked'); e.blocked = true; throw e; }
-  return {mode:'whatsapp', ref:(r.data && r.data.registration_ref) || makeRef(), status:st, verified:false};
+  // Older database without register_for_auction: register without a device code.
+  const r = await sb.rpc('register_bidder',{p_name:name, p_phone:phone, p_terms:TERMS_VERSION, p_auction:auction.id});
+  if(r.error) throw r.error;
+  return {ok:true, reference:r.data && r.data.registration_ref, status:(r.data && r.data.status)||'pending', existing:!!(r.data && r.data.existing), code:null};
 }
-
-async function submitOffer(){
+async function submitRegistration(){
   if(submittingBid) return;
   clearErr();
-  const amount = amountVal();
-  const me = offerer();
   const nameEl = document.getElementById('regName'), phoneEl = document.getElementById('regPhone');
-  const name = nameEl ? nameEl.value.trim().replace(/\s+/g,' ') : me.name;
-  const phone = phoneEl ? normPhone(phoneEl.value) : me.phone;
+  const name = nameEl.value.trim().replace(/\s+/g,' ');
+  const phone = normPhone(phoneEl.value);
   let bad = false;
-  if(!validOfferAmount(amount)){ onAmountEdit(); modalErr(tr('m_hint_bad', rm(nextMinimumOffer()), rm(MIN_INCREMENT))); bad = true; }
-  if(nameEl && name.length < 2){ fieldBad('regName',tr('e_name')); bad = true; }
-  if(phoneEl && !phoneEl.value.trim()){ fieldBad('regPhone',tr('e_phone_empty')); bad = true; }
-  else if(phoneEl && !phone){ fieldBad('regPhone',tr('e_phone_bad')); bad = true; }
-  const agree = document.getElementById('regAgree');
-  if(!bad && agree && !agree.checked){ modalErr(tr('e_agree')); bad = true; }
+  if(name.length < 2){ fieldBad('regName',tr('e_name')); bad = true; }
+  if(!phoneEl.value.trim()){ fieldBad('regPhone',tr('e_phone_empty')); bad = true; }
+  else if(!phone){ fieldBad('regPhone',tr('e_phone_bad')); bad = true; }
+  if(!bad && !document.getElementById('regAgree').checked){ modalErr(tr('e_agree')); bad = true; }
   if(bad){ const first = document.querySelector('#modalInner [aria-invalid="true"]'); if(first) first.focus(); return; }
-
-  const o = {amount, name, phone};
-  const btn = document.getElementById('submitBidBtn');
+  const btn = document.getElementById('regBtn');
   submittingBid = true; btn.disabled = true; btn.textContent = tr('m_sending');
   const popup = openPending();
   try {
-    if(!(await refreshAuction())) throw userError(tr('e_conn'));
-    if(isClosed()) throw userError(tr('e_closed'));
-    if(!validOfferAmount(amount)) throw userError(tr('e_new_min', rm(nextMinimumOffer())));
-    const res = await sendOffer(o);
+    const d = await registerRpc(name, phone);
+    if(!d || d.ok!==true) throw new Error('No registration confirmation received.');
     writeStore(OFFERER_KEY, {name, phone, terms:TERMS_VERSION});
-    saveMyOffer({amount, ref:res.ref, at:new Date().toISOString(), saved:res.mode==='saved', verified:res.verified});
-    editIdentity = false;
-    // New registration: this device keeps the bidder code, so the next offer needs no form and no WhatsApp.
-    if(res.code){ setBidderCode(res.code, {ok:true, name, status:res.status, can_bid:false}); writeStore(STATUS_KEY, res.status); }
-    kgTrack(res.mode==='saved' ? 'bid_submit' : 'register_submit', auction.id);
-    const already = res.existing && res.status==='approved';
-    const opened = already ? (closePopup(popup), false) : routePopup(popup, waHref(offerMessage(o, res.ref)));
+    kgTrack('register_submit', auction.id);
+    if(d.existing && d.status==='approved'){ closePopup(popup); setModal(alreadyHTML(name, phone)); return; }
+    if(d.code) setBidderCode(d.code, {ok:true, name, status:d.status, can_bid:!!d.can_bid});
+    writeStore(STATUS_KEY, d.status);
+    const opened = routePopup(popup, waHref(depositMessage(name, phone, d.reference)));
     if(opened) kgTrack('whatsapp', auction.id);
-    setModal(successHTML(o, res, opened));
+    setModal(registeredHTML(name, phone, d.reference, opened));
     renderBidStatus(); updateCtas();
   } catch(error){
     closePopup(popup);
-    if(error.blocked){ setModal(blockedHTML()); return; }
     console.error(error);
-    if(error.userFacing){ modalErr(error.message); }
-    else modalErr(tr('e_save'), waHref(offerMessage(o, null)));
-    refreshAuction();
+    if(error && error.code==='P0001' && /cannot (register|make offers)/i.test(error.message||'')){ setModal(blockedHTML()); return; }
+    modalErr(error && error.code==='P0001' ? error.message : tr('e_reg'), waHref(depositMessage(name, phone, null)));
   } finally {
     submittingBid = false;
-    if(btn.isConnected) onAmountEdit();
+    if(btn.isConnected){ btn.disabled = false; btn.textContent = tr('r_btn'); }
   }
 }
 
-// A device with a bidder code: approved → live at once; pending → saved on the registration.
+// ── Bid (approved device) ──
 async function submitBid(){
   if(submittingBid) return;
   clearErr();
-  const amount = amountVal();
-  if(!validOfferAmount(amount)){ onAmountEdit(); modalErr(tr('m_hint_bad', rm(nextMinimumOffer()), rm(MIN_INCREMENT))); return; }
   const btn = document.getElementById('submitBidBtn');
   submittingBid = true; btn.textContent = tr('m_sending'); btn.disabled = true;
   try {
     if(!(await refreshAuction())){ modalErr(tr('e_conn')); return; }
     if(isClosed()){ modalErr(tr('e_closed')); return; }
+    if(isUpcoming()){ modalErr(tr('e_not_started', opensText())); return; }
+    const amount = bidSel;
     if(!validOfferAmount(amount)){ modalErr(tr('e_new_min', rm(nextMinimumOffer()))); return; }
     let {data,error} = await sb.rpc('bid_with_code',{p_auction:auction.id, p_amount:amount, p_code:bidderCode});
-    if(error && error.code==='PGRST202' && formMode==='code'){   // older database: verified bidders only
+    if(error && error.code==='PGRST202'){
       ({data,error} = await sb.rpc('place_bid',{p_auction:auction.id, p_amount:amount, p_code:bidderCode}));
       if(data && data.ok) data.verified = true;
     }
     if(error){
-      if(error.code==='P0001' && /not recognised/i.test(error.message||'')){ setBidderCode(null,null); writeStore(STATUS_KEY,null); formMode='offer'; showOfferForm(amount); modalErr(tr('e_not_found_device')); return; }
+      if(error.code==='P0001' && /not recognised/i.test(error.message||'')){ forgetBidder(); showRegister(); modalErr(tr('e_not_found_device')); return; }
       modalErr(error.code==='P0001' ? error.message : tr('e_bid_confirm'));
       await refreshAuction(); return;
     }
-    if(!data || data.ok!==true) throw new Error('No offer confirmation received.');
+    if(!data || data.ok!==true) throw new Error('No bid confirmation received.');
     kgTrack('bid_submit', auction.id);
-    const live = data.verified===true;
-    saveMyOffer({amount, ref:data.reference||null, at:new Date().toISOString(), saved:true, verified:live});
-    if(live){
-      setModal(liveSuccessHTML(amount));
-      await refreshAuction();
-      setTimeout(()=>{ const ttl=document.getElementById('modalTitle'); if(ttl && ttl.textContent===tr('ls_title')) closeModal(); }, 2600);
-    } else {
-      setModal(pendingSavedHTML(amount, data.reference));
-      renderBidStatus(); await refreshAuction();
-    }
+    saveMyOffer({amount, at:new Date().toISOString(), saved:true, verified:data.verified===true});
+    liveToast(tr('toast_lead', rm(amount)), 'win');
+    await refreshAuction();
+    bidSel = nextMinimumOffer();
+    if(document.getElementById('bidAmount')) setModal(bidPanelHTML());
   } catch(error){
     console.error(error);
     modalErr(tr('e_bid_confirm'));
   } finally {
     submittingBid = false;
-    if(btn.isConnected) onAmountEdit();
+    if(document.getElementById('bidAmount')) onAmountEdit();
   }
 }
 

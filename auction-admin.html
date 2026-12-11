@@ -158,9 +158,14 @@
       <div class="hint">Only for charges paid on top of an accepted offer, such as an admin fee or ownership transfer. Leave empty if none.</div>
     </div>
     <div class="field">
-      <label>Bidding Deadline</label>
+      <label>Bidding Starts (registration window until then)</label>
+      <input type="datetime-local" id="startsAt">
+      <div class="hint">Before this time the page shows a "Bidding opens in…" countdown and people can only register and pay the RM 500 deposit. Bids are refused until it starts. Leave empty to open bidding immediately.</div>
+    </div>
+    <div class="field">
+      <label>Bidding Ends</label>
       <input type="datetime-local" id="deadline">
-      <div class="hint">When the countdown hits zero, bidding closes automatically.</div>
+      <div class="hint">When the countdown hits zero, bidding closes automatically. No extensions.</div>
     </div>
     <div class="field">
       <label>Description / Specs</label>
@@ -358,6 +363,9 @@ async function saveAuction(){
   if(!Number.isFinite(start) || start<0 || start>100000000){ toast('Enter a valid non-negative starting price.'); return; }
   if(extraLines.some(l=>!l.label.trim() || !Number.isFinite(Number(l.amount)) || Number(l.amount)<0)){ toast('Each charge needs a label and a non-negative amount.'); return; }
   if(deadlineVal && (!Number.isFinite(new Date(deadlineVal).getTime()) || new Date(deadlineVal)<=new Date())){ toast('Choose a future deadline, or leave it empty for an open listing.'); return; }
+  const startsVal = document.getElementById('startsAt').value;
+  if(startsVal && !Number.isFinite(new Date(startsVal).getTime())){ toast('Choose a valid start time, or leave it empty to open bidding now.'); return; }
+  if(startsVal && deadlineVal && new Date(startsVal)>=new Date(deadlineVal)){ toast('Bidding must start before it ends.'); return; }
 
   const payload = {
     car_name: carName,
@@ -367,6 +375,7 @@ async function saveAuction(){
     starting_price: start,
     extra_lines: cleanExtra,
     deadline: deadlineVal ? new Date(deadlineVal).toISOString() : null,
+    starts_at: startsVal ? new Date(startsVal).toISOString() : null,
     description: document.getElementById('description').value.trim()
   };
 
@@ -401,7 +410,7 @@ function resetForm(){
   if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
   document.getElementById('editId').value='';
   // FIX: removed the non-existent 'photos' id that made this function crash
-  ['carName','year','specs','startPrice','deadline','description'].forEach(id=>{
+  ['carName','year','specs','startPrice','startsAt','deadline','description'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.value='';
   });
   extraLines=[]; renderExtraLines();
@@ -425,6 +434,8 @@ function editAuction(id){
   extraLines=(a.extra_lines||[]).map(l=>({label:l.label,amount:l.amount})); renderExtraLines();
   if(a.deadline){ const d=new Date(a.deadline); const off=d.getTimezoneOffset(); const local=new Date(d.getTime()-off*60000); document.getElementById('deadline').value=local.toISOString().slice(0,16); }
   else { document.getElementById('deadline').value=''; }
+  if(a.starts_at){ const d=new Date(a.starts_at); const off=d.getTimezoneOffset(); document.getElementById('startsAt').value=new Date(d.getTime()-off*60000).toISOString().slice(0,16); }
+  else { document.getElementById('startsAt').value=''; }
   document.getElementById('formTitle').textContent='Edit Auction';
   document.getElementById('saveBtn').textContent='Save Changes';
   document.getElementById('cancelBtn').style.display='inline-block';
@@ -534,7 +545,7 @@ function renderBidders(){
   box.innerHTML = list.map(b=>{
     const when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const msg=approvalMessage(b, []);
-    const depositMsg=`Hi ${b.name}, thank you for registering with Kansai Group. Your reference is ${registrationRef(b)}. We will confirm the refundable deposit amount, payment instructions and refund conditions here. Please send your receipt in this chat after payment. We will verify it before approving your access.`;
+    const depositMsg=`Hi ${b.name}, thank you for registering with Kansai Group. Your reference is ${registrationRef(b)}. To bid, please pay the RM 500 refundable deposit (one time, covers every auction). It is refunded in full if you don't win, and the winner's deposit goes toward the car. Our bank details follow in the next message. Please send your receipt in this chat and we will approve you right away.`;
     let btns = '';
     if(b.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMsg)}">Discuss deposit on WhatsApp</a><button class="btn btn-sm" onclick="approveBidder('${b.id}')">Approve &amp; notify on WhatsApp</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
     else if(b.status==='approved') btns = `${b.deposit_confirmed?`<a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(msg)}">Resend approval on WhatsApp</a>`:''}<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{deposit_confirmed:${!b.deposit_confirmed}})">${b.deposit_confirmed?'Deposit not received':'Mark deposit received'}</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
@@ -567,10 +578,10 @@ function approvalMessage(b, offers){
   const link=(b.registration_auction_id ? new URL('auction-car.html?id='+encodeURIComponent(b.registration_auction_id),location.href).href : new URL('auctions.html',location.href).href)+'#code='+encodeURIComponent(b.code);
   const live=offers.map(x=>{ const a=auctionsById[x.auction_id]; return `RM ${rm(x.amount)}${a?' on the '+a.car_name:''}`; });
   return [
-    `Hi ${b.name}, good news: your refundable deposit is confirmed and you are now a verified bidder with Kansai Group.`,
+    `Hi ${b.name}, good news: your RM 500 refundable deposit is confirmed and you are now an approved bidder with Kansai Group (Bidder #${b.registration_number}).`,
     live.length ? `Your offer of ${live.join(' and ')} is now live on the leaderboard.` : '',
     '',
-    'You can keep bidding straight away on the same phone: open the auction and tap Place a Bid. Your bids go live instantly, with no further steps.',
+    'On the same phone, open the auction and tap Place a Bid once bidding is open, then push the price up with the +RM buttons. Your bids go live instantly. On the leaderboard you appear only as your bidder number.',
     '',
     `Using a different phone? Tap this link once on it: ${link}`,
     '',
@@ -706,7 +717,7 @@ async function loadAuctionsInner(silent){
   liveBids = (allBids||[]).filter(b=>!b.deleted_at);
   announceNewBids(auctions, liveBids);
   const sig = JSON.stringify(auctions) + JSON.stringify((allBids||[]).map(b=>[b.id,b.amount,b.deleted_at,b.verified]))
-    + auctions.map(a=>(a.status==='closed' || (a.deadline && new Date(a.deadline)<=new Date()))?1:0).join('');
+    + auctions.map(a=>(a.status==='closed' || (a.deadline && new Date(a.deadline)<=new Date()))?1:(a.starts_at && new Date(a.starts_at)>new Date())?2:0).join('');
   if(silent && sig===lastSig) return;   // nothing changed: leave the list alone
   lastSig = sig;
 
@@ -718,15 +729,17 @@ async function loadAuctionsInner(silent){
     const topUnv = unverified.length ? Math.max(...unverified.map(b=>Number(b.amount))) : 0;
     const topVerifiedId = verified.length ? verified[0].id : null;
     const deadlineStr = a.deadline ? new Date(a.deadline).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'No deadline';
+    const upcoming = !closed && a.starts_at && new Date(a.starts_at)>new Date();
+    const startsStr = a.starts_at ? new Date(a.starts_at).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
 
     return `<div class="auction-item">
       <div class="auction-head">
         <div>
           <div class="auction-name">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
-          <div class="auction-meta">Public price: RM ${rm(topPrice)} · ${verified.length} live offer${verified.length===1?'':'s'}${unverified.length?` · <strong style="color:#7A5D12">${unverified.length} unverified (highest RM ${rm(topUnv)})</strong>`:''} · Closes ${deadlineStr}</div>
+          <div class="auction-meta">Public price: RM ${rm(topPrice)} · ${verified.length} live offer${verified.length===1?'':'s'}${unverified.length?` · <strong style="color:#7A5D12">${unverified.length} unverified (highest RM ${rm(topUnv)})</strong>`:''} · ${upcoming?`<strong style="color:#7A5D12">Bidding opens ${startsStr}</strong> · `:''}Closes ${deadlineStr}</div>
           <div class="auction-meta" id="st-${a.id}"></div>
         </div>
-        <span class="badge ${closed?'closed':'live'}">${closed?'Closed':'Live'}</span>
+        <span class="badge ${closed||upcoming?'closed':'live'}">${closed?'Closed':upcoming?'Registration':'Live'}</span>
       </div>
       <div class="auction-actions">
         <div class="link-box">${esc(new URL('auction-car.html?id='+encodeURIComponent(a.id),location.href).href)}</div>

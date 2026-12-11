@@ -162,18 +162,20 @@ function card(a){
   const photos = (a.photos||[]).map(p=>p&&p.url).filter(Boolean);
   const cover = photos[0] || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600';
   const n = bidCount[a.id]||0;
-  const cd = countdown(a.deadline);
+  const soon = !closed && a.starts_at && new Date(a.starts_at) > new Date();
+  const cdTarget = soon ? a.starts_at : a.deadline;
+  const cd = countdown(cdTarget);
   return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="auction-car.html?id=${esc(a.id)}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
-      <span class="tag ${closed?'tag-end':'tag-live'}">${closed?tr('al_closed'):'<i></i>'+tr('live')}</span>
+      <span class="tag ${closed?'tag-end':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?tr('al_closed'):soon?tr('al_opens'):'<i></i>'+tr('live')}</span>
       ${photos.length>1?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
     </div>
     <div class="body">
       <div class="nm">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
       ${a.specs?`<div class="sp">${esc(a.specs)}</div>`:''}
       <div class="row">
-        <div><div class="lb">${closed?(n?tr('al_highest'):tr('al_start')):tr('al_highest')}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
-        <div class="rt"><div class="lb">${closed?tr('al_status'):tr('ends_in')}</div><div class="cd${cd.soon&&!closed?' soon':''}" ${closed?'':`data-dl="${esc(a.deadline||'')}"`}>${closed?tr('cd_ended'):cd.t}</div></div>
+        <div><div class="lb">${closed?(n?tr('al_highest'):tr('al_start')):soon||!n?tr('al_start'):tr('al_highest')}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
+        <div class="rt"><div class="lb">${closed?tr('al_status'):soon?tr('al_soon'):tr('ends_in')}</div><div class="cd${cd.soon&&!closed&&!soon?' soon':''}" ${closed?'':`data-dl="${esc(cdTarget||'')}"`}>${closed?tr('cd_ended'):cd.t}</div></div>
       </div>
       <div class="foot"><span>${tr('al_n_offers', n)}</span><span class="go">${closed?tr('al_view_result'):tr('al_view_offer')} →</span></div>
     </div>
@@ -229,7 +231,7 @@ async function load(){
 
 // tick countdowns every second; refresh data every 30s
 setInterval(()=>{
-  if(auctions.some(a=>a.deadline && new Date(a.deadline)<=new Date() && document.querySelector(`[data-listing-id="${a.id}"]`)?.dataset.closed==='false')) render();
+  if(auctions.some(a=>((a.deadline && new Date(a.deadline)<=new Date()) || (a.starts_at && Math.abs(new Date(a.starts_at)-Date.now())<1000)) && document.querySelector(`[data-listing-id="${a.id}"]`)?.dataset.closed==='false')) render();
   document.querySelectorAll('.cd[data-dl]').forEach(el=>{
     const c = countdown(el.dataset.dl);
     el.textContent = c.t; el.classList.toggle('soon', c.soon);

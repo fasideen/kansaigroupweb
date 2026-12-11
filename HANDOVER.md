@@ -21,6 +21,12 @@
 
 > **Update 11 Dec 2026:** approve-and-notify in one click, collapsible New Auction form, deposit line, trust details, and an EN/BM/中文 switch (`auction-i18n.js`). `auction_public_stats()` is applied to production (aggregate count only). After creating functions, run `notify pgrst, 'reload schema'` if the API doesn't see them yet.
 
+> **Update 11 Dec 2026 (later): register first, then push the price up** (branch `feature/auction-schedule`, migration `supabase/migrations/20261211130000_auction_schedule.sql`).
+> - `auctions.starts_at`: before it the page shows "Registration open" and a "Bidding opens in" countdown; `validate_bid()` refuses bids until then. NULL = open now.
+> - New visitors only register (`register_for_auction`: name + WhatsApp, no offer), then pay the **RM 500** refundable deposit on WhatsApp. Approved devices bid with +500 / +1,000 / +2,000 / +5,000 buttons only (no typing); the panel stays open for back-to-back bids.
+> - Leaderboard shows "Bidder #<registration number>" (trigger `bids_public_label`), never names.
+> - Terms `2026-12-11-auction-1`: deposit refunded to losing bidders, credited to the winner, forfeited if the winner does not complete. No anti-sniping: bidding ends exactly at the deadline.
+
 ## 0. Ground rules (from the project owner)
 
 - Work on the **local** branch `feature/instant-offer-flow` in `/Users/rafaysyed/play_ground/kansai`. **It has not been pushed.** Do not push, open a PR or deploy without the owner's explicit go-ahead. If you work from another machine, ask the owner to approve a push first.
