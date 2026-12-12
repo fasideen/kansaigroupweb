@@ -27,7 +27,7 @@
 > - Leaderboard shows "Bidder #<registration number>" (trigger `bids_public_label`), never names.
 > - Terms `2026-12-11-auction-1`: deposit refunded to losing bidders, credited to the winner, forfeited if the winner does not complete. No anti-sniping: bidding ends exactly at the deadline.
 
-> **Update 12 Dec 2026: Offer Auction** (branch `claude/project-thread-xl0r92`, migration `supabase/migrations/20261212150000_offer_auction.sql`, **not applied yet**).
+> **Update 12 Dec 2026: Offer Auction** (branch `claude/project-thread-xl0r92`, migration `supabase/migrations/20261212150000_offer_auction.sql`, **applied to production 12 Dec 2026** after a rolled-back dry run passed).
 > - `auctions.mode` = `live` (unchanged) or `offer`. Offer cars open on `offer-car.html`; `auction-car.html` redirects there. `auctions.html` has Offer / Live tabs.
 > - Offer bidding: signed-in account only, no deposit (`bid_with_session` skips the deposit check for offer cars). Typed amounts; step RM 100 / 250 / 500 / 1,000 (`kg_offer_step`, mirrored by `offerStep()` in the page). A bid in the last 2 minutes moves `deadline` to 2 minutes after it (`original_deadline` keeps the first end).
 > - Public reserve status only through `offer_public_stats()` (has_reserve, reserve_met, watchers, views, comments).
