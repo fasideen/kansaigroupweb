@@ -471,6 +471,18 @@
   .board-r { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
   .snd-btn { border:1px solid var(--border); background:#fff; color:var(--ink); border-radius:20px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
   .snd-btn.off { color:var(--muted); }
+  .notify-btn { width:100%; margin-top:10px; min-height:46px; background:#fff; color:var(--navy); border:1.5px solid var(--navy); border-radius:10px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .notify-btn.active { background:var(--navy); color:#fff; }
+  .notify-btn:disabled { opacity:0.6; }
+  .notify-note { font-size:12px; color:var(--muted); text-align:center; margin-top:6px; line-height:1.45; }
+  .notify-note:empty { display:none; }
+  .moment { position:fixed; left:0; right:0; top:0; z-index:120; padding:22px 20px calc(22px + env(safe-area-inset-top,0px)); text-align:center; color:#fff; background:var(--red); transform:translateY(-110%); transition:transform .35s ease-out; box-shadow:0 10px 30px rgba(0,0,0,0.3); cursor:pointer; }
+  .moment.show { transform:none; }
+  .moment.open { background:#15803D; } .moment.last { background:var(--red); } .moment.end { background:var(--navy); }
+  .mo-title { font-family:'Bebas Neue',sans-serif; font-size:40px; letter-spacing:2px; line-height:1; }
+  .mo-sub { font-size:15px; margin-top:8px; opacity:0.92; }
+  .moment.last .mo-title { animation:beat .6s 4; }
+  @media (prefers-reduced-motion:reduce) { .moment { transition:none; } .moment.last .mo-title { animation:none; } }
 </style>
 </head>
 <body>
@@ -794,6 +806,7 @@ function renderPage(){
             <li><span>3</span>${tr('how3')}</li>
           </ol>
           <p class="deposit-note" id="depositNote" ${isLiveBidder()?'hidden':''}><span aria-hidden="true">🛡️</span> ${esc(depositText())}</p>`}
+          ${closed?'':`<button type="button" class="notify-btn" id="notifyBtn" onclick="toggleNotify()">${tr('nt_on')}</button><div class="notify-note" id="notifyNote"></div>`}
           <div class="actions2">
             <button type="button" onclick="shareAuction()">${tr('share')}</button>
             <a class="wa" target="_blank" rel="noopener" onclick="kgTrack('whatsapp',auction.id)" href="https://wa.me/601151177026?text=${encodeURIComponent('Hi Kansai Group, I have a question about the '+nm+' ('+pageUrl()+')')}">${tr('ask')}</a>
@@ -829,7 +842,7 @@ function renderPage(){
   document.body.classList.toggle('has-sticky', !closed);
   // While bidding is live, phones put the price, timer and leaderboard first and the photos after.
   document.body.classList.toggle('phase-live', !closed && !upcoming);
-  renderStickyBar(); renderFeed(); renderBidStatus(); updateSEO(); setupSticky(closed); renderMore();
+  renderStickyBar(); renderFeed(); renderBidStatus(); updateSEO(); setupSticky(closed); renderMore(); syncNotifyBtn();
   addSwipe(document.querySelector('.gallery-main'));
 }
 
@@ -943,6 +956,9 @@ function playSound(kind){
       break;
     case 'outbid':  // I've been outbid: falling alert
       tone(c, 740, t, 0.22, 'square', 0.07, 520); tone(c, 620, t + 0.2, 0.3, 'square', 0.07, 410);
+      break;
+    case 'warn':    // one minute left: two-tone alarm, twice
+      [0, 0.5].forEach(d=>{ tone(c, 880, t + d, 0.2, 'square', 0.08); tone(c, 660, t + d + 0.22, 0.22, 'square', 0.08); });
       break;
     case 'tick':    // final 10 seconds
       tone(c, 1500, t, 0.06, 'square', 0.05);
@@ -1273,7 +1289,62 @@ async function onAuctionEnded(){
   endedState='closed';
   renderPage();
   await refreshAuction();
-  loadResult();
+  await loadResult();
+  const price = currentPrice();
+  if(!bids.length) showMoment('end', tr('mo_end_none'), '');
+  else if(auctionSold===false) showMoment('end', tr('mo_unsold'), tr('mo_unsold_sub', rm(price)));
+  else showMoment('end', tr('mo_sold'), tr('mo_sold_sub', rm(price)));
+}
+// Big full-width moments: bidding opens, one minute left, sold / not sold.
+const momentShown = {};
+function showMoment(kind, title, sub){
+  let el = document.getElementById('moment');
+  if(!el){ el = document.createElement('div'); el.id = 'moment'; el.setAttribute('role','alert'); el.onclick = ()=>el.classList.remove('show'); document.body.appendChild(el); }
+  el.className = 'moment '+kind;
+  el.innerHTML = `<div class="mo-title">${title}</div>${sub?`<div class="mo-sub">${sub}</div>`:''}`;
+  void el.offsetWidth; el.classList.add('show');
+  clearTimeout(showMoment._t); showMoment._t = setTimeout(()=>el.classList.remove('show'), kind==='end' ? 9000 : 5000);
+}
+
+// ── "Notify me": phone notifications for this auction (web push) ──
+const VAPID_PUBLIC = 'BAsR3M-fzIyz2GHT9GohcDW5pXO4W_zxSLom_4udnkcgZdhVk2mS45-Q7GyI7MaWJf9XZKxNVASdJ1nTeDgRj-8';
+const PUSH_KEY = 'kansaiPush';
+function pushSupported(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function isIos(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }
+function notifyOn(){ const m = readStore(PUSH_KEY) || {}; return !!(auction && m[auction.id]); }
+function setNotifyOn(v){ const m = readStore(PUSH_KEY) || {}; if(v) m[auction.id] = true; else delete m[auction.id]; writeStore(PUSH_KEY, m); }
+function syncNotifyBtn(msg){
+  const b = document.getElementById('notifyBtn'), n = document.getElementById('notifyNote'); if(!b) return;
+  const on = notifyOn() && pushSupported() && Notification.permission==='granted';
+  b.textContent = on ? tr('nt_active') : tr('nt_on');
+  b.classList.toggle('active', on);
+  if(n) n.textContent = msg || (on ? tr('nt_active_sub') : tr('nt_sub'));
+}
+function b64ToBytes(b64){ const pad = '='.repeat((4 - b64.length % 4) % 4); const raw = atob((b64 + pad).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(raw, c=>c.charCodeAt(0)); }
+async function toggleNotify(){
+  if(!pushSupported()){ syncNotifyBtn(isIos() && !isStandalone() ? tr('nt_ios') : tr('nt_unsupported')); return; }
+  const b = document.getElementById('notifyBtn'); if(b) b.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    if(notifyOn()){
+      const sub = await reg.pushManager.getSubscription();
+      if(sub) await sb.rpc('push_unsubscribe', {p_auction:auction.id, p_endpoint:sub.endpoint});
+      setNotifyOn(false); syncNotifyBtn(tr('nt_off_done')); return;
+    }
+    const perm = await Notification.requestPermission();
+    if(perm!=='granted'){ syncNotifyBtn(tr('nt_blocked')); return; }
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(VAPID_PUBLIC)});
+    const j = sub.toJSON();
+    const lang = (window.KGI18N && KGI18N.lang && KGI18N.lang()) || 'en';
+    const {error} = await sb.rpc('push_subscribe', {p_auction:auction.id, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_lang:lang});
+    if(error) throw error;
+    setNotifyOn(true); syncNotifyBtn(tr('nt_done'));
+  } catch(e){
+    console.error(e); syncNotifyBtn(tr('nt_error'));
+  } finally { if(b) b.disabled = false; }
 }
 function startTimer(){
   if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
@@ -1291,13 +1362,14 @@ function startTimer(){
     const diff=target.getTime()-serverNow();
     if(diff<=0){
       clearInterval(timerInterval); timerInterval=null;
-      if(soon){ endedState=null; liveToast(tr('toast_open'), 'lead'); playSound('start'); refreshAuction().then(()=>{ if(document.getElementById('bidModal').classList.contains('open') && bidderInfo) showOfferForm(); }); }
+      if(soon){ endedState=null; liveToast(tr('toast_open'), 'lead'); playSound('start'); showMoment('open', tr('mo_open'), tr('mo_open_sub', rm(currentPrice()))); refreshAuction().then(()=>{ if(document.getElementById('bidModal').classList.contains('open') && bidderInfo) showOfferForm(); }); }
       else { playSound('end'); onAuctionEnded(); }
       return;
     }
     const d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,sec=Math.floor(diff/1000)%60;
     const seg=(n,l)=>`<div class="timer-seg"><div class="timer-num">${String(n).padStart(2,'0')}</div><div class="timer-lbl">${l}</div></div>`;
     const last = !soon && diff<60000;
+    if(last && !momentShown.last && diff>5000){ momentShown.last = true; playSound('warn'); showMoment('last', tr('mo_last'), tr('mo_last_sub', rm(currentPrice()))); }
     tEl.classList.toggle('soon', !soon && diff<36e5); tEl.classList.toggle('final', !soon && diff<6e5); tEl.classList.toggle('opening', soon); tEl.classList.toggle('last', last);
     const ms = String(Math.floor(diff%1000)).padStart(3,'0');
     const compact = window.matchMedia && matchMedia('(max-width:860px)').matches;
