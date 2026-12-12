@@ -11,6 +11,14 @@ Deno.serve(async (req) => {
   const c: Record<string, string> = Object.fromEntries((cfg || []).map((r: { key: string; value: string }) => [r.key, r.value]));
   const key = req.headers.get("x-cron-key");
   if (!key || !c.push_cron_key || key !== c.push_cron_key) return new Response("forbidden", { status: 403 });
+  if (!c.vapid_public || !c.vapid_private) {
+    // First run: create this site's VAPID key pair and keep it in private_config.
+    const k = webpush.generateVAPIDKeys();
+    const { error: kErr } = await sb.from("private_config").upsert([
+      { key: "vapid_public", value: k.publicKey }, { key: "vapid_private", value: k.privateKey }], { onConflict: "key" });
+    if (kErr) return new Response("could not store keys", { status: 500 });
+    c.vapid_public = k.publicKey; c.vapid_private = k.privateKey;
+  }
   webpush.setVapidDetails(c.vapid_subject || "https://www.kansaigroup.my", c.vapid_public, c.vapid_private);
 
   const { data: due, error } = await sb.rpc("push_claim_due");

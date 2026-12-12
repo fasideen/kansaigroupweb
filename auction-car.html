@@ -1307,7 +1307,6 @@ function showMoment(kind, title, sub){
 }
 
 // ── "Notify me": phone notifications for this auction (web push) ──
-const VAPID_PUBLIC = 'BAsR3M-fzIyz2GHT9GohcDW5pXO4W_zxSLom_4udnkcgZdhVk2mS45-Q7GyI7MaWJf9XZKxNVASdJ1nTeDgRj-8';
 const PUSH_KEY = 'kansaiPush';
 function pushSupported(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function isIos(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
@@ -1336,7 +1335,11 @@ async function toggleNotify(){
     const perm = await Notification.requestPermission();
     if(perm!=='granted'){ syncNotifyBtn(tr('nt_blocked')); return; }
     let sub = await reg.pushManager.getSubscription();
-    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(VAPID_PUBLIC)});
+    if(!sub){
+      const {data:key, error:kErr} = await sb.rpc('push_public_key');
+      if(kErr || !key) throw kErr || new Error('No notification key yet.');
+      sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(key)});
+    }
     const j = sub.toJSON();
     const lang = (window.KGI18N && KGI18N.lang && KGI18N.lang()) || 'en';
     const {error} = await sb.rpc('push_subscribe', {p_auction:auction.id, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_lang:lang});

@@ -143,6 +143,16 @@ begin
     timeout_milliseconds := 20000);
 end $$;
 
+-- The page reads only the public half of the VAPID key pair.
+create or replace function public.push_public_key()
+returns text language sql stable security definer set search_path = public as $$
+  select value from private_config where key = 'vapid_public';
+$$;
+grant execute on function public.push_public_key() to anon, authenticated;
+-- A random key the cron call must present (created here, never shown).
+insert into private_config (key, value) values ('push_cron_key', encode(gen_random_bytes(24), 'hex'))
+on conflict (key) do nothing;
+
 revoke all on function public.push_subscribe(uuid, text, text, text, text) from public;
 revoke all on function public.push_unsubscribe(uuid, text) from public;
 revoke all on function public.push_events_due() from public;
