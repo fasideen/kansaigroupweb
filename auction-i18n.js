@@ -704,7 +704,8 @@
       se_title: "Deposit already settled", se_body: "Your deposit for this car has already been settled. Message us if you have a question.",
       e_join: "We could not send your request right now. Please try again.",
       e_no_deposit: "Your RM {0} deposit for this car isn’t confirmed yet. Our team will WhatsApp you.",
-      al_joined: "Joined · deposit pending", al_confirmed: "Deposit confirmed"
+      al_joined: "Joined · deposit pending", al_confirmed: "Deposit confirmed",
+      al_sub: "Bid on Japanese recond and used cars online. Create your account once, join the cars you want, pay a RM 500 refundable deposit for each on WhatsApp, then push the price up when bidding opens."
     },
     bm: {
       ac_signin: "Log masuk", ac_signout: "Log keluar", ac_signed_as: "Log masuk sebagai",
@@ -752,7 +753,8 @@
       se_title: "Deposit telah diselesaikan", se_body: "Deposit anda bagi kereta ini telah diselesaikan. Hubungi kami jika ada pertanyaan.",
       e_join: "Kami tidak dapat menghantar permintaan anda sekarang. Sila cuba lagi.",
       e_no_deposit: "Deposit RM {0} anda bagi kereta ini belum disahkan. Pasukan kami akan WhatsApp anda.",
-      al_joined: "Telah sertai · deposit belum disahkan", al_confirmed: "Deposit disahkan"
+      al_joined: "Telah sertai · deposit belum disahkan", al_confirmed: "Deposit disahkan",
+      al_sub: "Bida kereta recond Jepun dan kereta terpakai secara dalam talian. Buat akaun sekali, sertai kereta yang anda mahu, bayar deposit RM 500 yang boleh dikembalikan bagi setiap kereta di WhatsApp, kemudian naikkan harga apabila bidaan dibuka."
     },
     zh: {
       ac_signin: "登录", ac_signout: "退出", ac_signed_as: "已登录：",
@@ -800,7 +802,8 @@
       se_title: "押金已处理", se_body: "您此车的押金已处理完毕。如有疑问请联系我们。",
       e_join: "暂时无法发送您的请求，请重试。",
       e_no_deposit: "您此车的 RM {0} 押金尚未确认。我们的团队会通过 WhatsApp 联系您。",
-      al_joined: "已参加 · 押金待确认", al_confirmed: "押金已确认"
+      al_joined: "已参加 · 押金待确认", al_confirmed: "押金已确认",
+      al_sub: "在线竞拍日本再造车和二手车。创建一次账户，参加您想要的车辆，每辆车通过 WhatsApp 支付 RM 500 可退押金，竞拍开始后一键加价。"
     }
   };
   Object.keys(ACCT).forEach(function (l) { Object.assign(I18N[l], ACCT[l]); });
