@@ -190,7 +190,9 @@
   .res a { display:flex; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); font-size:16px; text-decoration:none; }
   .res a span:last-child { color:var(--muted); text-align:right; }
 
-  .panel { background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; position:sticky; top:150px; box-shadow:var(--shadow); }
+  .panel { background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
+  /* Desktop: the bid box always stays fully in view and nothing slides over it. Whole column sticks when it fits; otherwise just the bid box, and the cards below pass behind it. */
+  @media (min-width:981px) { .aside.stick { position:sticky; top:74px; } .aside.stickp .panel { position:sticky; top:74px; z-index:3; } .aside.stickp > .card { position:relative; z-index:1; } }
   .panel .top { background:linear-gradient(135deg,var(--navy),#3A1014); color:#fff; padding:20px 22px; }
   .panel .lbl { font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#9CA3AF; font-family:'Rajdhani',sans-serif; }
   .panel .price { font-family:'Bebas Neue',sans-serif; font-size:54px; letter-spacing:1px; line-height:1.05; }
@@ -730,13 +732,23 @@ function render(){
     <section class="card" id="s-results" ${others.length?'':'hidden'}>${resultsHTML()}</section>
     <div class="more" id="moreWrap">${moreHTML()}</div></div>`;
   if(draft && $('cText')) $('cText').value = draft;
+  fitAside();
 }
 // Update only the moving parts, so typing in a comment or the calculator is never interrupted.
+// Keep the bid box in view on desktop without anything covering it.
+function fitAside(){
+  const a = $('aside'), pn = $('panel'); if(!a || !pn) return;
+  const room = innerHeight - 84;
+  const all = a.offsetHeight <= room, panelOnly = !all && pn.offsetHeight <= room;
+  a.classList.toggle('stick', all); a.classList.toggle('stickp', panelOnly);
+}
+addEventListener('resize', fitAside);
+if(window.ResizeObserver) new ResizeObserver(()=>fitAside()).observe(document.documentElement);
 function renderLive(){
   if(!$('bar')) return render();
   $('barWrap').innerHTML = barHTML();
   $('endsLine').textContent = endsLine();
-  $('aside').innerHTML = panelHTML();
+  $('aside').innerHTML = panelHTML(); fitAside();
   const mw = $('moreWrap'); if(mw) mw.innerHTML = moreHTML();
   const f = $('feed'); if(f) f.innerHTML = feedHTML();
   const h2 = document.querySelector('#comments h2 span'); if(h2) h2.textContent = '(' + (comments.length + bids.length) + ')';
