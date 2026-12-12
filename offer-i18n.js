@@ -5,7 +5,7 @@ window.KG_I18N_EXTRA = window.KG_I18N_EXTRA || [];
 window.KG_I18N_EXTRA.push({
   en: {
     of_badge: 'Offer Auction', of_badge_closed: 'Offer Auction ended', of_badge_soon: 'Offer Auction opens soon',
-    of_nav_all: '← All auctions', of_you: 'You',
+    of_nav_all: '← All auctions', of_you: 'You', of_t_overview: 'Overview', of_t_condition: 'Sheet and condition', of_t_documents: 'Documents', of_t_costs: 'Costs', of_t_qa: 'Questions', of_latest_bids: 'Latest bids', of_bidding_now: 'Bidding now', of_recent_viewed: 'Recently viewed',
     of_watch: 'Watch', of_watching: 'Watching', of_share: 'Share', of_copied: 'Link copied',
     of_time_left: 'Time left', of_high_bid: 'High bid', of_start_bid: 'Starting bid', of_bids: 'Bids',
     of_place_bid: 'Place bid', of_ended: 'Ended', of_opens_in: 'Opens in',
@@ -69,7 +69,7 @@ window.KG_I18N_EXTRA.push({
   },
   bm: {
     of_badge: 'Lelongan Tawaran', of_badge_closed: 'Lelongan Tawaran tamat', of_badge_soon: 'Lelongan Tawaran dibuka tidak lama lagi',
-    of_nav_all: '← Semua lelongan', of_you: 'Anda',
+    of_nav_all: '← Semua lelongan', of_you: 'Anda', of_t_overview: 'Ringkasan', of_t_condition: 'Helaian lelongan', of_t_documents: 'Dokumen', of_t_costs: 'Kos', of_t_qa: 'Soalan', of_latest_bids: 'Bidaan terkini', of_bidding_now: 'Sedang dibida', of_recent_viewed: 'Dilihat baru-baru ini',
     of_watch: 'Ikuti', of_watching: 'Mengikuti', of_share: 'Kongsi', of_copied: 'Pautan disalin',
     of_time_left: 'Masa tinggal', of_high_bid: 'Bidaan tertinggi', of_start_bid: 'Bidaan permulaan', of_bids: 'Bidaan',
     of_place_bid: 'Buat bidaan', of_ended: 'Tamat', of_opens_in: 'Dibuka dalam',
@@ -132,7 +132,7 @@ window.KG_I18N_EXTRA.push({
   },
   zh: {
     of_badge: '出价拍卖', of_badge_closed: '出价拍卖已结束', of_badge_soon: '出价拍卖即将开始',
-    of_nav_all: '← 所有拍卖', of_you: '您',
+    of_nav_all: '← 所有拍卖', of_you: '您', of_t_overview: '概览', of_t_condition: '拍卖单与车况', of_t_documents: '文件', of_t_costs: '费用与贷款', of_t_qa: '提问与出价', of_latest_bids: '最新出价', of_bidding_now: '正在竞拍', of_recent_viewed: '最近浏览',
     of_watch: '关注', of_watching: '已关注', of_share: '分享', of_copied: '链接已复制',
     of_time_left: '剩余时间', of_high_bid: '最高出价', of_start_bid: '起拍价', of_bids: '出价次数',
     of_place_bid: '出价', of_ended: '已结束', of_opens_in: '距开始',

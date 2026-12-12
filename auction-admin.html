@@ -61,6 +61,9 @@
   .field input:focus, .field textarea:focus { border-color:var(--navy); background:#fff; }
   .field input.mono { font-family:'JetBrains Mono',monospace; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .sec-toggles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:6px 14px; padding:10px 12px; border:1px solid var(--line,#e5e7eb); border-radius:8px; }
+  .sec-t { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer; margin:0; }
+  .sec-t input { width:16px; height:16px; margin:0; }
   .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
   .hint { font-size:11px; color:var(--muted); margin-top:4px; }
 
@@ -228,6 +231,11 @@
         <input id="fx_drivetrain" placeholder="Drivetrain"><input id="fx_body" placeholder="Body style"><input id="fx_exterior" placeholder="Exterior colour">
         <input id="fx_interior" placeholder="Interior"><input id="fx_grade" placeholder="Auction grade, e.g. 4.5 / B"><input id="fx_registration" placeholder="Registration (e.g. Unregistered)">
         <input id="fx_location" placeholder="Location (e.g. Kuala Lumpur)">
+      </div>
+      <div class="field">
+        <label>Sections shown on the car page</label>
+        <div class="sec-toggles" id="secToggles"></div>
+        <div class="hint">Untick a section to hide it for this car. A section with nothing filled in is hidden anyway.</div>
       </div>
       <div class="field"><label>Highlights</label><textarea id="ofHighlights" rows="4" placeholder="A few short paragraphs about the car. One paragraph per line."></textarea></div>
       <div class="row2">
@@ -466,13 +474,22 @@ function syncMode(){
 }
 function val(id){ const e=document.getElementById(id); return e ? String(e.value||'').trim() : ''; }
 function setVal(id, v){ const e=document.getElementById(id); if(e) e.value = v==null ? '' : v; }
+const SECTIONS = [['highlights','Highlights'],['equipment','Equipment'],['flaws','Known flaws'],['service','Service history'],['included','Items included'],
+  ['ownership','Ownership and import history'],['notes','Seller notes'],['sheet','Original auction sheet'],['inspection','Kansai inspection checklist'],
+  ['documents','Mileage proof and documents'],['video','Video'],['warranty','Warranty'],['otr','On-the-road costs'],['loan','Monthly payment calculator']];
+function renderSecToggles(hide){
+  hide = hide || [];
+  document.getElementById('secToggles').innerHTML = SECTIONS.map(([k,n])=>`<label class="sec-t"><input type="checkbox" data-sec="${k}" ${hide.includes(k)?'':'checked'}> ${n}</label>`).join('');
+}
+if(document.getElementById("secToggles")) renderSecToggles([]);
+function hiddenSections(){ return [...document.querySelectorAll('#secToggles input[data-sec]')].filter(c=>!c.checked).map(c=>c.dataset.sec); }
 function collectListing(){
   const facts = {}; FACT_KEYS.forEach(k=>{ const v=val('fx_'+k); if(v) facts[k]=v; });
   const otr = {}; OTR_KEYS.forEach(k=>{ const v=Number(val('otr_'+k)); if(Number.isFinite(v) && v>0) otr[k]=v; });
   return { headline:val('ofHeadline'), facts, highlights:val('ofHighlights'), equipment:val('ofEquipment'), flaws:val('ofFlaws'),
     service:val('ofService'), included:val('ofIncluded'), ownership:val('ofOwnership'), notes:val('ofNotes'),
     auction_sheet:sheetPhotos.slice(), inspection:val('ofInspection'), mileage_proof:val('ofMileageProof'),
-    documents:docFiles.slice(), warranty:val('ofWarranty'), video_url:val('ofVideo'), otr };
+    documents:docFiles.slice(), warranty:val('ofWarranty'), video_url:val('ofVideo'), otr, hide:hiddenSections() };
 }
 function fillListing(l){
   l = l || {};
@@ -482,7 +499,7 @@ function fillListing(l){
   setVal('ofIncluded', j(l.included)); setVal('ofOwnership', j(l.ownership)); setVal('ofNotes', j(l.notes)); setVal('ofInspection', j(l.inspection));
   setVal('ofMileageProof', j(l.mileage_proof)); setVal('ofWarranty', j(l.warranty)); setVal('ofVideo', l.video_url);
   sheetPhotos = (l.auction_sheet||[]).slice(); docFiles = (l.documents||[]).filter(d=>d && d.url).map(d=>({label:d.label||'Document', url:d.url}));
-  renderSheetList(); renderDocList();
+  renderSheetList(); renderDocList(); renderSecToggles(l.hide);
 }
 function renderSheetList(){ document.getElementById('sheetList').innerHTML = sheetPhotos.map((u,i)=>`<div class="d"><img src="${esc(u)}" alt=""><span>Sheet ${i+1}</span><button type="button" onclick="sheetPhotos.splice(${i},1);renderSheetList()" aria-label="Remove">×</button></div>`).join(''); }
 function renderDocList(){ document.getElementById('docList').innerHTML = docFiles.map((d,i)=>`<div class="d"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a><button type="button" onclick="docFiles.splice(${i},1);renderDocList()" aria-label="Remove">×</button></div>`).join(''); }
