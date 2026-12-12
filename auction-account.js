@@ -166,7 +166,6 @@
   function bad(id, msg) { var e = $(id + 'Err'); if (e) { e.textContent = msg; e.classList.add('show'); } var i = $(id); if (i) i.setAttribute('aria-invalid', 'true'); }
   function firstBad() { var f = document.querySelector('#acctInner [aria-invalid="true"]'); if (f) f.focus(); }
   function pinVal(id) { return ($(id).value || '').replace(/\D/g, ''); }
-  function weakPin(p) { return /^(\d)\1{3}$/.test(p) || '0123456789'.indexOf(p) >= 0 || '9876543210'.indexOf(p) >= 0; }
 
   async function run(btnLabel, fn) {
     if (busy) return;
@@ -190,7 +189,6 @@
     if (!$('acPhone').value.trim()) { bad('acPhone', t('e_phone_empty')); b = true; }
     else if (!phone) { bad('acPhone', t('e_phone_bad')); b = true; }
     if (pin.length !== 4) { bad('acPin', t('ac_e_pin4')); b = true; }
-    else if (weakPin(pin)) { bad('acPin', t('ac_e_weak')); b = true; }
     if (!b && !$('acAgree').checked) { err(t('e_agree')); b = true; }
     if (b) { firstBad(); return; }
     return run(t('ac_reg_btn'), async function () {
@@ -199,7 +197,7 @@
       var d = r.data || {};
       if (d.ok === true) { if (window.kgTrack) try { window.kgTrack('account_register', null); } catch (e) {} done(d); return; }
       if (d.reason === 'exists') { draft.phone = showPhone(phone); show('signin'); err(t('ac_e_exists')); return; }
-      if (d.reason === 'weak_pin') { bad('acPin', t('ac_e_weak')); return; }
+      if (d.reason === 'weak_pin') { bad('acPin', t('ac_e_pin4')); return; }
       if (d.reason === 'pin_format') { bad('acPin', t('ac_e_pin4')); return; }
       err(t('ac_e_conn'));
     });
@@ -230,7 +228,6 @@
     if (!phone) { bad('acPhone', $('acPhone').value.trim() ? t('e_phone_bad') : t('e_phone_empty')); b = true; }
     if (code.length !== 6) { bad('acCode', t('ac_e_code6')); b = true; }
     if (pin.length !== 4) { bad('acPin', t('ac_e_pin4')); b = true; }
-    else if (weakPin(pin)) { bad('acPin', t('ac_e_weak')); b = true; }
     if (b) { firstBad(); return; }
     return run(t('ac_fg_btn'), async function () {
       var r = await sb.rpc('account_reset_pin', { p_phone: phone, p_code: code, p_pin: pin });
@@ -239,7 +236,7 @@
       if (d.ok === true) { done(d); return; }
       if (d.reason === 'wrong') { bad('acCode', t('ac_e_code_wrong')); return; }
       if (d.reason === 'expired') { err(t('ac_e_code_expired')); return; }
-      if (d.reason === 'weak_pin' || d.reason === 'pin_format') { bad('acPin', t('ac_e_weak')); return; }
+      if (d.reason === 'weak_pin' || d.reason === 'pin_format') { bad('acPin', t('ac_e_pin4')); return; }
       err(t('ac_e_conn'));
     });
   }
