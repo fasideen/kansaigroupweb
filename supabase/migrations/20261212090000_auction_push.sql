@@ -160,6 +160,9 @@ revoke all on function public.push_claim_due() from public;
 revoke all on function public.push_kick() from public;
 grant execute on function public.push_subscribe(uuid, text, text, text, text) to anon, authenticated;
 grant execute on function public.push_unsubscribe(uuid, text) to anon, authenticated;
+revoke execute on function public.push_events_due() from anon, authenticated;
+revoke execute on function public.push_claim_due() from anon, authenticated;
+revoke execute on function public.push_kick() from anon, authenticated;
 grant execute on function public.push_claim_due() to service_role;
 
 commit;
