@@ -52,6 +52,7 @@
   .nav-back:hover { color:var(--red); }
   .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 60px; }
   .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(230,0,18,0.08); border:1px solid rgba(230,0,18,0.2); color:var(--red); font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:6px 14px; border-radius:6px; margin-bottom:14px; font-family:'Rajdhani',sans-serif; }
+  @media (max-width:600px){ .badge { letter-spacing:1px; line-height:1.35; } .badge .dot { flex:none; } }
   .dot { width:7px; height:7px; border-radius:50%; background:var(--red); animation:pulse 1.2s infinite; }
   @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
   h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(38px,6vw,56px); letter-spacing:1.5px; line-height:1; }
@@ -203,7 +204,7 @@
 
 <noscript><div style="padding:60px 20px;text-align:center;color:#6B7280;font-size:15px;line-height:1.7;">This page needs JavaScript to show live auctions.<br><a href="https://wa.me/601151177026" style="color:#E60012;font-weight:600;">WhatsApp Kansai Group</a> for the current list.</div></noscript>
 <div class="wrap">
-  <div class="badge"><span class="dot"></span><span id="alBadge">Live Auctions</span></div>
+  <div class="badge"><span class="dot"></span><span id="alBadge">Malaysia's first live recond car auction</span></div>
   <h1 id="alH1">ONLINE CAR AUCTION <span>MALAYSIA</span></h1>
   <p class="sub" id="alSub">Bid on Japanese recond and used cars online. Create your account once, join the cars you want, pay a RM 500 refundable deposit for each on WhatsApp, then push the price up when bidding opens.</p>
 

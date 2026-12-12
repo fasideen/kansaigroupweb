@@ -198,7 +198,7 @@ window.KG_I18N_EXTRA.push({
 // Auctions list: red "Live now" strip, "Make an offer" list and the "What's the difference" panel.
 window.KG_I18N_EXTRA.push({
   en: {
-    al_badge: 'Car auctions', al_sub: 'Japanese recond cars. Bid online from your phone.',
+    al_badge: "Malaysia's first live recond car auction", al_sub: 'Japanese recond cars. Bid online from your phone.',
     al2_live_now: 'Live now', al2_live_soon: 'Live auction soon', al2_live_sub: 'Fast bidding. RM 500 deposit per car, refunded if you lose.',
     al2_next_live: 'Next live auction', al2_no_live: 'No live auction right now', al2_no_live_sub: 'New cars are added regularly.',
     al2_notify: 'Notify me', al2_diff: "What's the difference", al2_diff_short: 'Difference',
@@ -211,7 +211,7 @@ window.KG_I18N_EXTRA.push({
     al2_new: 'New', al2_ending_soon: 'Ending soon', al2_q_ph: 'Search a model, e.g. Alphard, Civic, 2021', al2_q_found: function (n, q) { return n + (n === 1 ? ' car' : ' cars') + ' match <b>' + q + '</b>'; }, al2_q_none: function (n, q) { return 'No running cars match <b>' + n + '</b>. Try another model, or ask us on WhatsApp.'; }
   },
   bm: {
-    al_badge: 'Lelongan kereta', al_sub: 'Kereta recond Jepun. Bida dalam talian dari telefon anda.',
+    al_badge: 'Lelongan kereta recond langsung pertama di Malaysia', al_sub: 'Kereta recond Jepun. Bida dalam talian dari telefon anda.',
     al2_live_now: 'Langsung sekarang', al2_live_soon: 'Lelongan langsung akan datang', al2_live_sub: 'Bidaan pantas. Deposit RM 500 setiap kereta, dikembalikan jika anda kalah.',
     al2_next_live: 'Lelongan langsung seterusnya', al2_no_live: 'Tiada lelongan langsung sekarang', al2_no_live_sub: 'Kereta baharu ditambah dari semasa ke semasa.',
     al2_notify: 'Maklumkan saya', al2_diff: 'Apa bezanya', al2_diff_short: 'Beza',
@@ -224,7 +224,7 @@ window.KG_I18N_EXTRA.push({
     al2_new: 'Baharu', al2_ending_soon: 'Hampir tamat', al2_q_ph: 'Cari model, cth. Alphard, Civic, 2021', al2_q_found: function (n, q) { return n + ' kereta sepadan dengan <b>' + q + '</b>'; }, al2_q_none: function (n) { return 'Tiada kereta sepadan dengan <b>' + n + '</b>. Cuba model lain, atau tanya kami di WhatsApp.'; }
   },
   zh: {
-    al_badge: '汽车拍卖', al_sub: '日本再造车。用手机在线出价。',
+    al_badge: '马来西亚首个 Recond 车实时拍卖', al_sub: '日本再造车。用手机在线出价。',
     al2_live_now: '正在直播', al2_live_soon: '现场拍卖即将开始', al2_live_sub: '快速竞拍。每辆车 RM 500 押金，未拍中可退还。',
     al2_next_live: '下一场现场拍卖', al2_no_live: '目前没有现场拍卖', al2_no_live_sub: '我们会定期添加新车。',
     al2_notify: '通知我', al2_diff: '有什么区别', al2_diff_short: '区别',
