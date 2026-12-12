@@ -202,13 +202,20 @@ begin
 end;
 $$;
 
--- Who is signed in, with their entry status for every car they joined.
-create or replace function public.account_me(p_token text)
+-- Who is signed in, with their entry status for every car they joined. With p_auction it also
+-- returns their own bid amounts on that car, so "You're leading" shows on every device.
+create or replace function public.account_me(p_token text, p_auction uuid default null)
 returns json language plpgsql security definer set search_path = public as $$
-declare bid uuid := public.kg_session_bidder(p_token);
+declare bid uuid := public.kg_session_bidder(p_token); j jsonb;
 begin
   if bid is null then return json_build_object('ok', false); end if;
-  return public.kg_account_json(bid, null);
+  j := public.kg_account_json(bid, null)::jsonb;
+  if p_auction is not null then
+    j := j || jsonb_build_object('mine_auction', p_auction, 'mine',
+      coalesce((select jsonb_agg(amount order by amount) from bids
+                 where auction_id = p_auction and bidder_id = bid and deleted_at is null and verified), '[]'::jsonb));
+  end if;
+  return j::json;
 end;
 $$;
 
@@ -378,14 +385,14 @@ revoke all on function public.kg_account_json(uuid, text) from public, anon, aut
 
 revoke all on function public.account_register(text, text, text, text) from public;
 revoke all on function public.account_signin(text, text) from public;
-revoke all on function public.account_me(text) from public;
+revoke all on function public.account_me(text, uuid) from public;
 revoke all on function public.account_signout(text) from public;
 revoke all on function public.account_reset_pin(text, text, text) from public;
 revoke all on function public.auction_join(text, uuid) from public;
 revoke all on function public.bid_with_session(text, uuid, numeric) from public;
 grant execute on function public.account_register(text, text, text, text) to anon, authenticated;
 grant execute on function public.account_signin(text, text) to anon, authenticated;
-grant execute on function public.account_me(text) to anon, authenticated;
+grant execute on function public.account_me(text, uuid) to anon, authenticated;
 grant execute on function public.account_signout(text) to anon, authenticated;
 grant execute on function public.account_reset_pin(text, text, text) to anon, authenticated;
 grant execute on function public.auction_join(text, uuid) to anon, authenticated;

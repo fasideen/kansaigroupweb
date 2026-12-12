@@ -94,6 +94,10 @@
   .stat-box b { display:block; font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1px; line-height:1.1; }
   .stat-box span { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
   .bidder-row { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+  .entries { margin-top:14px; border-top:1px dashed var(--border); padding-top:12px; }
+  .entries-head { font-size:13px; font-weight:600; margin-bottom:8px; }
+  .refund-note { font-size:12.5px; background:rgba(200,162,60,0.12); color:#7A5D12; border-radius:8px; padding:8px 12px; margin-bottom:8px; }
+  .entry-btns { white-space:nowrap; } .entry-btns .btn { margin:2px 4px 2px 0; }
   .code-tag { font-family:'JetBrains Mono',monospace; font-weight:700; background:var(--bg-alt); padding:3px 8px; border-radius:6px; }
   .tbl-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:14px; }
   .tbl-wrap .bids-table { margin-top:0; min-width:520px; }
@@ -193,12 +197,11 @@
   <!-- BIDDERS -->
   <div class="card" id="biddersCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-      <h3 style="margin:0;">Bidders <span id="pendingBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
+      <h3 style="margin:0;">Bidder accounts <span id="pendingBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
       <div class="tabs">
-        <button class="tab" data-f="pending" onclick="setBidderFilter('pending')">Pending</button>
-        <button class="tab" data-f="approved" onclick="setBidderFilter('approved')">Approved</button>
-        <button class="tab" data-f="blocked" onclick="setBidderFilter('blocked')">Blocked</button>
         <button class="tab" data-f="all" onclick="setBidderFilter('all')">All</button>
+        <button class="tab" data-f="active" onclick="setBidderFilter('active')">Active</button>
+        <button class="tab" data-f="blocked" onclick="setBidderFilter('blocked')">Blocked</button>
       </div>
     </div>
     <div class="field" style="margin-bottom:12px;"><input type="text" id="bidderSearch" placeholder="Search name or phone" oninput="renderBidders()"></div>
@@ -543,37 +546,49 @@ function offersOf(bidder){
   const ph = digits(bidder.phone);
   return liveBids.filter(x => (x.bidder_id && x.bidder_id===bidder.id) || (!x.bidder_id && ph && digits(x.bidder_phone)===ph));
 }
-function registrationRef(b){ return b.registration_number ? 'KG-'+String(b.registration_number).padStart(6,'0') : 'Existing registration'; }
-let bidders = [], bidderFilter = 'pending', knownBidders = null;
-function depositMessageFor(b){ return `Hi ${b.name}, thank you for registering with Kansai Group. Your reference is ${registrationRef(b)}. To bid, please pay the RM 500 refundable deposit (one time, covers every auction). It is refunded in full if you don't win, and the winner's deposit goes toward the car. Our bank details follow in the next message. Please send your receipt in this chat and we will approve you right away.`; }
+function registrationRef(b){ return b.registration_number ? 'KG-'+String(b.registration_number).padStart(6,'0') : ''; }
+let bidders = [], bidderFilter = 'all';
+let entries = [], knownEntries = null;
+const ENTRY_LABEL = {pending:'Deposit pending', confirmed:'Deposit confirmed', refunded:'Refunded', applied:'Applied to car', forfeited:'Forfeited'};
+function bidderById(id){ return bidders.find(b=>b.id===id) || null; }
+function carOf(a){ return a ? [a.car_name, a.year].filter(Boolean).join(' ') : 'this car'; }
+function carLink(a){ return new URL('auction-car.html?id='+encodeURIComponent(a.id), location.href).href; }
+function depositMessageFor(b, a){ return `Hi ${b.name}, thank you for joining the ${carOf(a)} auction with Kansai Group. To bid on this car, please pay the RM 500 refundable deposit for it. It is refunded in full if you don't win, and the winner's deposit goes toward the car. Our bank details follow in the next message. Please send your receipt in this chat and we will confirm it right away.`; }
+function confirmMessageFor(b, a){ return `Hi ${b.name}, your RM 500 deposit for the ${carOf(a)} is confirmed. You can bid on this car now: ${carLink(a)}\n\nSign in with your WhatsApp number and PIN, then push the price up with the +RM buttons once bidding is open. Bids are in RM 500 steps and are subject to acceptance by Kansai Group.`; }
+function refundMessageFor(b, a){ return `Hi ${b.name}, thank you for bidding on the ${carOf(a)}. Your RM 500 deposit for this car has been refunded.`; }
+function waLink(phone, text){ return `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text)}`; }
+function openBlank(){ let w=null; try { w=window.open('', '_blank'); if(w) w.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px;color:#444">Opening WhatsApp…</p>'; } catch(e){ w=null; } return w; }
+function sendTo(w, url, fallbackMsg){ if(w && !w.closed){ try { w.opener=null; w.location.href=url; return; } catch(e){} } if(!window.open(url,'_blank')) toast(fallbackMsg||'Pop-up blocked. Allow pop-ups for WhatsApp.',8000); }
 
-// ── New-registration alert: stays on screen until staff deal with it ──
-let regAlerts = [];
-function showRegAlert(fresh){
-  fresh.forEach(b=>{ if(!regAlerts.some(x=>x.id===b.id)) regAlerts.unshift(b); });
-  regAlerts = regAlerts.filter(b=>bidders.some(x=>x.id===b.id && x.status==='pending')).slice(0,5);
+// ── Join requests: a pop-up that stays until staff deal with it ──
+let joinDismissed = new Set();
+function pendingEntries(){ return entries.filter(e=>e.status==='pending' && bidderById(e.bidder_id) && auctionsById[e.auction_id]); }
+function showJoinAlert(fresh){
+  fresh.forEach(e=>joinDismissed.delete(e.id));
   renderRegAlert();
   regChime();
   if(document.hidden && 'Notification' in window && Notification.permission==='granted'){
-    try { new Notification('New bidder waiting for approval', {body: fresh.map(b=>b.name+' (+'+b.phone+')').join(', '), tag:'kg-reg'}); } catch(e){}
+    try { new Notification('Join request', {body: fresh.map(e=>{ const b=bidderById(e.bidder_id), a=auctionsById[e.auction_id]; return `${b?b.name:'A bidder'} wants to join the ${carOf(a)} auction`; }).join('\n'), tag:'kg-join'}); } catch(e){}
   }
+}
+function joinRowHTML(e){
+  const b = bidderById(e.bidder_id), a = auctionsById[e.auction_id];
+  return `<div class="ra-row"><div><div class="ra-name">${esc(b.name)} wants to join the ${esc(carOf(a))} auction</div><div class="ra-sub">+${esc(b.phone)} · ${new Date(e.created_at).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</div></div>
+    <div class="ra-btns"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${waLink(b.phone, depositMessageFor(b,a))}">Discuss deposit on WhatsApp</a><button type="button" class="btn btn-sm" onclick="confirmDeposit('${e.id}')" ${pendingActions.has(e.id)?'disabled':''}>Confirm deposit</button></div></div>`;
 }
 function renderRegAlert(){
   const el = document.getElementById('regAlert'); if(!el) return;
-  regAlerts = regAlerts.filter(b=>bidders.some(x=>x.id===b.id && x.status==='pending'));
-  if(!regAlerts.length){ el.hidden = true; el.innerHTML=''; return; }
+  const list = pendingEntries().filter(e=>!joinDismissed.has(e.id)).slice(0,5);
+  if(!list.length){ el.hidden = true; el.innerHTML=''; return; }
   el.hidden = false;
-  el.innerHTML = `<div class="ra-head"><strong>New registration${regAlerts.length>1?'s':''} waiting for approval</strong><button type="button" class="ra-x" onclick="dismissRegAlert()" aria-label="Dismiss">×</button></div>`
-    + regAlerts.map(b=>{ const a = auctionsById[b.registration_auction_id];
-      return `<div class="ra-row"><div><div class="ra-name">${esc(b.name)}</div><div class="ra-sub">+${esc(b.phone)} · ${esc(registrationRef(b))}${a?' · '+esc(a.car_name):''} · ${new Date(b.created_at).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</div></div>
-        <div class="ra-btns"><a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMessageFor(b))}">Discuss deposit on WhatsApp</a><button type="button" class="btn btn-ghost btn-sm" onclick="reviewPending()">Review</button></div></div>`; }).join('');
+  el.innerHTML = `<div class="ra-head"><strong>${list.length>1?list.length+' join requests':'Join request'}</strong><button type="button" class="ra-x" onclick="dismissRegAlert()" aria-label="Dismiss">×</button></div>` + list.map(joinRowHTML).join('');
 }
-function dismissRegAlert(){ regAlerts = []; renderRegAlert(); }
-function reviewPending(){ setBidderFilter('pending'); const h=document.getElementById('bidderList'); if(h) h.scrollIntoView({behavior:'smooth', block:'start'}); }
+function dismissRegAlert(){ pendingEntries().forEach(e=>joinDismissed.add(e.id)); renderRegAlert(); }
+function reviewPending(){ const e = pendingEntries()[0]; const el = e && document.getElementById('entries-'+e.auction_id); (el || document.getElementById('auctionList')).scrollIntoView({behavior:'smooth', block:'start'}); }
 function renderPendingTop(){
-  const n = bidders.filter(b=>b.status==='pending').length;
+  const n = pendingEntries().length;
   const el = document.getElementById('pendingTop');
-  if(el){ el.hidden = !n; el.textContent = n+' waiting for approval'; }
+  if(el){ el.hidden = !n; el.textContent = n+' waiting for deposit'; }
   pendingCount = n; setTitleBadge();
 }
 function enableDesktopAlerts(){
@@ -582,42 +597,48 @@ function enableDesktopAlerts(){
 }
 function renderNotifBtn(){ const b=document.getElementById('notifBtn'); if(b) b.hidden = !('Notification' in window) || Notification.permission==='granted'; }
 
+async function loadEntries(){
+  const data = await readAll(()=>sb.from('auction_entries').select('*').order('created_at',{ascending:true}).order('id'));
+  entries = data || [];
+}
+function announceEntries(){
+  if(knownEntries){
+    const fresh = entries.filter(e=>e.status==='pending' && !knownEntries.has(e.id));
+    if(fresh.length){ newBidCount += fresh.length; showJoinAlert(fresh); }
+  }
+  knownEntries = new Set(entries.map(e=>e.id));
+}
 async function loadBidders(){
   const data=await readAll(()=>sb.from('bidders').select('*').order('created_at',{ascending:false}).order('id'));
   bidders = data || [];
-  if(knownBidders){
-    const fresh = bidders.filter(b=>!knownBidders.has(b.id));
-    const freshPending = fresh.filter(b=>b.status==='pending');
-    if(freshPending.length){ newBidCount += freshPending.length; showRegAlert(freshPending); }
-  }
-  knownBidders = new Set(bidders.map(b=>b.id));
   renderBidders(); renderPendingTop(); renderRegAlert();
 }
 function setBidderFilter(f){ bidderFilter = f; renderBidders(); }
 function renderBidders(){
   const box = document.getElementById('bidderList'); if(!box) return;
-  const pending = bidders.filter(b=>b.status==='pending').length;
+  const blocked = bidders.filter(b=>b.status==='blocked').length;
   const pb = document.getElementById('pendingBadge');
-  if(pb){ pb.style.display = pending ? '' : 'none'; pb.textContent = pending+' waiting'; }
+  if(pb){ pb.style.display = bidders.length ? '' : 'none'; pb.textContent = bidders.length+' account'+(bidders.length===1?'':'s')+(blocked?' · '+blocked+' blocked':''); }
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.f===bidderFilter));
   const q = (document.getElementById('bidderSearch')||{}).value || '';
   const qs = q.trim().toLowerCase(), dig = qs.replace(/\D/g,'');
-  let list = bidders.filter(b=>bidderFilter==='all' || b.status===bidderFilter);
+  let list = bidders.filter(b=>bidderFilter==='all' || (bidderFilter==='blocked' ? b.status==='blocked' : b.status!=='blocked'));
   if(qs) list = list.filter(b=>(b.name||'').toLowerCase().includes(qs) || (dig && (b.phone||'').includes(dig)));
   if(!list.length){ box.innerHTML = `<div class="bids-empty">${bidders.length?'No bidders in this list.':'No bidders have registered yet.'}</div>`; return; }
   box.innerHTML = list.map(b=>{
     const when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    const msg=approvalMessage(b, []);
-    const depositMsg=depositMessageFor(b);
-    let btns = '';
-    if(b.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(depositMsg)}">Discuss deposit on WhatsApp</a><button class="btn btn-sm" onclick="approveBidder('${b.id}')">Approve &amp; notify on WhatsApp</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
-    else if(b.status==='approved') btns = `${b.deposit_confirmed?`<a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(b.phone)}?text=${encodeURIComponent(msg)}">Resend approval on WhatsApp</a>`:''}<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{deposit_confirmed:${!b.deposit_confirmed}})">${b.deposit_confirmed?'Deposit not received':'Mark deposit received'}</button><button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'blocked'})">Block</button>`;
-    else btns = `<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'pending'})">Unblock</button>`;
-    btns += `<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="removeBidder('${b.id}')" ${pendingActions.has(b.id)?'disabled':''}>Remove registration</button>`;
+    const mine = entries.filter(e=>e.bidder_id===b.id);
+    const cars = mine.map(e=>{ const a=auctionsById[e.auction_id]; return `<span>${esc(carOf(a))} · ${esc(ENTRY_LABEL[e.status]||e.status)}</span>`; }).join('');
+    const busy = pendingActions.has(b.id) ? 'disabled' : '';
+    let btns = `<button class="btn btn-ghost btn-sm" onclick="resetPin('${b.id}')" ${busy}>Reset PIN</button>`;
+    btns += b.status==='blocked'
+      ? `<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'approved'},'Unblocked')" ${busy}>Unblock</button>`
+      : `<button class="btn btn-ghost btn-sm" onclick="if(confirm('Block ${esc(b.name).replace(/'/g,'')}? They will not be able to join or bid.'))setBidder('${b.id}',{status:'blocked'},'Blocked')" ${busy}>Block</button>`;
+    btns += `<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="removeBidder('${b.id}')" ${busy}>Remove account</button>`;
     return `<div class="bidder-row"><div>
-        <div style="font-weight:600">${esc(b.name)} <span class="badge ${b.status==='approved'?'live':'closed'}">${esc(b.status)}</span>${b.status==='approved'?(b.deposit_confirmed?' <span class="badge live">deposit ✓</span>':' <span class="badge closed">no deposit</span>'):''}</div>
-        <div class="auction-meta"><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">+${esc(b.phone)}</a> · ${esc(registrationRef(b))} · registered ${when}${b.status==='approved'?` · code <span class="code-tag">${esc(b.code)}</span>`:''}</div>
-        ${(()=>{ const of=offersOf(b).filter(isUnverified); if(!of.length) return ''; return `<div class="offer-list">Waiting to go live: ${of.map(x=>{ const a=auctionsById[x.auction_id]; return `<span>RM ${rm(x.amount)}${a?' · '+esc(a.car_name):''}</span>`; }).join('')}</div>`; })()}
+        <div style="font-weight:600">${esc(b.name)} ${b.status==='blocked'?'<span class="badge closed">blocked</span>':''} ${b.pin_hash?'':'<span class="badge unv" title="Registered before PINs. They set a PIN by registering again with this number.">no PIN yet</span>'}</div>
+        <div class="auction-meta"><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">+${esc(b.phone)}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</div>
+        ${cars?`<div class="offer-list">${cars}</div>`:''}
       </div><div class="auction-actions" style="margin:0">${btns}</div></div>`;
   }).join('');
 }
@@ -634,63 +655,120 @@ async function setBidder(id,fields,success='Saved'){
   } catch(error){ toast('Not saved: '+(error.message||'Connection problem.'),6000); return false; }
   finally { pendingActions.delete(id); }
 }
-// The WhatsApp message a bidder gets when approved. They keep bidding on the phone they registered
-// from with no further steps; the #code link only sets up a different phone (the page saves the
-// code from the #fragment, which is never sent to the server or analytics).
-function approvalMessage(b, offers){
-  const link=(b.registration_auction_id ? new URL('auction-car.html?id='+encodeURIComponent(b.registration_auction_id),location.href).href : new URL('auctions.html',location.href).href)+'#code='+encodeURIComponent(b.code);
-  const live=offers.map(x=>{ const a=auctionsById[x.auction_id]; return `RM ${rm(x.amount)}${a?' on the '+a.car_name:''}`; });
-  return [
-    `Hi ${b.name}, good news: your RM 500 refundable deposit is confirmed and you are now an approved bidder with Kansai Group.`,
-    live.length ? `Your offer of ${live.join(' and ')} is now live on the leaderboard.` : '',
-    '',
-    'On the same phone, open the auction and tap Place a Bid once bidding is open, then push the price up with the +RM buttons. Your bids go live instantly. On the leaderboard you appear as a short form of your name (e.g. Ahm***) and your own bids are marked YOU.',
-    '',
-    `Using a different phone? Tap this link once on it: ${link}`,
-    '',
-    'Bids are in RM 500 steps and are subject to acceptance by Kansai Group. Please keep this link private.'
-  ].filter((l,i,arr)=>l!=='' || (i>0 && arr[i-1]!=='')).join('\n');
+
+// ── Deposits per car ──
+async function setEntry(id, status, success){
+  if(pendingActions.has(id)) return false;
+  pendingActions.add(id); renderRegAlert();
+  try {
+    const {data,error} = await sb.rpc('staff_set_entry',{p_entry:id, p_status:status});
+    if(error) throw error;
+    if(!data || data.ok!==true) throw new Error('No confirmation received.');
+    const e = entries.find(x=>x.id===id); if(e) e.status = status;
+    toast(success, 7000);
+    lastSig = '';
+    await loadAuctions(true);
+    return true;
+  } catch(error){ toast('Not saved: '+(error.message||'Connection problem.'),7000); return false; }
+  finally { pendingActions.delete(id); renderRegAlert(); }
 }
-async function approveBidder(id){
-  const bd=bidders.find(x=>x.id===id);
-  if(!bd){ toast('Registration not found. Refresh the list first.'); return false; }
-  if(!confirm(`Have you verified this customer’s refundable deposit? Approve only after confirming payment, and only if the WhatsApp chat came from +${bd.phone}.\n\nApproving makes their offers public, lets them keep bidding instantly, and opens WhatsApp with their approval message.`)) return false;
-  const waiting=offersOf(bd).filter(isUnverified);
-  const msg=approvalMessage(bd, waiting);
-  // Open the WhatsApp tab during the click, so the browser does not block it.
-  let w=null; try { w=window.open('', '_blank'); if(w) w.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px;color:#444">Opening WhatsApp…</p>'; } catch(e){ w=null; }
-  const ok=await setBidder(id,{status:'approved',deposit_confirmed:true,approved_at:new Date().toISOString()},'Approved. Their offers are live. Send the WhatsApp message that just opened.');
-  const url=`https://wa.me/${digits(bd.phone)}?text=${encodeURIComponent(msg)}`;
-  if(ok){ if(w && !w.closed){ try { w.opener=null; w.location.href=url; } catch(e){ window.open(url,'_blank'); } } else { toast('Approved. Pop-up blocked: use “Resend approval on WhatsApp”.',8000); } }
-  else if(w){ try{ w.close(); }catch(e){} }
-  return ok;
+async function confirmDeposit(id){
+  const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id), a = e && auctionsById[e.auction_id];
+  if(!e || !b){ toast('Request not found. Refresh the page.'); return; }
+  if(!confirm(`Confirm the RM 500 deposit from ${b.name} (+${b.phone}) for the ${carOf(a)}?\n\nOnly confirm after you have checked the payment, and only if the WhatsApp chat came from +${b.phone}. Their page unlocks bidding on this car straight away, and WhatsApp opens with a message to tell them.`)) return;
+  const w = openBlank();
+  const ok = await setEntry(id, 'confirmed', `Deposit confirmed. ${b.name} can bid on the ${carOf(a)} now.`);
+  if(ok) sendTo(w, waLink(b.phone, confirmMessageFor(b,a)), 'Confirmed. Pop-up blocked, so WhatsApp did not open.');
+  else if(w){ try { w.close(); } catch(e){} }
+}
+function undoDeposit(id){ if(confirm('Mark this deposit as not received? This bidder will not be able to bid on this car until you confirm it again.')) setEntry(id, 'pending', 'Deposit set back to pending.'); }
+async function refundDeposit(id){
+  const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id), a = e && auctionsById[e.auction_id];
+  if(!e || !b) return;
+  if(!confirm(`Mark the RM 500 deposit of ${b.name} for the ${carOf(a)} as refunded?\n\nDo this after you have sent the money back. WhatsApp opens with a message to tell them.`)) return;
+  const w = openBlank();
+  const ok = await setEntry(id, 'refunded', `Marked refunded for ${b.name}.`);
+  if(ok) sendTo(w, waLink(b.phone, refundMessageFor(b,a)), 'Saved. Pop-up blocked, so WhatsApp did not open.');
+  else if(w){ try { w.close(); } catch(e){} }
+}
+function settleWinner(id, status){
+  const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id);
+  const what = status==='applied' ? 'applied to the car price' : 'forfeited (the winner did not complete the purchase)';
+  if(b && confirm(`Mark the deposit of ${b.name} as ${what}?`)) setEntry(id, status, 'Saved.');
+}
+async function removeEntry(id){
+  const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id);
+  if(!e || !confirm(`Remove ${b?b.name:'this bidder'} from this auction? They can tap Join again.`)) return;
+  pendingActions.add(id);
+  try {
+    const {data,error} = await sb.from('auction_entries').delete().eq('id',id).select('id');
+    if(error) throw error;
+    if(!data || data.length!==1) throw new Error('Nothing removed. Refresh the page.');
+    entries = entries.filter(x=>x.id!==id); lastSig=''; toast('Removed from this auction.'); await loadAuctions(true);
+  } catch(error){ toast('Not removed: '+(error.message||'Connection problem.'),7000); }
+  finally { pendingActions.delete(id); }
+}
+// Joined bidders under each auction. After the end: refunds for everyone but the winner.
+function entriesHTML(a, closed, winnerId){
+  const list = entries.filter(e=>e.auction_id===a.id).map(e=>({e, b:bidderById(e.bidder_id)})).filter(x=>x.b);
+  const waiting = list.filter(x=>x.e.status==='pending').length, paid = list.filter(x=>x.e.status==='confirmed').length;
+  const row = ({e,b})=>{
+    const isWinner = closed && b.id===winnerId;
+    let btns = '';
+    if(e.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${waLink(b.phone, depositMessageFor(b,a))}">Discuss deposit on WhatsApp</a>${closed?'':`<button class="btn btn-sm" onclick="confirmDeposit('${e.id}')">Confirm deposit</button>`}<button class="btn btn-ghost btn-sm" onclick="removeEntry('${e.id}')">Remove</button>`;
+    else if(e.status==='confirmed' && !closed) btns = `<button class="btn btn-ghost btn-sm" onclick="undoDeposit('${e.id}')">Deposit not received</button>`;
+    else if(e.status==='confirmed' && isWinner) btns = `<button class="btn btn-sm" onclick="settleWinner('${e.id}','applied')">Applied to car</button><button class="btn btn-ghost btn-sm" onclick="settleWinner('${e.id}','forfeited')">Forfeited</button>`;
+    else if(e.status==='confirmed') btns = `<button class="btn btn-sm" onclick="refundDeposit('${e.id}')">Mark refunded</button>`;
+    const badge = `<span class="badge ${e.status==='confirmed'||e.status==='applied'?'live':e.status==='pending'?'unv':'closed'}">${esc(ENTRY_LABEL[e.status]||e.status)}</span>`;
+    return `<tr><td>${esc(b.name)}${isWinner?' <strong>(winner)</strong>':''}</td><td><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">+${esc(b.phone)}</a></td><td>${badge}</td><td style="color:var(--muted);font-size:12px">${new Date(e.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="entry-btns">${btns}</td></tr>`;
+  };
+  const toRefund = closed ? list.filter(x=>x.e.status==='confirmed' && x.b.id!==winnerId) : [];
+  return `<div class="entries" id="entries-${a.id}">
+    <div class="entries-head">Bidders joined: ${list.length}${waiting?` · <strong style="color:#7A5D12">${waiting} waiting for deposit</strong>`:''}${paid?` · ${paid} deposit${paid===1?'':'s'} confirmed`:''}</div>
+    ${closed && toRefund.length?`<div class="refund-note">Refund deposits: ${toRefund.length} bidder${toRefund.length===1?'':'s'} did not win. Send each RM 500 back, then press Mark refunded.</div>`:''}
+    ${list.length?`<div class="tbl-wrap"><table class="bids-table"><thead><tr><th>Bidder</th><th>Mobile</th><th>Deposit</th><th>Joined</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`:''}
+  </div>`;
 }
 
-// Owner-confirmed removal works for every registration. Its offers are removed
-// from live bidding and retained in history; the number can register afresh.
+// ── Reset PIN: a 6-digit code the bidder uses with "Forgot PIN?" ──
+async function resetPin(id){
+  const b = bidderById(id); if(!b) return;
+  if(!confirm(`Send ${b.name} (+${b.phone}) a PIN reset code?\n\nOnly do this when the request came from +${b.phone} on WhatsApp. WhatsApp opens with the code; it works for 48 hours.`)) return;
+  const w = openBlank();
+  pendingActions.add(id); renderBidders();
+  try {
+    const {data,error} = await sb.rpc('staff_reset_pin',{p_bidder:id});
+    if(error) throw error;
+    if(!data || data.ok!==true || !data.code) throw new Error('No code received.');
+    const link = new URL('auctions.html?signin=1', location.href).href;
+    const msg = `Hi ${b.name}, your Kansai Group PIN reset code is ${data.code}\n\nOpen ${link}, tap Sign in, then Forgot PIN? Enter your WhatsApp number, this code and a new 4-digit PIN. The code works for 48 hours. Please do not share it.`;
+    sendTo(w, waLink(b.phone, msg), `Code ${data.code}. Pop-up blocked: send it to +${b.phone} on WhatsApp.`);
+    toast(`Reset code for ${b.name}: ${data.code}`, 12000);
+  } catch(error){ if(w) try { w.close(); } catch(e){} toast('Could not create a reset code: '+(error.message||'Connection problem.'),7000); }
+  finally { pendingActions.delete(id); renderBidders(); }
+}
+
+// Owner-confirmed removal. Their bids are removed from live bidding and kept in history; the
+// number can register afresh.
 async function removeBidder(id){
   if(pendingActions.has(id)) return false;
-  const bidder=bidders.find(b=>b.id===id);
-  if(!bidder){ toast('Registration not found. Refresh the list first.'); return false; }
-  const depositNote=bidder.deposit_confirmed ? '\n\nA deposit is marked received. Settle any refund before removing this registration. This action does not refund money.' : '';
-  if(!confirm(`Remove registration for ${bidder.name} (+${bidder.phone})?\n\nTheir code will stop working and this number can register again. Their offers will be removed from live bidding and kept in history. The highest offer may change.${depositNote}`)) return false;
+  const bidder=bidderById(id);
+  if(!bidder){ toast('Account not found. Refresh the list first.'); return false; }
+  const paid = entries.filter(e=>e.bidder_id===id && e.status==='confirmed').length;
+  const depositNote = paid ? `\n\n${paid} deposit${paid===1?' is':'s are'} marked confirmed. Settle any refund before removing this account. This action does not refund money.` : '';
+  if(!confirm(`Remove the account of ${bidder.name} (+${bidder.phone})?\n\nThey will be signed out and this number can register again. Their bids will be removed from live bidding and kept in history. The highest bid may change.${depositNote}`)) return false;
   pendingActions.add(id); renderBidders();
   try {
     const {data,error}=await sb.rpc('remove_bidder_registration',{p_bidder:id});
     if(error) throw error;
     if(!data || data.ok!==true) throw new Error('No removal confirmation received. Refresh the list before retrying.');
     bidders=bidders.filter(b=>b.id!==id);
-    if(knownBidders) knownBidders.delete(id);
     renderBidders();
-    toast('Registration and live offers removed. This number can register again.',6000);
-    try {
-      const refreshed=await loadAuctions();
-      if(refreshed===false) toast('Registration removed, but the list could not refresh. Please refresh when connected.',6000);
-    } catch(error){ toast('Registration removed, but the list could not refresh. Please refresh when connected.',6000); }
+    toast('Account and live bids removed. This number can register again.',6000);
+    lastSig=''; await loadAuctions();
     return true;
   } catch(error){
-    const message=error.code==='P0001' ? error.message : 'Removal not confirmed. Refresh before retrying. Check that auction-remove-any-registration.sql ran successfully.';
-    toast(message,7000);
+    toast(error.code==='P0001' ? error.message : 'Removal not confirmed. Refresh before retrying.',7000);
     return false;
   } finally { pendingActions.delete(id); renderBidders(); }
 }
@@ -704,7 +782,7 @@ async function loadStats(){
     const w = (wk.data && wk.data[0]) || {};
     const box = (n,l)=>`<div class="stat-box"><b>${Number(n||0).toLocaleString('en-MY')}</b><span>${l}</span></div>`;
     const el = document.getElementById('weekStats');
-    if(el) el.innerHTML = box(w.visitors,'Visitors') + box(w.pageviews,'Page views') + box(w.bid_opens,'Bid window opened') + box(w.registrations,'Registrations') + box(w.bids,'Bids placed');
+    if(el) el.innerHTML = box(w.visitors,'Visitors') + box(w.pageviews,'Page views') + box(w.bid_opens,'Bid window opened') + box(w.registrations,'Join requests') + box(w.bids,'Bids placed');
   } catch(e){ console.error(e); document.getElementById('weekStats').textContent='Statistics unavailable. Retrying on the next refresh.'; }
 }
 
@@ -781,13 +859,13 @@ function startLiveUpdates(){
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ newBidCount=0; setTitleBadge(); loadAuctions(true); } });
   window.addEventListener('focus', ()=>{ newBidCount=0; setTitleBadge(); });
   // Instant updates too, when Realtime is switched on for the bids table in Supabase (polling covers it otherwise)
-  try { const cb=()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(()=>loadAuctions(true),400); }; sb.channel('staff-live').on('postgres_changes',{event:'*',schema:'public',table:'bids'},cb).on('postgres_changes',{event:'*',schema:'public',table:'bidders'},cb).subscribe(); } catch(e){}
+  try { const cb=()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(()=>loadAuctions(true),400); }; sb.channel('staff-live').on('postgres_changes',{event:'*',schema:'public',table:'bids'},cb).on('postgres_changes',{event:'*',schema:'public',table:'bidders'},cb).on('postgres_changes',{event:'*',schema:'public',table:'auction_entries'},cb).subscribe(); } catch(e){}
 }
 
 async function loadAuctions(silent){
   if(refreshing) return;
   refreshing = true;
-  try { await loadAuctionsInner(silent===true); await loadBidders(); await loadStats(); setLive(true); return true; }
+  try { await loadAuctionsInner(silent===true); await loadBidders(); announceEntries(); renderBidders(); renderPendingTop(); renderRegAlert(); await loadStats(); setLive(true); return true; }
   catch(error){ console.error(error); setLive(false); if(!silent) toast('Could not refresh. Previous data is kept. Please try again.',6000); return false; }
   finally { refreshing=false; }
 }
@@ -799,6 +877,7 @@ async function loadAuctionsInner(silent){
 
   // Load all bids (staff can read full details)
   const allBids=await readAll(()=>sb.from('bids').select('*').order('amount',{ascending:false}).order('id'));
+  await loadEntries();
   auctionsById={}; auctions.forEach(a=>{ auctionsById[a.id]=a; });
   const {data:resRows,error:resErr}=await sb.from('auction_reserves').select('auction_id,reserve_price');
   reservesById={}; if(!resErr) (resRows||[]).forEach(r=>{ reservesById[r.auction_id]=Number(r.reserve_price); });
@@ -808,7 +887,7 @@ async function loadAuctionsInner(silent){
   setLive(true);
   liveBids = (allBids||[]).filter(b=>!b.deleted_at);
   announceNewBids(auctions, liveBids);
-  const sig = JSON.stringify(auctions) + JSON.stringify((allBids||[]).map(b=>[b.id,b.amount,b.deleted_at,b.verified]))
+  const sig = JSON.stringify(auctions) + JSON.stringify((allBids||[]).map(b=>[b.id,b.amount,b.deleted_at,b.verified])) + JSON.stringify(entries.map(e=>[e.id,e.status]))
     + auctions.map(a=>(a.status==='closed' || (a.deadline && new Date(a.deadline)<=new Date()))?1:(a.starts_at && new Date(a.starts_at)>new Date())?2:0).join('');
   if(silent && sig===lastSig) return;   // nothing changed: leave the list alone
   lastSig = sig;
@@ -861,6 +940,7 @@ async function loadAuctionsInner(silent){
           </tbody>
         </table></div>
       `:`<div class="bids-empty">No bids yet.</div>`}
+      ${entriesHTML(a, closed, met && verified.length ? verified[0].bidder_id : null)}
       ${removedHtml(removedByAuction[a.id]||[])}
     </div>`;
   }).join('');

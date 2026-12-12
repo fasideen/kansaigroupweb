@@ -16,15 +16,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>
-// Bidder link from the approval WhatsApp message (…#code=ABCD-1234): keep the code on this device and
-// remove it from the address bar before analytics or anything else reads the URL.
-(function(){try{var m=location.hash.match(/(?:^#|&)code=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})/);if(m){var c=m[1].toUpperCase();if(c.indexOf('-')<0)c=c.slice(0,4)+'-'+c.slice(4);localStorage.setItem('kansaiBidderCode',c);localStorage.removeItem('kansaiBidderStatus');sessionStorage.setItem('kansaiCodeFromLink','1');history.replaceState(null,'',location.pathname+location.search);}}catch(e){}})();
+// Old bidder links (…#code=ABCD-1234) are no longer used: drop the code from the address bar.
+(function(){try{if(/(?:^#|&)code=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}catch(e){}})();
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auction-i18n.js"></script>
+<script src="auction-account.js"></script>
 <style>
   :root {
     --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C;
@@ -492,7 +492,7 @@
     <div class="logo-mark">KG</div>
     <div class="logo-t">KANSAI GROUP</div>
   </a>
-  <div class="nav-r"><div class="lang-switch" id="langSwitch" role="group" aria-label="Language"></div><a href="auctions.html" class="nav-back" id="navBack">← All auctions</a></div>
+  <div class="nav-r"><div id="acctNav"></div><div class="lang-switch" id="langSwitch" role="group" aria-label="Language"></div><a href="auctions.html" class="nav-back" id="navBack">← All auctions</a></div>
 </nav>
 
 <noscript><div style="padding:60px 20px;text-align:center;color:#6B7280;font-size:15px;line-height:1.7;">This auction page needs JavaScript to show live bids.<br><a href="auctions.html" style="color:#E60012;font-weight:600;">See all live auctions</a> or <a href="https://wa.me/601151177026" style="color:#E60012;font-weight:600;">WhatsApp Kansai Group</a>.</div></noscript>
@@ -511,6 +511,7 @@ setLoading(tr('loading'));
 const SUPABASE_URL = 'https://ieqflqzcurwfyxobprro.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_G0uQ0UdiYw78SaDOcoKRbQ_CPm6r-t_';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+KGAccount.init(sb);
 
 // Fetch every page in a stable order. Never turn a failed read into an empty list.
 async function readAll(buildQuery){
@@ -601,7 +602,7 @@ async function refreshAuction(){
 async function loadAuction(){
   if(!getAuctionId()){ setLoading(tr('no_listing')); return; }
   const ok = await refreshAuction();
-  if(ok){ kgTrack('view',auction.id); loadResult(); loadOthers(); initBidder(); loadPublicStats(); if(new URLSearchParams(location.search).get('enter_code')==='1'){ document.getElementById('bidModal').classList.add('open'); document.body.classList.add('modal-open'); showCodeScreen(); } }
+  if(ok){ kgTrack('view',auction.id); loadResult(); loadOthers(); initBidder(); loadPublicStats(); if(/^(1|true)$/.test(new URLSearchParams(location.search).get('signin')||new URLSearchParams(location.search).get('enter_code')||'') && !isSignedIn()) KGAccount.open({reason:'nav'}); }
   if(!pollInterval){
     // Keep polling ended listings too: the owner may reopen them or correct an offer.
     pollInterval = setInterval(refreshAuction,5000);
@@ -832,7 +833,6 @@ function renderPage(){
       <div class="slider" id="moreSlider"></div>
     </section>
 
-    ${bidderCode?`<div class="switch-row"><button type="button" class="link-btn" onclick="switchNumber()">${tr('switch_link')}</button></div>`:''}
     <div class="disclaimer">
       ${tr('disclaimer')} <a href="auction-terms.html" style="text-decoration:underline">${tr('terms')}</a> · <a href="auction-privacy.html" style="text-decoration:underline">${tr('privacy')}</a>
     </div>
@@ -1418,44 +1418,43 @@ window.onLangChange = function(){
   if(!auction){ setLoading(tr('loading')); return; }
   renderPage(); startTimer(); updateCtas();
   const modalOpen=document.getElementById('bidModal').classList.contains('open');
-  if(modalOpen && document.getElementById('codeIn')) showCodeScreen();
-  else if(modalOpen && document.getElementById('regName')) showRegister();
-  else if(modalOpen && bidderInfo) showOfferForm();
+  if(modalOpen && bidderInfo) showOfferForm();
+  KGAccount.render();
 };
 
-// ── REGISTER, THEN BID ──────────────────────────────────────────────────────
-// 1. Registration window (before starts_at) or any time before the end: the visitor registers
-//    once with name + WhatsApp number (rpc register_for_auction). This device keeps the bidder code.
-// 2. WhatsApp opens so they can pay the RM 500 refundable deposit. Staff confirm it and approve
-//    them in the Auction Manager.
-// 3. When bidding is live, an approved device pushes the price up with +RM buttons (bid_with_code
-//    → place_bid). No typing, no WhatsApp. Bids are refused by the database before starts_at.
-// Another device: the approval WhatsApp link (#code=…) activates it in one tap, or the bidder
-// types the code.
+// ── ACCOUNT, JOIN, THEN BID ─────────────────────────────────────────────────
+// 1. The buyer registers once (name, WhatsApp number, 4-digit PIN) and signs in with number + PIN
+//    on any phone or browser (auction-account.js). A sign-in lasts 30 days.
+// 2. On each car they want they tap "Join this auction" (rpc auction_join). Our team WhatsApps them
+//    for the RM 500 deposit for that car and presses Confirm deposit in the Auction Manager.
+// 3. This page checks every 8 seconds while the request waits and unlocks bidding by itself.
+//    Bids go through bid_with_session, which refuses anyone without a confirmed deposit for this car.
 const WA_NUMBER = '601151177026';
-const TERMS_VERSION = '2026-12-11-auction-1';
-const OFFERER_KEY = 'kansaiOfferer', MY_OFFERS_KEY = 'kansaiMyOffers', CODE_KEY = 'kansaiBidderCode';
+const TERMS_VERSION = '2026-12-12-auction-2';
+const OFFERER_KEY = 'kansaiOfferer', MY_OFFERS_KEY = 'kansaiMyOffers';
 const PUSH_STEPS = [1000, 2000, 3000];
 let bidInc = PUSH_STEPS[0];   // the step the bidder picked; the bid is the current price plus this
 
 function readStore(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function writeStore(k,v){ try { if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 
-let bidderCode = null, bidderInfo = null;
-try { bidderCode = localStorage.getItem(CODE_KEY); } catch(e){}
-let formMode = 'offer';        // 'offer' (not registered) · 'pending' (registered, deposit not confirmed) · 'code' (approved)
-const STATUS_KEY = 'kansaiBidderStatus';
-function isLiveBidder(){ return !!(bidderCode && bidderInfo && bidderInfo.ok && bidderInfo.can_bid); }
-function isPendingBidder(){ return !!(bidderCode && bidderInfo && bidderInfo.ok && !bidderInfo.can_bid && bidderInfo.status!=='blocked'); }
-function setBidderCode(code, info){
-  bidderCode = code || null; bidderInfo = info || null;
-  try { if(code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY); } catch(e){}
+// bidderInfo describes the signed-in buyer for THIS car: {name, status, can_bid}.
+// status: 'none' (not joined) · 'pending' (deposit not confirmed yet) · 'confirmed' · 'refunded' ·
+// 'applied' · 'forfeited' · 'blocked'.
+let bidderInfo = null;
+let formMode = 'join';
+function entryStatus(){ const me = KGAccount.me(); return me && auction && me.entries ? (me.entries[auction.id] || null) : null; }
+function syncBidderInfo(){
+  const me = KGAccount.me();
+  if(!me){ bidderInfo = null; return; }
+  const st = me.blocked ? 'blocked' : (entryStatus() || 'none');
+  bidderInfo = {ok:true, name:me.name, status:st, can_bid: st==='confirmed'};
 }
-let editIdentity = false;
+function isSignedIn(){ return !!KGAccount.me(); }
+function isLiveBidder(){ syncBidderInfo(); return !!(bidderInfo && bidderInfo.can_bid); }
+function isPendingBidder(){ syncBidderInfo(); return !!(bidderInfo && bidderInfo.status==='pending'); }
 let submittingBid = false;
 let bidSel = 0;                // the amount chosen with the push buttons
-
-function offerer(){ const o = readStore(OFFERER_KEY); return o && o.name && o.phone ? o : null; }
 function myOffer(){ const m = readStore(MY_OFFERS_KEY) || {}; return auction ? m[auction.id] || null : null; }
 function saveMyOffer(rec){
   const m = readStore(MY_OFFERS_KEY) || {};
@@ -1477,28 +1476,6 @@ function closeModal(){ document.getElementById('bidModal').classList.remove('ope
 function termsLinks(){ return `<a href="auction-terms.html" target="_blank" rel="noopener">${tr('terms')}</a>`; }
 function waHref(text){ return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(text); }
 function carTitle(){ return [auction.car_name, auction.year].filter(Boolean).join(' '); }
-function forgetBidder(){
-  bidderCode = null; bidderInfo = null; editIdentity = false; formMode = 'offer';
-  writeStore(OFFERER_KEY, null); writeStore(MY_OFFERS_KEY, null);
-  try { localStorage.removeItem(CODE_KEY); localStorage.removeItem(STATUS_KEY); localStorage.removeItem('kansaiMyBids'); } catch(e){}
-  renderBidStatus(); updateCtas();
-}
-
-// "+60 12-345 6789" / "012 345 6789" / "0060..." → "60123456789"; null when the country is unclear.
-function normPhone(v){
-  let p = String(v||'').normalize('NFKC').replace(/\(0\)/g,'');
-  const plus = p.trim().startsWith('+');
-  const d = p.replace(/\D/g,'');
-  if(!d) return null;
-  let out;
-  if(plus) out = d;
-  else if(d.startsWith('00')) out = d.slice(2);
-  else if(d.startsWith('60')) out = d;
-  else if(d.startsWith('0')) out = '60'+d.slice(1);
-  else if(d.startsWith('1') && d.length>=9 && d.length<=10) out = '60'+d;
-  else return null;
-  return (out.length>=10 && out.length<=14) ? out : null;   // same limits as register_bidder()
-}
 function showPhone(d){
   if(/^60\d{8,10}$/.test(d)){ const r = d.slice(2); return '+60 '+r.slice(0,2)+'-'+r.slice(2,r.length-4)+' '+r.slice(-4); }
   return '+'+d;
@@ -1532,59 +1509,47 @@ function opensText(){
 }
 
 // ── Screens ──
-function registerHTML(){
-  const me = offerer();
-  return `
-    ${headHTML(tr('r_title'))}
-    ${carStripHTML()}
-    <p class="modal-sub">${isUpcoming() ? tr('r_sub_soon', esc(opensText())) : tr('r_sub_live')}</p>
-    <div class="field-pair">
-      <div class="modal-field"><label for="regName">${tr('m_name')}</label><input type="text" id="regName" placeholder="${esc(tr('m_name_ph'))}" autocomplete="name" maxlength="80" value="${esc(me?me.name:'')}" oninput="fieldOk('regName')"><div class="field-err" id="regNameErr"></div></div>
-      <div class="modal-field"><label for="regPhone">${tr('m_phone')}</label><input type="tel" id="regPhone" placeholder="012-345 6789" autocomplete="tel" inputmode="tel" maxlength="24" value="${esc(me?showPhone(me.phone):'')}" oninput="fieldOk('regPhone')"><div class="field-err" id="regPhoneErr"></div></div>
-    </div>
-    <p class="deposit-note"><span aria-hidden="true">🛡️</span> ${esc(depositText())}</p>
-    <label class="chk"><input type="checkbox" id="regAgree" ${me&&me.terms===TERMS_VERSION?'checked':''} onchange="clearErr()"><span>${tr('r_agree', termsLinks(), `<a href="auction-privacy.html" target="_blank" rel="noopener">${tr('privacy_notice')}</a>`)}</span></label>
-    <div class="modal-error" id="modalError" role="alert"></div>
-    <button type="button" class="modal-submit full" id="regBtn" onclick="submitRegistration()">${tr('r_btn')}</button>
-    ${stepsHTML(0)}
-    <div class="alt-row"><button type="button" class="link-btn" onclick="showCodeScreen()">${tr('m_have_code')}</button></div>`;
-}
-function depositMessage(name, phone, ref){
-  return ['Hi Kansai Group, I have registered for the auction.', '',
-    'Vehicle: '+carTitle(), 'Name: '+name, 'WhatsApp: '+showPhone(phone)]
-    .concat(ref ? ['Registration: '+ref] : [])
-    .concat(['Listing: '+pageUrl(), 'Agreed to Auction Terms '+TERMS_VERSION, '', 'Please send me the details to pay the RM '+rm(DEPOSIT_RM)+' refundable deposit.'])
-    .join('\n');
-}
-function registeredHTML(name, phone, ref){
-  const url = waHref(depositMessage(name, phone, ref));
-  return `
-    ${headHTML(tr('rd_title'))}
-    <div class="offer-done">
-      <div class="check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <div class="od-car">${esc(name)}</div>
-      ${ref?`<div class="od-ref">${tr('s_reference')} <strong>${esc(ref)}</strong></div>`:''}
-    </div>
-    <p class="od-lead">${tr('rd_contact', esc(showPhone(phone)), rm(DEPOSIT_RM))}</p>
-    ${waitingHTML()}
-    ${stepsHTML(1)}
-    <button type="button" class="modal-submit full" onclick="closeModalAndRefresh()">${tr('s_done')}</button>
-    <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>
-    <p class="modal-consent">${tr('rd_after')}</p>`;
+function depositMessage(){
+  const me = KGAccount.me();
+  return ['Hi Kansai Group, I have joined the auction for this car.', '',
+    'Vehicle: '+carTitle(), 'Name: '+(me?me.name:''), 'WhatsApp: '+(me?showPhone(me.phone):''),
+    'Listing: '+pageUrl(), '', 'Please send me the details to pay the RM '+rm(DEPOSIT_RM)+' refundable deposit for this car.'].join('\n');
 }
 function waitingHTML(){ return `<div class="wait-box" role="status"><span class="wait-spin" aria-hidden="true"></span><div><strong>${tr('wait_title')}</strong><br><span>${tr('wait_sub')}</span></div></div>`; }
-function pendingHTML(){
-  const me = offerer();
-  const name = (bidderInfo && bidderInfo.name) || (me && me.name) || '';
-  const url = waHref(depositMessage(name, me ? me.phone : '', null));
+function whoBarHTML(sub, neutral){
+  return `<div class="known-bidder-bar${neutral?' neutral':''}"><div>${tr('ac_signed_as')} <strong>${esc(bidderInfo.name)}</strong><br><span class="kb-sub">${sub}</span></div></div>`;
+}
+// Signed in, not joined yet: one tap to join this car.
+function joinHTML(){
   return `
-    ${headHTML(tr('pd_title'))}
-    <div class="known-bidder-bar neutral"><div>${tr('m_bidding_as')} <strong>${esc(name)}</strong><br><span class="kb-sub">${tr('pd_sub', rm(DEPOSIT_RM))}</span></div></div>
-    <p class="od-lead" style="text-align:left">${tr('pd_body', rm(DEPOSIT_RM))}</p>
+    ${headHTML(tr('jn_title'))}
+    ${carStripHTML()}
+    ${whoBarHTML(tr('jn_who_sub'), true)}
+    <p class="od-lead" style="text-align:left">${tr('jn_body', rm(DEPOSIT_RM))}</p>
+    <p class="deposit-note"><span aria-hidden="true">🛡️</span> ${esc(depositText())}</p>
+    <div class="modal-error" id="modalError" role="alert"></div>
+    <button type="button" class="modal-submit full" id="joinBtn" onclick="doJoin()">${tr('jn_btn')}</button>
+    ${stepsHTML(1)}
+    <p class="modal-consent">${tr('jn_consent', termsLinks())}</p>`;
+}
+// Joined, deposit not confirmed yet. The page unlocks by itself.
+function joinedHTML(){
+  return `
+    ${headHTML(tr('jd_title'))}
+    ${carStripHTML()}
+    ${whoBarHTML(tr('jd_who_sub', rm(DEPOSIT_RM)), true)}
+    <p class="od-lead" style="text-align:left">${tr('jd_body', rm(DEPOSIT_RM))}</p>
     ${waitingHTML()}
     ${stepsHTML(1)}
-    <button type="button" class="modal-submit full" onclick="closeModal()">${tr('close')}</button>
-    <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>`;
+    <button type="button" class="modal-submit full" onclick="closeModal()">${tr('s_done')}</button>
+    <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${waHref(depositMessage())}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>`;
+}
+// The deposit for this car was already settled (refunded / applied / forfeited).
+function settledHTML(){
+  return `${headHTML(tr('se_title'))}
+    <p class="modal-sub">${tr('se_body')}</p>
+    <a class="wa-btn" target="_blank" rel="noopener" href="${waHref('Hi Kansai Group, about my deposit for '+carTitle()+' ('+pageUrl()+').')}">${tr('b_contact')}</a>
+    <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
 }
 function readyHTML(){
   return `
@@ -1612,133 +1577,120 @@ function bidPanelHTML(){
     <button type="button" class="modal-submit full push-go" id="submitBidBtn" onclick="submitBid()">${tr('m_btn_bid')}</button>
     <p class="modal-consent">${tr('m_consent_bid', termsLinks())}</p>`;
 }
-function codeHTML(){
-  return `
-    ${headHTML(tr('code_title'))}
-    <p class="modal-sub">${tr('code_sub')}</p>
-    <div class="modal-field"><label for="codeIn">${tr('code_label')}</label><input type="text" id="codeIn" class="code-in" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')submitCode()"></div>
-    <div class="modal-error" id="modalError" role="alert"></div>
-    <button type="button" class="modal-submit full" id="codeBtn" onclick="submitCode()">${tr('code_btn')}</button>
-    <div class="alt-row"><button type="button" class="link-btn" onclick="showRegister()">${tr('code_no')}</button></div>`;
-}
 function blockedHTML(){
   return `${headHTML(tr('b_title'))}
     <p class="modal-sub">${tr('b_body')}</p>
     <a class="wa-btn" target="_blank" rel="noopener" href="${waHref('Hi Kansai Group, I could not register for '+carTitle()+' ('+pageUrl()+').')}">${tr('b_contact')}</a>
     <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('close')}</button>`;
 }
-function alreadyHTML(name, phone){
-  const url = waHref(['Hi Kansai Group, I am already verified. Please send my bidder link for this device.','','Name: '+name,'WhatsApp: '+showPhone(phone),'Listing: '+pageUrl()].join('\n'));
-  return `
-    ${headHTML(tr('s_already_title'))}
-    <p class="od-lead" style="text-align:left">${tr('al_body')}</p>
-    <a class="wa-btn" target="_blank" rel="noopener" href="${url}" onclick="kgTrack('whatsapp',auction.id)">${tr('s_ask_link')}</a>
-    <button type="button" class="modal-submit full" onclick="showCodeScreen()">${tr('s_enter_code')}</button>
-    <button type="button" class="modal-cancel full" onclick="closeModal()">${tr('s_done')}</button>`;
-}
-
 function focusFirst(){
   const el = document.querySelector('#modalInner input:not([type=checkbox])');
   if(el && window.matchMedia('(hover:hover)').matches) el.focus();
 }
-// Show the right screen for this device's registration and the auction's phase.
+function openBidModal(){ document.getElementById('bidModal').classList.add('open'); document.body.classList.add('modal-open'); }
+// Show the right screen for this buyer and this car.
 function showOfferForm(){
+  syncBidderInfo();
+  if(!bidderInfo){ closeModal(); return; }
+  const st = bidderInfo.status;
+  if(st==='blocked'){ formMode='blocked'; setModal(blockedHTML()); return; }
   if(isLiveBidder()){
-    formMode = 'code';
+    formMode = 'bid';
     if(isUpcoming()){ setModal(readyHTML()); return; }
     setModal(bidPanelHTML()); syncBidUI(); return;
   }
-  if(isPendingBidder()){ formMode = 'pending'; setModal(pendingHTML()); return; }
-  formMode = 'offer'; showRegister();
-}
-function showRegister(){ setModal(registerHTML()); focusFirst(); }
-function showCodeScreen(){ setModal(codeHTML()); focusFirst(); }
-function notYou(){ forgetBidder(); showRegister(); }
-// Signing out is deliberate: a link at the foot of the page, with a confirmation.
-function switchNumber(){
-  if(!confirm(tr('switch_confirm'))) return;
-  forgetBidder(); renderPage(); startTimer(); updateCtas();
-}
-function fieldOk(id){ const e=document.getElementById(id+'Err'); if(e){ e.textContent=''; e.classList.remove('show'); } const i=document.getElementById(id); if(i) i.removeAttribute('aria-invalid'); clearErr(); }
-function fieldBad(id,msg){ const e=document.getElementById(id+'Err'); if(e){ e.textContent=msg; e.classList.add('show'); } const i=document.getElementById(id); if(i){ i.setAttribute('aria-invalid','true'); } }
-
-async function verifyCode(code){
-  try {
-    const {data,error} = await sb.rpc('verify_bidder',{p_code:code});
-    if(error) return {error};
-    return data || {ok:false};
-  } catch(e){ return {error:e}; }
+  if(st==='pending'){ formMode='pending'; setModal(joinedHTML()); return; }
+  if(st==='refunded' || st==='applied' || st==='forfeited'){ formMode='settled'; setModal(settledHTML()); return; }
+  formMode = 'join'; setModal(joinHTML());
 }
 async function openModal(){
   if(!(await refreshAuction()) || isClosed()) return;
   kgTrack('bid_open', auction.id);
-  document.getElementById('bidModal').classList.add('open');
-  document.body.classList.add('modal-open');
-  editIdentity = false; bidSel = 0;
-  if(!bidderCode){ formMode='offer'; showRegister(); return; }
-  // Recheck a saved code every time: staff may have approved, removed or blocked the bidder since.
+  if(!isSignedIn()){
+    // Sign in or register first, then join this car straight away.
+    KGAccount.open({reason:'join', car:carTitle(), onDone: ()=>{ syncBidderInfo(); if(bidderInfo && bidderInfo.status==='none') doJoin(); else { openBidModal(); showOfferForm(); } }});
+    return;
+  }
+  openBidModal(); bidSel = 0;
   if(!bidderInfo) setModal(`<div class="loading" style="padding:40px 10px">${tr('m_checking_reg')}</div>`);
-  const r = await verifyCode(bidderCode);
-  if(!r.error) applyBidderInfo(r);
-  if(r.ok && r.status==='blocked'){ setModal(blockedHTML()); return; }
-  showOfferForm();
+  else showOfferForm();
+  // Recheck every time: staff may have confirmed the deposit, or the sign-in may have expired.
+  const before = JSON.stringify(bidderInfo);
+  await KGAccount.refresh();
+  if(!isSignedIn()){ closeModal(); KGAccount.open({reason:'join', car:carTitle(), onDone: ()=>openModal()}); return; }
+  syncBidderInfo();
+  if(JSON.stringify(bidderInfo)!==before || !document.querySelector('#modalInner .modal-head')) showOfferForm();
 }
-// Keep this device's bidder state in step with the server; celebrate approval once.
-function applyBidderInfo(r){
-  if(!r || !r.ok){ setBidderCode(null, null); writeStore(STATUS_KEY, null); updateCtas(); renderBidStatus(); return; }
-  bidderInfo = r;
-  const now = r.can_bid ? 'live' : r.status;
-  const before = readStore(STATUS_KEY);
-  writeStore(STATUS_KEY, now);
-  if(now==='live' && before && before!=='live') liveToast(tr('toast_verified'), 'win');
-  updateCtas(); renderBidStatus();
+// Keep the page in step with the account; celebrate a confirmed deposit once.
+let lastEntry = undefined;
+function applyAccount(){
+  if(!auction) return;
+  syncBidderInfo();
+  const now = bidderInfo ? bidderInfo.status : null;
+  if(lastEntry==='pending' && now==='confirmed'){
+    liveToast(tr('toast_approved'), 'win');
+    const modalOpen = document.getElementById('bidModal').classList.contains('open');
+    if(modalOpen && formMode!=='bid') showOfferForm();
+  }
+  if(lastEntry!==undefined && lastEntry!==null && now===null){
+    // Signed out: forget this device's own bids.
+    writeStore(MY_OFFERS_KEY, null);
+    if(document.getElementById('bidModal').classList.contains('open')) closeModal();
+  }
+  lastEntry = now;
+  // Bids this account placed from any device count as "mine" here too.
+  const me = KGAccount.me();
+  if(me && me.mine_auction===auction.id && me.mine && me.mine.length){
+    const m = readStore(MY_OFFERS_KEY) || {}, prev = m[auction.id];
+    const have = (prev && (prev.amounts || [prev.amount])) || [];
+    const all = [...new Set(have.map(Number).concat(me.mine.map(Number)))].sort((x,y)=>x-y).slice(-50);
+    if(all.length !== have.length){ m[auction.id] = Object.assign({}, prev||{}, {amount:all[all.length-1], amounts:all, verified:true, saved:true}); writeStore(MY_OFFERS_KEY, m); }
+  }
+  updateCtas(); renderBidStatus(); renderFeed(); syncBidUI(); watchApproval();
 }
-// While a registration waits for staff approval, check quietly every 8 seconds. As soon as it is
-// approved the page, the bar and any open screen switch to "ready" with no refresh.
+// While a join request waits for staff, check quietly every 8 seconds.
 let approvalTimer = null;
 function watchApproval(){
   if(approvalTimer || !isPendingBidder()) return;
   approvalTimer = setInterval(async ()=>{
     if(document.hidden) return;
-    if(!bidderCode || !isPendingBidder()){ clearInterval(approvalTimer); approvalTimer=null; return; }
-    const r = await verifyCode(bidderCode);
-    if(r.error) return;
-    applyBidderInfo(r);
-    if(isLiveBidder()){
-      clearInterval(approvalTimer); approvalTimer=null;
-      liveToast(tr('toast_approved'), 'win');
-      const modalOpen = document.getElementById('bidModal').classList.contains('open');
-      if(modalOpen && formMode!=='code') showOfferForm();
-      renderFeed(); syncBidUI();
-    }
+    if(!isPendingBidder()){ clearInterval(approvalTimer); approvalTimer=null; return; }
+    await KGAccount.refresh();
   }, 8000);
 }
-async function initBidder(){
-  if(!bidderCode) return;
-  const fromLink = (function(){ try { const v = sessionStorage.getItem('kansaiCodeFromLink'); sessionStorage.removeItem('kansaiCodeFromLink'); return !!v; } catch(e){ return false; } })();
-  const r = await verifyCode(bidderCode);
-  if(r.error) return;
-  applyBidderInfo(r);
-  watchApproval();
-  if(fromLink){
-    if(isLiveBidder()) liveToast(tr('toast_welcome', r.name), 'win');
-    else if(r.ok && r.status!=='blocked') liveToast(tr('toast_code_saved'), 'lead');
-    else liveToast(tr('toast_link_invalid'), 'out');
-  }
-}
-async function submitCode(){
-  const code = document.getElementById('codeIn').value.trim().toUpperCase();
-  if(code.length < 8){ modalErr(tr('e_code_short')); return; }
-  const btn = document.getElementById('codeBtn'); btn.textContent=tr('code_checking'); btn.disabled=true;
-  const r = await verifyCode(code);
-  btn.textContent=tr('code_btn'); btn.disabled=false;
-  if(r.error){ modalErr(tr('e_code_conn')); return; }
-  if(!r.ok){ modalErr(tr('e_code_unknown')); return; }
-  if(r.status==='blocked'){ modalErr(tr('e_code_blocked')); return; }
-  setBidderCode(code, r); applyBidderInfo(r);
-  showOfferForm();
+function initBidder(){
+  KGAccount.setAuction(auction.id);
+  KGAccount.onChange(applyAccount);
+  applyAccount();
+  KGAccount.refresh();
 }
 
+// ── Join this auction ──
+async function doJoin(){
+  if(submittingBid) return;
+  const btn = document.getElementById('joinBtn');
+  submittingBid = true; if(btn){ btn.disabled = true; btn.textContent = tr('m_sending'); }
+  try {
+    const {data, error} = await sb.rpc('auction_join', {p_token:KGAccount.token(), p_auction:auction.id});
+    if(error){
+      if(/SIGNED_OUT/.test(error.message||'')){ KGAccount.expired(); closeModal(); KGAccount.open({reason:'join', car:carTitle(), onDone: ()=>doJoin()}); return; }
+      openBidModal(); if(!document.getElementById('joinBtn')) setModal(joinHTML());
+      modalErr(error.code==='P0001' ? error.message : tr('e_join'));
+      return;
+    }
+    if(!data || data.ok!==true) throw new Error('No join confirmation received.');
+    kgTrack('register_submit', auction.id);
+    KGAccount.setEntry(auction.id, data.status);
+    openBidModal(); showOfferForm();
+  } catch(e){
+    console.error(e);
+    openBidModal(); if(!document.getElementById('joinBtn')) setModal(joinHTML());
+    modalErr(tr('e_join'));
+  } finally {
+    submittingBid = false;
+    const b2 = document.getElementById('joinBtn'); if(b2 && b2.isConnected){ b2.disabled = false; b2.textContent = tr('jn_btn'); }
+  }
+}
 // ── Push the price up ──
 function amountVal(){ return bidSel; }
 // Base = the current price rounded up to a whole RM 500; the bid is base + the chosen step.
@@ -1776,59 +1728,7 @@ function syncBidUI(pulse){
   if(bar && !submittingBid){ bar.disabled = off; bar.textContent = label; bar.classList.toggle('leading', leading); }
 }
 
-// ── Register ──
-function openPending(){
-  let w = null;
-  try { w = window.open('', '_blank'); if(w){ w.document.title='Opening WhatsApp…'; w.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px;color:#444">Opening WhatsApp…</p>'; } } catch(e){ w = null; }
-  return w;
-}
-function routePopup(w,url){ if(w && !w.closed){ try { w.opener=null; w.location.href=url; return true; } catch(e){} } return false; }
-function closePopup(w){ try { if(w && !w.closed) w.close(); } catch(e){} }
-async function registerRpc(name, phone){
-  const res = await sb.rpc('register_for_auction',{p_auction:auction.id, p_name:name, p_phone:phone, p_terms:TERMS_VERSION});
-  if(!res.error) return res.data;
-  if(res.error.code!=='PGRST202') throw res.error;
-  // Older database without register_for_auction: register without a device code.
-  const r = await sb.rpc('register_bidder',{p_name:name, p_phone:phone, p_terms:TERMS_VERSION, p_auction:auction.id});
-  if(r.error) throw r.error;
-  return {ok:true, reference:r.data && r.data.registration_ref, status:(r.data && r.data.status)||'pending', existing:!!(r.data && r.data.existing), code:null};
-}
-async function submitRegistration(){
-  if(submittingBid) return;
-  clearErr();
-  const nameEl = document.getElementById('regName'), phoneEl = document.getElementById('regPhone');
-  const name = nameEl.value.trim().replace(/\s+/g,' ');
-  const phone = normPhone(phoneEl.value);
-  let bad = false;
-  if(name.length < 2){ fieldBad('regName',tr('e_name')); bad = true; }
-  if(!phoneEl.value.trim()){ fieldBad('regPhone',tr('e_phone_empty')); bad = true; }
-  else if(!phone){ fieldBad('regPhone',tr('e_phone_bad')); bad = true; }
-  if(!bad && !document.getElementById('regAgree').checked){ modalErr(tr('e_agree')); bad = true; }
-  if(bad){ const first = document.querySelector('#modalInner [aria-invalid="true"]'); if(first) first.focus(); return; }
-  const btn = document.getElementById('regBtn');
-  submittingBid = true; btn.disabled = true; btn.textContent = tr('m_sending');
-  try {
-    const d = await registerRpc(name, phone);
-    if(!d || d.ok!==true) throw new Error('No registration confirmation received.');
-    writeStore(OFFERER_KEY, {name, phone, terms:TERMS_VERSION});
-    kgTrack('register_submit', auction.id);
-    if(d.existing && d.status==='approved'){ setModal(alreadyHTML(name, phone)); return; }
-    if(d.code) setBidderCode(d.code, {ok:true, name, status:d.status, can_bid:!!d.can_bid});
-    writeStore(STATUS_KEY, d.status);
-    setModal(registeredHTML(name, phone, d.reference));
-    formMode = 'pending';
-    renderBidStatus(); updateCtas(); watchApproval();
-  } catch(error){
-    console.error(error);
-    if(error && error.code==='P0001' && /cannot (register|make offers)/i.test(error.message||'')){ setModal(blockedHTML()); return; }
-    modalErr(error && error.code==='P0001' ? error.message : tr('e_reg'), waHref(depositMessage(name, phone, null)));
-  } finally {
-    submittingBid = false;
-    if(btn.isConnected){ btn.disabled = false; btn.textContent = tr('r_btn'); }
-  }
-}
-
-// ── Bid (approved device) ──
+// ── Bid (confirmed deposit for this car) ──
 async function submitBid(fromBar){
   if(submittingBid) return;
   const inModal = !fromBar && !!document.getElementById('submitBidBtn');
@@ -1842,14 +1742,12 @@ async function submitBid(fromBar){
     if(isClosed()){ fail(tr('e_closed')); return; }
     if(isUpcoming()){ fail(tr('e_not_started', opensText())); return; }
     if(!validOfferAmount(amount)){ fail(tr('e_moved', rm(currentPrice()))); return; }
-    let {data,error} = await sb.rpc('bid_with_code',{p_auction:auction.id, p_amount:amount, p_code:bidderCode});
-    if(error && error.code==='PGRST202'){
-      ({data,error} = await sb.rpc('place_bid',{p_auction:auction.id, p_amount:amount, p_code:bidderCode}));
-      if(data && data.ok) data.verified = true;
-    }
+    const {data,error} = await sb.rpc('bid_with_session',{p_token:KGAccount.token(), p_auction:auction.id, p_amount:amount});
     if(error){
-      if(error.code==='P0001' && /not recognised/i.test(error.message||'')){ forgetBidder(); openModal(); liveToast(tr('e_not_found_device'), 'out'); return; }
-      fail(error.code==='P0001' ? error.message : tr('e_bid_confirm'));
+      const m = error.message||'';
+      if(/SIGNED_OUT/.test(m)){ KGAccount.expired(); KGAccount.open({reason:'join', car:carTitle(), onDone: ()=>openModal()}); return; }
+      if(/NO_DEPOSIT/.test(m)){ fail(tr('e_no_deposit', rm(DEPOSIT_RM))); KGAccount.refresh(); return; }
+      fail(error.code==='P0001' ? m : tr('e_bid_confirm'));
       await refreshAuction(); return;
     }
     if(!data || data.ok!==true) throw new Error('No bid confirmation received.');
