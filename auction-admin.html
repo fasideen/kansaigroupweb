@@ -474,7 +474,7 @@ function syncMode(){
 }
 function val(id){ const e=document.getElementById(id); return e ? String(e.value||'').trim() : ''; }
 function setVal(id, v){ const e=document.getElementById(id); if(e) e.value = v==null ? '' : v; }
-const SECTIONS = [['highlights','Highlights'],['equipment','Equipment'],['flaws','Known flaws'],['service','Service history'],['included','Items included'],
+const SECTIONS = [['facts','Quick facts'],['highlights','Highlights'],['equipment','Equipment'],['flaws','Known flaws'],['service','Service history'],['included','Items included'],
   ['ownership','Ownership and import history'],['notes','Seller notes'],['sheet','Original auction sheet'],['inspection','Kansai inspection checklist'],
   ['documents','Mileage proof and documents'],['video','Video'],['warranty','Warranty'],['otr','On-the-road costs'],['loan','Monthly payment calculator']];
 function renderSecToggles(hide){
