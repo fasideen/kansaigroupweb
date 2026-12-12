@@ -12,7 +12,7 @@ self.addEventListener('push', e => {
     icon: '/favicon.png',
     badge: '/favicon.png',
     vibrate: [200, 100, 200],
-    requireInteraction: d.kind === 'open' || d.kind === 'last',
+    requireInteraction: d.kind === 'open' || d.kind === 'last' || d.kind === 'won',
     data: { url: d.url || '/auctions.html' }
   }));
 });

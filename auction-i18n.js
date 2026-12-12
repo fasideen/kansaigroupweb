@@ -807,6 +807,8 @@
     }
   };
   Object.keys(ACCT).forEach(function (l) { Object.assign(I18N[l], ACCT[l]); });
+  // Extra strings from other files (offer-i18n.js), loaded before this one.
+  (window.KG_I18N_EXTRA || []).forEach(function (x) { Object.keys(x).forEach(function (l) { if (I18N[l]) Object.assign(I18N[l], x[l]); }); });
   var LANGS = [['en', 'EN'], ['bm', 'BM'], ['zh', '中文']];
   var lang = 'en';
   try {

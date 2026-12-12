@@ -25,6 +25,25 @@
   .gate input { width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:var(--bg-alt); outline:none; margin-bottom:10px; }
   .gate input:focus { border-color:var(--navy); background:#fff; }
   .gate button { width:100%; background:var(--red); color:#fff; border:none; border-radius:9px; padding:13px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .mode-pick { display:grid; gap:8px; }
+  .mode-pick label { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; font-size:13px; text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink); }
+  .mode-pick small { color:var(--muted); }
+  .ofh { font-family:'Rajdhani',sans-serif; font-size:18px; margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--border); }
+  .sublabel { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:6px 0 6px; }
+  .facts-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; margin-bottom:14px; }
+  .facts-grid input { padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; }
+  .doc-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .doc-list .d { display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:8px; padding:6px 8px; font-size:12px; background:#fff; }
+  .doc-list .d img { width:44px; height:56px; object-fit:cover; border-radius:4px; }
+  .doc-list .d button { background:none; border:0; color:var(--red); cursor:pointer; font-size:14px; }
+  .off-box { margin-top:12px; border:1px solid var(--border); border-radius:10px; padding:12px; background:#FAFAFA; }
+  .off-box h5 { font-size:13px; margin-bottom:8px; }
+  .off-box .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .cm { border-top:1px solid var(--border); padding:8px 0; font-size:13px; }
+  .cm.hid { opacity:.5; }
+  .cm .who { font-weight:600; }
+  .cm .acts button { margin-right:4px; }
+  .req { display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding:10px 0; font-size:13px; flex-wrap:wrap; }
   .gate-err { color:var(--red); font-size:12px; margin-top:8px; display:none; }
 
   .app { display:none; max-width:1200px; margin:0 auto; padding:24px 20px 60px; }
@@ -42,6 +61,9 @@
   .field input:focus, .field textarea:focus { border-color:var(--navy); background:#fff; }
   .field input.mono { font-family:'JetBrains Mono',monospace; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .sec-toggles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:6px 14px; padding:10px 12px; border:1px solid var(--line,#e5e7eb); border-radius:8px; }
+  .sec-t { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer; margin:0; }
+  .sec-t input { width:16px; height:16px; margin:0; }
   .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
   .hint { font-size:11px; color:var(--muted); margin-top:4px; }
 
@@ -148,6 +170,13 @@
     <div class="create-head"><h3 id="formTitle" style="margin:0">Create New Auction</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeCreate()">Close</button></div>
     <input type="hidden" id="editId">
     <div class="field">
+      <label>Auction type</label>
+      <div class="mode-pick">
+        <label><input type="radio" name="aMode" value="offer" checked onchange="syncMode()"> <span><strong>Offer Auction</strong><br><small>For ordinary buyers. Runs over days, no deposit to bid, full listing, public comments. A bid in the last 2 minutes adds 2 minutes. Winner pays a booking fee on WhatsApp.</small></span></label>
+        <label><input type="radio" name="aMode" value="live" onchange="syncMode()"> <span><strong>Live Auction</strong><br><small>Fast bidding for traders. RM 500 deposit per car, fixed end time.</small></span></label>
+      </div>
+    </div>
+    <div class="field">
       <label>Car Name</label>
       <input type="text" id="carName" placeholder="e.g. Toyota Alphard Executive Lounge">
     </div>
@@ -176,17 +205,69 @@
     <div class="field">
       <label>Bidding Starts (registration window until then)</label>
       <input type="datetime-local" id="startsAt">
-      <div class="hint">Before this time the page shows a "Bidding opens in…" countdown and people can only register and pay the RM 500 deposit. Bids are refused until it starts. Leave empty to open bidding immediately.</div>
+      <div class="hint" id="startsHint">Before this time the page shows a "Bidding opens in…" countdown and people can only register and pay the RM 500 deposit. Bids are refused until it starts. Leave empty to open bidding immediately.</div>
     </div>
     <div class="field">
       <label>Bidding Ends</label>
       <input type="datetime-local" id="deadline">
-      <div class="hint">When the countdown hits zero, bidding closes automatically. No extensions.</div>
+      <div class="hint" id="deadlineHint">When the countdown hits zero, bidding closes automatically. No extensions.</div>
     </div>
     <div class="field">
       <label>Description / Specs</label>
       <textarea id="description" rows="6" placeholder="Intro lines first (Exterior: Red, Mileage: 25,000 KM, Grade 4.5B), then each spec after a • bullet"></textarea>
-      <div class="hint">Start each spec with • so it shows as its own line in the Vehicle Details on the auction page.</div>
+      <div class="hint" id="descHint">Start each spec with • so it shows as its own line in the Vehicle Details on the auction page.</div>
+    </div>
+    <div id="offerFields" hidden>
+      <h4 class="ofh">Offer Auction listing</h4>
+      <div class="field"><label>Headline (one line under the title)</label><input type="text" id="ofHeadline" maxlength="140" placeholder="e.g. 35k km, 1 owner in Japan, Grade 4.5, unmodified"></div>
+      <div class="row2">
+        <div class="field"><label>Booking fee (RM)</label><input type="number" class="mono" id="ofFee" value="1000"><div class="hint">Paid by the winner on WhatsApp within 24 hours. Not refunded.</div></div>
+        <div class="field"><label>Video link (YouTube or .mp4)</label><input type="url" id="ofVideo" placeholder="https://youtu.be/..."><div class="hint">Cold start and walk-around.</div></div>
+      </div>
+      <label class="sublabel">Quick facts</label>
+      <div class="facts-grid">
+        <input id="fx_make" placeholder="Make"><input id="fx_model" placeholder="Model"><input id="fx_mileage" placeholder="Mileage, e.g. 35,200 km">
+        <input id="fx_chassis" placeholder="Chassis number"><input id="fx_engine" placeholder="Engine"><input id="fx_transmission" placeholder="Transmission">
+        <input id="fx_drivetrain" placeholder="Drivetrain"><input id="fx_body" placeholder="Body style"><input id="fx_exterior" placeholder="Exterior colour">
+        <input id="fx_interior" placeholder="Interior"><input id="fx_grade" placeholder="Auction grade, e.g. 4.5 / B"><input id="fx_registration" placeholder="Registration (e.g. Unregistered)">
+        <input id="fx_location" placeholder="Location (e.g. Kuala Lumpur)">
+      </div>
+      <div class="field">
+        <label>Sections shown on the car page</label>
+        <div class="sec-toggles" id="secToggles"></div>
+        <div class="hint">Untick a section to hide it for this car. A section with nothing filled in is hidden anyway.</div>
+      </div>
+      <div class="field"><label>Highlights</label><textarea id="ofHighlights" rows="4" placeholder="A few short paragraphs about the car. One paragraph per line."></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Equipment (one per line)</label><textarea id="ofEquipment" rows="5"></textarea></div>
+        <div class="field"><label>Known flaws (one per line)</label><textarea id="ofFlaws" rows="5" placeholder="Small scratch on rear bumper"></textarea><div class="hint">Add a close-up photo of every flaw in the photos.</div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Service history (one per line)</label><textarea id="ofService" rows="4"></textarea></div>
+        <div class="field"><label>Items included (one per line)</label><textarea id="ofIncluded" rows="4" placeholder="2 keys&#10;Owner's manual"></textarea></div>
+      </div>
+      <div class="field"><label>Ownership and import history</label><textarea id="ofOwnership" rows="3"></textarea></div>
+      <div class="field"><label>Seller notes (one per line)</label><textarea id="ofNotes" rows="3" placeholder="Road tax not included&#10;Loan available through our partner banks"></textarea></div>
+      <div class="field">
+        <label>Original auction sheet (not translated)</label>
+        <input type="file" id="sheetInput" accept="image/*" multiple>
+        <div class="doc-list" id="sheetList"></div>
+        <div class="hint">Upload the original Japanese sheet as clear photos or scans. They are kept at high quality.</div>
+      </div>
+      <div class="field"><label>Kansai inspection checklist (one item per line, "Item: result")</label><textarea id="ofInspection" rows="6" placeholder="Engine: Good&#10;Gearbox: Good&#10;Brakes: 70% pads left&#10;Tyres: 2024, 6 mm&#10;Underbody: No rust"></textarea></div>
+      <div class="field"><label>Mileage proof and chassis check notes</label><textarea id="ofMileageProof" rows="3" placeholder="Mileage confirmed by the auction sheet and the Japanese export certificate.&#10;Chassis number checked against import documents."></textarea></div>
+      <div class="field">
+        <label>Documents (import documents, export certificate, chassis check, mileage records)</label>
+        <div class="row2" style="margin-bottom:6px"><input type="text" id="docLabel" placeholder="Label, e.g. Export certificate"><input type="file" id="docInput" accept="image/*,application/pdf"></div>
+        <div class="doc-list" id="docList"></div>
+        <div class="hint">Cover personal details of previous owners before uploading. Documents are public.</div>
+      </div>
+      <div class="field"><label>Warranty</label><textarea id="ofWarranty" rows="2" placeholder="e.g. 1-year engine and gearbox warranty"></textarea></div>
+      <label class="sublabel">On-the-road costs (estimates, RM)</label>
+      <div class="facts-grid">
+        <input type="number" id="otr_road_tax" placeholder="Road tax"><input type="number" id="otr_insurance" placeholder="Insurance (estimate)"><input type="number" id="otr_transfer" placeholder="Ownership transfer (JPJ)">
+        <input type="number" id="otr_puspakom" placeholder="Puspakom"><input type="number" id="otr_other" placeholder="Other">
+      </div>
     </div>
     <div style="display:flex; gap:10px;">
       <button class="btn" onclick="saveAuction()" id="saveBtn">Create Auction</button>
@@ -195,6 +276,15 @@
   </div>
 
   <!-- BIDDERS -->
+  <div class="card" id="requestsCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+      <h3 style="margin:0;">Buyer requests <span id="reqBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
+      <div class="tabs"><button class="tab" data-rf="open" onclick="setReqFilter('open')">Open</button><button class="tab" data-rf="all" onclick="setReqFilter('all')">All</button></div>
+    </div>
+    <div class="hint" style="margin-bottom:6px">Viewings, test drives, trade-ins and loan checks from Offer Auction pages.</div>
+    <div id="reqList"><div class="bids-empty">Loading…</div></div>
+  </div>
+
   <div class="card" id="biddersCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
       <h3 style="margin:0;">Bidder accounts <span id="pendingBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
@@ -282,7 +372,7 @@ async function checkAuth(){
   catch(error){ const el=document.getElementById('gateErr'); el.textContent=error.message; el.style.display='block'; }
 }
 
-function showApp(){ document.getElementById('gate').style.display='none'; document.getElementById('app').style.display='block'; renderExtraLines(); loadAuctions().then(()=>{ if(location.hash==='#biddersCard') document.getElementById('biddersCard').scrollIntoView({behavior:'smooth'}); }); initUploader(); startLiveUpdates(); }
+function showApp(){ sb.auth.getSession().then(r=>{ try { window._staffEmail = r.data.session.user.email; } catch(e){} }); document.getElementById('gate').style.display='none'; document.getElementById('app').style.display='block'; renderExtraLines(); loadAuctions().then(()=>{ if(location.hash==='#biddersCard') document.getElementById('biddersCard').scrollIntoView({behavior:'smooth'}); }); initUploader(); startLiveUpdates(); }
 
 // ── EXTRA LINES ──
 function addExtraLine(label='',amount=''){ extraLines.push({label,amount}); renderExtraLines(); }
@@ -368,6 +458,84 @@ function renderPhotoPreview(){
 }
 function removePhoto(i){ uploadedPhotos.splice(i,1); renderPhotoPreview(); document.getElementById('uploadStatus').textContent = uploadedPhotos.length+' photo(s) ready'; }
 
+// ── OFFER AUCTION FORM ──
+let sheetPhotos = [];   // [url] original auction sheet images
+let docFiles = [];      // [{label,url}]
+const FACT_KEYS = ['make','model','mileage','chassis','engine','transmission','drivetrain','body','exterior','interior','grade','registration','location'];
+const OTR_KEYS = ['road_tax','insurance','transfer','puspakom','other'];
+function formMode(){ const r=document.querySelector('input[name="aMode"]:checked'); return r ? r.value : 'live'; }
+function setFormMode(m){ document.querySelectorAll('input[name="aMode"]').forEach(r=>{ r.checked = r.value===m; }); syncMode(); }
+function syncMode(){
+  const offer = formMode()==='offer';
+  document.getElementById('offerFields').hidden = !offer;
+  document.getElementById('deadlineHint').textContent = offer ? 'When bidding ends. A bid in the last 2 minutes moves the end to 2 minutes after that bid.' : 'When the countdown hits zero, bidding closes automatically. No extensions.';
+  document.getElementById('startsHint').textContent = offer ? 'Optional. Before this time buyers can read the listing, comment and book viewings, but bids are refused. Leave empty to open bidding immediately.' : 'Before this time the page shows a "Bidding opens in…" countdown and people can only register and pay the RM 500 deposit. Bids are refused until it starts. Leave empty to open bidding immediately.';
+  document.getElementById('descHint').textContent = offer ? 'Used as Highlights if the Highlights box below is empty.' : 'Start each spec with • so it shows as its own line in the Vehicle Details on the auction page.';
+}
+function val(id){ const e=document.getElementById(id); return e ? String(e.value||'').trim() : ''; }
+function setVal(id, v){ const e=document.getElementById(id); if(e) e.value = v==null ? '' : v; }
+const SECTIONS = [['facts','Quick facts'],['highlights','Highlights'],['equipment','Equipment'],['flaws','Known flaws'],['service','Service history'],['included','Items included'],
+  ['ownership','Ownership and import history'],['notes','Seller notes'],['sheet','Original auction sheet'],['inspection','Kansai inspection checklist'],
+  ['documents','Mileage proof and documents'],['video','Video'],['warranty','Warranty'],['otr','On-the-road costs'],['loan','Monthly payment calculator']];
+function renderSecToggles(hide){
+  hide = hide || [];
+  document.getElementById('secToggles').innerHTML = SECTIONS.map(([k,n])=>`<label class="sec-t"><input type="checkbox" data-sec="${k}" ${hide.includes(k)?'':'checked'}> ${n}</label>`).join('');
+}
+if(document.getElementById("secToggles")) renderSecToggles([]);
+function hiddenSections(){ return [...document.querySelectorAll('#secToggles input[data-sec]')].filter(c=>!c.checked).map(c=>c.dataset.sec); }
+function collectListing(){
+  const facts = {}; FACT_KEYS.forEach(k=>{ const v=val('fx_'+k); if(v) facts[k]=v; });
+  const otr = {}; OTR_KEYS.forEach(k=>{ const v=Number(val('otr_'+k)); if(Number.isFinite(v) && v>0) otr[k]=v; });
+  return { headline:val('ofHeadline'), facts, highlights:val('ofHighlights'), equipment:val('ofEquipment'), flaws:val('ofFlaws'),
+    service:val('ofService'), included:val('ofIncluded'), ownership:val('ofOwnership'), notes:val('ofNotes'),
+    auction_sheet:sheetPhotos.slice(), inspection:val('ofInspection'), mileage_proof:val('ofMileageProof'),
+    documents:docFiles.slice(), warranty:val('ofWarranty'), video_url:val('ofVideo'), otr, hide:hiddenSections() };
+}
+function fillListing(l){
+  l = l || {};
+  setVal('ofHeadline', l.headline); FACT_KEYS.forEach(k=>setVal('fx_'+k, (l.facts||{})[k])); OTR_KEYS.forEach(k=>setVal('otr_'+k, (l.otr||{})[k]));
+  const j = v => Array.isArray(v) ? v.join('\n') : (v||'');
+  setVal('ofHighlights', j(l.highlights)); setVal('ofEquipment', j(l.equipment)); setVal('ofFlaws', j(l.flaws)); setVal('ofService', j(l.service));
+  setVal('ofIncluded', j(l.included)); setVal('ofOwnership', j(l.ownership)); setVal('ofNotes', j(l.notes)); setVal('ofInspection', j(l.inspection));
+  setVal('ofMileageProof', j(l.mileage_proof)); setVal('ofWarranty', j(l.warranty)); setVal('ofVideo', l.video_url);
+  sheetPhotos = (l.auction_sheet||[]).slice(); docFiles = (l.documents||[]).filter(d=>d && d.url).map(d=>({label:d.label||'Document', url:d.url}));
+  renderSheetList(); renderDocList(); renderSecToggles(l.hide);
+}
+function renderSheetList(){ document.getElementById('sheetList').innerHTML = sheetPhotos.map((u,i)=>`<div class="d"><img src="${esc(u)}" alt=""><span>Sheet ${i+1}</span><button type="button" onclick="sheetPhotos.splice(${i},1);renderSheetList()" aria-label="Remove">×</button></div>`).join(''); }
+function renderDocList(){ document.getElementById('docList').innerHTML = docFiles.map((d,i)=>`<div class="d"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a><button type="button" onclick="docFiles.splice(${i},1);renderDocList()" aria-label="Remove">×</button></div>`).join(''); }
+function compressHigh(file){
+  // Auction sheets: keep them sharp (up to 2400 px, high quality).
+  return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=e=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); let {width,height}=img; const max=2400;
+    if(width>height && width>max){ height=height*max/width; width=max; } else if(height>max){ width=width*max/height; height=max; }
+    c.width=width; c.height=height; c.getContext('2d').drawImage(img,0,0,width,height); c.toBlob(b=>b?resolve(b):reject(new Error('compress failed')),'image/jpeg',0.92); }; img.onerror=reject; img.src=e.target.result; }; r.onerror=reject; r.readAsDataURL(file); });
+}
+async function uploadBlob(blob, ext, type){
+  const name = 'auction/'+crypto.randomUUID()+'.'+ext;
+  const {error} = await sb.storage.from('car-photos').upload(name, blob, {contentType:type, upsert:false});
+  if(error) throw error;
+  return sb.storage.from('car-photos').getPublicUrl(name).data.publicUrl;
+}
+async function handleSheetFiles(files){
+  const imgs = Array.from(files||[]).filter(f=>f.type.startsWith('image/')); if(!imgs.length) return;
+  uploadsInProgress += imgs.length; syncSaveButton();
+  for(const f of imgs){ try { sheetPhotos.push(await uploadBlob(await compressHigh(f), 'jpg', 'image/jpeg')); renderSheetList(); } catch(e){ console.error(e); toast('Auction sheet upload failed: '+f.name,6000); } finally { uploadsInProgress--; syncSaveButton(); } }
+  document.getElementById('sheetInput').value='';
+}
+async function handleDocFile(files){
+  const f = (files||[])[0]; if(!f) return;
+  const label = val('docLabel') || f.name.replace(/\.[^.]+$/,'');
+  uploadsInProgress++; syncSaveButton();
+  try {
+    const url = f.type==='application/pdf' ? await uploadBlob(f, 'pdf', 'application/pdf') : await uploadBlob(await compressHigh(f), 'jpg', 'image/jpeg');
+    docFiles.push({label, url}); renderDocList(); setVal('docLabel','');
+  } catch(e){ console.error(e); toast('Document upload failed: '+(e.message||f.name)+'. If it is a PDF, try a photo of it instead.',7000); }
+  finally { uploadsInProgress--; syncSaveButton(); document.getElementById('docInput').value=''; }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const si=document.getElementById('sheetInput'); if(si) si.addEventListener('change', ()=>handleSheetFiles(si.files));
+  const di=document.getElementById('docInput'); if(di) di.addEventListener('change', ()=>handleDocFile(di.files));
+});
+
 // ── SAVE / EDIT ──
 async function saveAuction(){
   if(uploadsInProgress || savingAuction){ toast('Please wait until the current uploads or save finish.'); return; }
@@ -397,8 +565,17 @@ async function saveAuction(){
     extra_lines: cleanExtra,
     deadline: deadlineVal ? new Date(deadlineVal).toISOString() : null,
     starts_at: startsVal ? new Date(startsVal).toISOString() : null,
-    description: document.getElementById('description').value.trim()
+    description: document.getElementById('description').value.trim(),
+    mode: formMode()
   };
+  if(payload.mode==='offer'){
+    const fee = Number(val('ofFee')||1000);
+    if(!Number.isFinite(fee) || fee<0 || fee>100000){ toast('Enter a valid booking fee.'); return; }
+    if(!deadlineVal){ toast('An Offer Auction needs an end date and time.'); return; }
+    const vid = val('ofVideo'); if(vid && !/^https:\/\//i.test(vid)){ toast('The video link must start with https://'); return; }
+    payload.booking_fee = fee;
+    payload.listing = collectListing();
+  }
 
   const editId = document.getElementById('editId').value;
   const btn = document.getElementById('saveBtn'); savingAuction=true; btn.textContent='Saving…'; syncSaveButton();
@@ -423,7 +600,7 @@ async function saveAuction(){
 }
 
 function openCreate(){
-  const c=document.getElementById('createCard'); c.hidden=false;
+  const c=document.getElementById('createCard'); c.hidden=false; syncMode();
   document.getElementById('newAuctionBtn').hidden=true;
   c.scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -442,6 +619,7 @@ function resetForm(){
   });
   extraLines=[]; renderExtraLines();
   uploadedPhotos=[]; renderPhotoPreview(); document.getElementById('uploadStatus').textContent='';
+  fillListing({}); setVal('ofFee', 1000); setFormMode('offer');
   document.getElementById('formTitle').textContent='Create New Auction';
   document.getElementById('saveBtn').textContent='Create Auction';
   document.getElementById('cancelBtn').style.display='none';
@@ -460,6 +638,7 @@ function editAuction(id){
   document.getElementById('reservePrice').value=reservesById[a.id]||'';
   document.getElementById('description').value=a.description||'';
   extraLines=(a.extra_lines||[]).map(l=>({label:l.label,amount:l.amount})); renderExtraLines();
+  setFormMode(a.mode==='offer'?'offer':'live'); fillListing(a.listing); setVal('ofFee', a.booking_fee!=null ? a.booking_fee : 1000);
   if(a.deadline){ const d=new Date(a.deadline); const off=d.getTimezoneOffset(); const local=new Date(d.getTime()-off*60000); document.getElementById('deadline').value=local.toISOString().slice(0,16); }
   else { document.getElementById('deadline').value=''; }
   if(a.starts_at){ const d=new Date(a.starts_at); const off=d.getTimezoneOffset(); document.getElementById('startsAt').value=new Date(d.getTime()-off*60000).toISOString().slice(0,16); }
@@ -496,8 +675,9 @@ async function deleteAuction(id){
   return mutateListing(id,()=>sb.from('auctions').delete().eq('id',id),'Listing deleted');
 }
 
+function pageFor(a){ return (a && a.mode==='offer') ? 'offer-car.html' : 'auction-car.html'; }
 function copyLink(id){
-  const url = new URL('auction-car.html?id='+encodeURIComponent(id),location.href).href;
+  const url = new URL(pageFor(auctionsById[id])+'?id='+encodeURIComponent(id),location.href).href;
   navigator.clipboard.writeText(url).then(()=>toast('Link copied')).catch(()=>toast(url));
 }
 
@@ -552,7 +732,7 @@ let entries = [], knownEntries = null;
 const ENTRY_LABEL = {pending:'Deposit pending', confirmed:'Deposit confirmed', refunded:'Refunded', applied:'Applied to car', forfeited:'Forfeited'};
 function bidderById(id){ return bidders.find(b=>b.id===id) || null; }
 function carOf(a){ return a ? [a.car_name, a.year].filter(Boolean).join(' ') : 'this car'; }
-function carLink(a){ return new URL('auction-car.html?id='+encodeURIComponent(a.id), location.href).href; }
+function carLink(a){ return new URL(pageFor(a)+'?id='+encodeURIComponent(a.id), location.href).href; }
 function depositMessageFor(b, a){ return `Hi ${b.name}, thank you for joining the ${carOf(a)} auction with Kansai Group. To bid on this car, please pay the RM 500 refundable deposit for it. It is refunded in full if you don't win, and the winner's deposit goes toward the car. Our bank details follow in the next message. Please send your receipt in this chat and we will confirm it right away.`; }
 function confirmMessageFor(b, a){ return `Hi ${b.name}, your RM 500 deposit for the ${carOf(a)} is confirmed. You can bid on this car now: ${carLink(a)}\n\nSign in with your WhatsApp number and PIN, then push the price up with the +RM buttons once bidding is open. Bids are in RM 500 steps and are subject to acceptance by Kansai Group.`; }
 function refundMessageFor(b, a){ return `Hi ${b.name}, thank you for bidding on the ${carOf(a)}. Your RM 500 deposit for this car has been refunded.`; }
@@ -619,7 +799,7 @@ function renderBidders(){
   const blocked = bidders.filter(b=>b.status==='blocked').length;
   const pb = document.getElementById('pendingBadge');
   if(pb){ pb.style.display = bidders.length ? '' : 'none'; pb.textContent = bidders.length+' account'+(bidders.length===1?'':'s')+(blocked?' · '+blocked+' blocked':''); }
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.f===bidderFilter));
+  document.querySelectorAll('.tab[data-f]').forEach(t=>t.classList.toggle('active', t.dataset.f===bidderFilter));
   const q = (document.getElementById('bidderSearch')||{}).value || '';
   const qs = q.trim().toLowerCase(), dig = qs.replace(/\D/g,'');
   let list = bidders.filter(b=>bidderFilter==='all' || (bidderFilter==='blocked' ? b.status==='blocked' : b.status!=='blocked'));
@@ -859,13 +1039,136 @@ function startLiveUpdates(){
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ newBidCount=0; setTitleBadge(); loadAuctions(true); } });
   window.addEventListener('focus', ()=>{ newBidCount=0; setTitleBadge(); });
   // Instant updates too, when Realtime is switched on for the bids table in Supabase (polling covers it otherwise)
-  try { const cb=()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(()=>loadAuctions(true),400); }; sb.channel('staff-live').on('postgres_changes',{event:'*',schema:'public',table:'bids'},cb).on('postgres_changes',{event:'*',schema:'public',table:'bidders'},cb).on('postgres_changes',{event:'*',schema:'public',table:'auction_entries'},cb).subscribe(); } catch(e){}
+  try { const cb=()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(()=>loadAuctions(true),400); }; sb.channel('staff-live').on('postgres_changes',{event:'*',schema:'public',table:'bids'},cb).on('postgres_changes',{event:'*',schema:'public',table:'bidders'},cb).on('postgres_changes',{event:'*',schema:'public',table:'auction_entries'},cb).on('postgres_changes',{event:'*',schema:'public',table:'auction_requests'},cb).on('postgres_changes',{event:'*',schema:'public',table:'auction_comments'},cb).subscribe(); } catch(e){}
 }
+
+// ── OFFER AUCTIONS: after-sale, comments, buyer requests ──
+let outcomesById = {}, commentsByAuction = {}, requests = [], reqFilter = 'open', offerReady = true, seenReqs = null;
+function offerSig(){ return bidders.map(b=>b.status).join('') + JSON.stringify(outcomesById) + JSON.stringify(Object.values(commentsByAuction).flat().map(c=>[c.id,c.hidden])); }
+async function loadOfferData(auctions){
+  const offerIds = auctions.filter(a=>a.mode==='offer').map(a=>a.id);
+  try {
+    const [o, c, r] = await Promise.all([
+      sb.from('auction_outcomes').select('*'),
+      offerIds.length ? sb.from('auction_comments').select('*').in('auction_id', offerIds).order('created_at',{ascending:false}).limit(1000) : Promise.resolve({data:[]}),
+      sb.from('auction_requests').select('*').order('created_at',{ascending:false}).limit(300)
+    ]);
+    if(o.error || c.error || r.error) throw (o.error || c.error || r.error);
+    outcomesById = {}; (o.data||[]).forEach(x=>{ outcomesById[x.auction_id]=x; });
+    commentsByAuction = {}; (c.data||[]).forEach(x=>{ (commentsByAuction[x.auction_id]=commentsByAuction[x.auction_id]||[]).push(x); });
+    const fresh = seenReqs && (r.data||[]).filter(x=>!seenReqs.has(x.id));
+    requests = r.data||[]; seenReqs = new Set(requests.map(x=>x.id));
+    if(fresh && fresh.length){ try { regChime(); } catch(e){} toast(fresh.length===1 ? 'New buyer request: '+reqLabel(fresh[0].kind) : fresh.length+' new buyer requests', 8000); }
+    offerReady = true;
+  } catch(e){ console.error(e); offerReady = false; }
+  renderRequests();
+}
+function reqLabel(k){ return ({viewing:'Viewing', test_drive:'Test drive', trade_in:'Trade-in', loan_check:'Loan check'})[k] || k; }
+function setReqFilter(f){ reqFilter = f; renderRequests(); }
+function renderRequests(){
+  document.querySelectorAll('[data-rf]').forEach(b=>b.classList.toggle('active', b.dataset.rf===reqFilter));
+  const el = document.getElementById('reqList'); if(!el) return;
+  if(!offerReady){ el.innerHTML = '<div class="bids-empty">Offer Auction tables are not available yet. Apply the database update first.</div>'; return; }
+  const open = requests.filter(r=>r.status==='new' || r.status==='contacted');
+  const badge = document.getElementById('reqBadge'); const n = requests.filter(r=>r.status==='new').length;
+  if(badge){ badge.style.display = n ? '' : 'none'; badge.textContent = n + ' new'; }
+  const list = reqFilter==='open' ? open : requests;
+  if(!list.length){ el.innerHTML = '<div class="bids-empty">No requests.</div>'; return; }
+  el.innerHTML = list.map(r=>{
+    const b = bidderById(r.bidder_id), a = auctionsById[r.auction_id];
+    const d = r.details || {};
+    const extra = [d.car && ('Car: '+d.car), d.year && ('Year: '+d.year), d.mileage && ('Mileage: '+d.mileage+' km'), d.down_payment && ('Down payment: RM '+d.down_payment), d.employment && ('Employment: '+d.employment), d.note && ('Note: '+d.note)].filter(Boolean).join(' · ');
+    const when = r.preferred_at ? ' · Preferred '+new Date(r.preferred_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    const msg = b ? `Hi ${b.name}, this is Kansai Group about your ${reqLabel(r.kind).toLowerCase()} request for the ${carOf(a)}.` : '';
+    return `<div class="req"><div><strong>${esc(reqLabel(r.kind))}</strong> · ${esc(b ? b.name : 'Unknown')} ${b?`(+${esc(b.phone)})`:''} · ${esc(carOf(a))}${esc(when)}<br><span style="color:var(--muted)">${esc(extra)}</span>
+      <br><span style="color:var(--muted);font-size:12px">${new Date(r.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(r.status)}</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">${b?`<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(b.phone, msg))}" onclick="setReq('${r.id}','contacted')">WhatsApp</a>`:''}
+        ${r.status!=='done'?`<button class="btn btn-ghost btn-sm" onclick="setReq('${r.id}','done')">Done</button>`:''}${r.status==='new'||r.status==='contacted'?`<button class="btn btn-ghost btn-sm" onclick="setReq('${r.id}','cancelled')">Cancel</button>`:''}</div></div>`;
+  }).join('');
+}
+async function setReq(id, status){
+  const r = requests.find(x=>x.id===id); if(!r || (status==='contacted' && r.status!=='new')) return;
+  const {error} = await sb.from('auction_requests').update({status, updated_at:new Date().toISOString(), updated_by:staffEmail()}).eq('id', id);
+  if(error){ toast('Not saved: '+error.message,6000); return; }
+  r.status = status; renderRequests();
+}
+function staffEmail(){ return (window._staffEmail || 'staff'); }
+
+function stageLabel(s){ return ({reserve_talks:'Reserve not met: talking to top bidder', booking_due:'Booking fee due', booking_paid:'Booking fee received', balance_paid:'Balance paid', sold:'Sold and handed over', forfeited:'Forfeited (winner did not pay)', relisted:'Relisted', no_sale:'Not sold'})[s] || s; }
+function offerBoxHTML(a, closed, verified, met){
+  const o = outcomesById[a.id];
+  const fee = Number(a.booking_fee!=null ? a.booking_fee : 1000);
+  // Highest bid per bidder, best first: winner, then runner-up candidates.
+  const best = []; const seen = new Set();
+  verified.slice().sort((x,y)=>(Number(y.amount)-Number(x.amount)) || (new Date(x.created_at)-new Date(y.created_at))).forEach(b=>{ if(b.bidder_id && !seen.has(b.bidder_id)){ seen.add(b.bidder_id); best.push(b); } });
+  const cur = o && o.bidder_id ? bidderById(o.bidder_id) : null;
+  const next = best.find(b=>o && b.bidder_id!==o.bidder_id && (bidderById(b.bidder_id)||{}).status!=='blocked');
+  let out = '';
+  if(closed){
+    if(!o){
+      const w = best[0], wb = w && bidderById(w.bidder_id);
+      out = !w ? `<div class="hint">No bids. Edit the listing to relist it with a new end date.</div>`
+        : `<div>Top bid: <strong>RM ${rm(w.amount)}</strong> by ${esc(wb?wb.name:w.bidder_name)} (+${esc(wb?wb.phone:w.bidder_phone)}) · reserve ${met?'met':'NOT met'}</div>
+           <div class="acts">${met?`<button class="btn btn-sm" onclick="recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})">Confirm winner (booking fee due in 24 h)</button>`:`<button class="btn btn-sm" onclick="setOutcome('${a.id}',{bidder_id:'${w.bidder_id}',amount:${Number(w.amount)},stage:'reserve_talks'})">Start 48 h price talks with top bidder</button><button class="btn btn-ghost btn-sm" onclick="recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})">Accept top bid anyway</button><button class="btn btn-ghost btn-sm" onclick="setOutcome('${a.id}',{stage:'no_sale'})">Not sold</button>`}</div>`;
+    } else {
+      const due = o.booking_due_at ? new Date(o.booking_due_at) : null, late = o.stage==='booking_due' && due && due < new Date();
+      const payMsg = cur ? `Hi ${cur.name}, congratulations, you won the ${carOf(a)} Offer Auction at RM ${rm(o.amount)}. Please pay the RM ${rm(fee)} booking fee within 24 hours. Bank details: [add details]. Please send the receipt here. The booking fee is not refunded. ${carLink(a)}` : '';
+      out = `<div><strong>${esc(stageLabel(o.stage))}</strong>${cur?` · ${esc(cur.name)} (+${esc(cur.phone)})`:''}${o.amount?` · RM ${rm(o.amount)}`:''}${due && o.stage==='booking_due'?` · due ${due.toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${late?' <strong style="color:#B91C1C">LATE</strong>':''}`:''}</div>
+        <div class="acts">
+          ${cur && o.stage==='booking_due' ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(cur.phone, payMsg))}">WhatsApp winner</a><button class="btn btn-sm" onclick="setOutcome('${a.id}',{stage:'booking_paid'})">Booking fee received</button><button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="forfeitWinner('${a.id}')">Did not pay: forfeit and block</button>` : ''}
+          ${o.stage==='reserve_talks' && cur ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(cur.phone, 'Hi '+cur.name+', thank you for bidding RM '+rm(o.amount)+' on the '+carOf(a)+'. The reserve was not met. Can we discuss a price?'))}">WhatsApp top bidder</a><button class="btn btn-sm" onclick="recordWinner('${a.id}','${o.bidder_id}',${Number(o.amount)})">Price agreed: confirm winner</button><button class="btn btn-ghost btn-sm" onclick="setOutcome('${a.id}',{stage:'no_sale'})">Not sold</button>` : ''}
+          ${o.stage==='booking_paid' ? `<button class="btn btn-sm" onclick="setOutcome('${a.id}',{stage:'balance_paid'})">Balance paid / loan approved</button>` : ''}
+          ${o.stage==='balance_paid' ? `<button class="btn btn-sm" onclick="setOutcome('${a.id}',{stage:'sold'})">Handed over: sold</button>` : ''}
+          ${o.stage==='forfeited' && next ? `<button class="btn btn-sm" onclick="recordWinner('${a.id}','${next.bidder_id}',${Number(next.amount)})">Offer to runner-up at RM ${rm(next.amount)}</button>` : ''}
+          ${['forfeited','no_sale'].includes(o.stage) ? `<button class="btn btn-ghost btn-sm" onclick="editAuction('${a.id}')">Relist (edit dates)</button>` : ''}
+        </div>`;
+    }
+  } else out = `<div class="hint">Running. When it ends, confirm the winner here.</div>`;
+  const cs = commentsByAuction[a.id] || [];
+  const cHtml = cs.slice(0, 30).map(c=>{ const b = c.bidder_id && bidderById(c.bidder_id);
+    return `<div class="cm${c.hidden?' hid':''}"><span class="who">${c.is_staff?'Kansai':esc(c.author_label)}</span>${b?` · ${esc(b.name)} (+${esc(b.phone)})`:''} · <span style="color:var(--muted)">${new Date(c.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>${c.hidden?' · hidden':''}<br>${esc(c.body)}
+      <div class="acts" style="margin-top:4px"><button class="btn btn-ghost btn-sm" onclick="replyComment('${a.id}','${c.id}')">Reply</button><button class="btn btn-ghost btn-sm" onclick="hideComment('${c.id}',${!c.hidden})">${c.hidden?'Show':'Hide'}</button>${b && b.status!=='blocked'?`<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="blockFromComment('${b.id}')">Block account</button>`:''}</div></div>`; }).join('');
+  return `<div class="off-box"><h5>After the auction</h5>${out}</div>
+    <div class="off-box"><h5>Comments (${cs.length}) <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="replyComment('${a.id}',null)">Post as Kansai</button></h5>${cHtml || '<div class="hint">No comments yet.</div>'}</div>`;
+}
+async function setOutcome(auctionId, fields){
+  const cur = outcomesById[auctionId] || {};
+  const row = Object.assign({auction_id:auctionId, bidder_id:cur.bidder_id||null, amount:cur.amount||null}, fields, {updated_by:staffEmail()});
+  if(fields.stage==='booking_due' && fields.bidder_id) row.booking_due_at = null;
+  const {error} = await sb.from('auction_outcomes').upsert(row);
+  if(error){ toast('Not saved: '+error.message,7000); return false; }
+  toast(stageLabel(row.stage)); await loadAuctions(); return true;
+}
+async function recordWinner(auctionId, bidderId, amount){
+  const b = bidderById(bidderId);
+  if(!confirm(`Confirm ${b?b.name:'this bidder'} as the winner at RM ${rm(amount)}? They get a "You won" alert and 24 hours to pay the booking fee.`)) return;
+  if(await setOutcome(auctionId, {bidder_id:bidderId, amount, stage:'booking_due', booking_due_at:null, booking_paid_at:null})){
+    const a = auctionsById[auctionId], fee = Number(a.booking_fee!=null ? a.booking_fee : 1000);
+    if(b) window.open(waLink(b.phone, `Hi ${b.name}, congratulations, you won the ${carOf(a)} Offer Auction at RM ${rm(amount)}. Please pay the RM ${rm(fee)} booking fee within 24 hours. Bank details: [add details]. Please send the receipt here. The booking fee is not refunded. ${carLink(a)}`), '_blank');
+  }
+}
+async function forfeitWinner(auctionId){
+  const o = outcomesById[auctionId]; const b = o && bidderById(o.bidder_id);
+  if(!confirm(`Mark that ${b?b.name:'the winner'} did not pay? The booking is forfeited and their account is blocked. You can then offer the car to the runner-up.`)) return;
+  if(await setOutcome(auctionId, {stage:'forfeited'}) && b) await setBidder(b.id, {status:'blocked'}, 'Winner blocked');
+}
+async function hideComment(id, hide){
+  const {error} = await sb.from('auction_comments').update({hidden:hide, hidden_by: hide ? staffEmail() : null}).eq('id', id);
+  if(error){ toast('Not saved: '+error.message,6000); return; }
+  toast(hide?'Comment hidden':'Comment shown'); loadAuctions();
+}
+async function replyComment(auctionId, parentId){
+  const text = prompt(parentId ? 'Reply as Kansai:' : 'Post a comment as Kansai:'); if(!text || !text.trim()) return;
+  const {error} = await sb.rpc('staff_comment', {p_auction:auctionId, p_body:text.trim(), p_parent:parentId});
+  if(error){ toast('Not posted: '+error.message,6000); return; }
+  toast('Posted'); loadAuctions();
+}
+function blockFromComment(bidderId){ if(confirm('Block this account? They will not be able to bid or comment.')) setBidder(bidderId, {status:'blocked'}, 'Account blocked'); }
 
 async function loadAuctions(silent){
   if(refreshing) return;
   refreshing = true;
-  try { await loadAuctionsInner(silent===true); await loadBidders(); announceEntries(); renderBidders(); renderPendingTop(); renderRegAlert(); await loadStats(); setLive(true); return true; }
+  try { if(!bidders.length) await loadBidders(); await loadAuctionsInner(silent===true); await loadBidders(); renderRequests(); announceEntries(); renderBidders(); renderPendingTop(); renderRegAlert(); await loadStats(); setLive(true); return true; }
   catch(error){ console.error(error); setLive(false); if(!silent) toast('Could not refresh. Previous data is kept. Please try again.',6000); return false; }
   finally { refreshing=false; }
 }
@@ -881,13 +1184,14 @@ async function loadAuctionsInner(silent){
   auctionsById={}; auctions.forEach(a=>{ auctionsById[a.id]=a; });
   const {data:resRows,error:resErr}=await sb.from('auction_reserves').select('auction_id,reserve_price');
   reservesById={}; if(!resErr) (resRows||[]).forEach(r=>{ reservesById[r.auction_id]=Number(r.reserve_price); });
+  await loadOfferData(auctions);
   const bidsByAuction = {}, removedByAuction = {};
   (allBids||[]).forEach(b=>{ const m = b.deleted_at ? removedByAuction : bidsByAuction; (m[b.auction_id]=m[b.auction_id]||[]).push(b); });
 
   setLive(true);
   liveBids = (allBids||[]).filter(b=>!b.deleted_at);
   announceNewBids(auctions, liveBids);
-  const sig = JSON.stringify(auctions) + JSON.stringify((allBids||[]).map(b=>[b.id,b.amount,b.deleted_at,b.verified])) + JSON.stringify(entries.map(e=>[e.id,e.status]))
+  const sig = JSON.stringify(auctions) + JSON.stringify((allBids||[]).map(b=>[b.id,b.amount,b.deleted_at,b.verified])) + JSON.stringify(entries.map(e=>[e.id,e.status])) + offerSig()
     + auctions.map(a=>(a.status==='closed' || (a.deadline && new Date(a.deadline)<=new Date()))?1:(a.starts_at && new Date(a.starts_at)>new Date())?2:0).join('');
   if(silent && sig===lastSig) return;   // nothing changed: leave the list alone
   lastSig = sig;
@@ -904,7 +1208,7 @@ async function loadAuctionsInner(silent){
     const reserve = reservesById[a.id];
     const topBidAmt = verified.length ? Math.max(...verified.map(b=>Number(b.amount))) : 0;
     const met = topBidAmt>0 && (!reserve || topBidAmt>=reserve);
-    const reserveLine = reserve ? `🔒 Minimum RM ${rm(reserve)} (hidden) · ${met?'<strong style="color:#166534">met</strong>':`<strong style="color:#B91C1C">not met${topBidAmt?`, RM ${rm(reserve-topBidAmt)} short`:''}</strong>`}` : '🔒 No minimum price set';
+    const reserveLine = a.mode==='offer' ? (reserve ? `Reserve RM ${rm(reserve)} (public sees only "Reserve" / "Reserve met") · ${met?'<strong style="color:#166534">met</strong>':`<strong style="color:#B91C1C">not met${topBidAmt?`, RM ${rm(reserve-topBidAmt)} short`:''}</strong>`}` : 'No reserve (public sees "No reserve")') : reserve ? `🔒 Minimum RM ${rm(reserve)} (hidden) · ${met?'<strong style="color:#166534">met</strong>':`<strong style="color:#B91C1C">not met${topBidAmt?`, RM ${rm(reserve-topBidAmt)} short`:''}</strong>`}` : '🔒 No minimum price set';
     const startsStr = a.starts_at ? new Date(a.starts_at).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
 
     return `<div class="auction-item">
@@ -915,10 +1219,10 @@ async function loadAuctionsInner(silent){
           <div class="auction-meta">${reserveLine}</div>
           <div class="auction-meta" id="st-${a.id}"></div>
         </div>
-        <span class="badge ${closed||upcoming?'closed':'live'}"${closed?` style="background:${met?'#DCFCE7;color:#166534':'#FEE2E2;color:#B91C1C'}"`:''}>${closed?(met?'Sold':'Not sold'):upcoming?'Registration':'Live'}</span>
+        ${a.mode==='offer'?'<span class="badge" style="background:#FEF3C7;color:#7A5D12;margin-right:6px">Offer Auction</span>':''}<span class="badge ${closed||upcoming?'closed':'live'}"${closed?` style="background:${met?'#DCFCE7;color:#166534':'#FEE2E2;color:#B91C1C'}"`:''}>${closed?(met?'Sold':'Not sold'):upcoming?'Registration':'Live'}</span>
       </div>
       <div class="auction-actions">
-        <div class="link-box">${esc(new URL('auction-car.html?id='+encodeURIComponent(a.id),location.href).href)}</div>
+        <div class="link-box">${esc(carLink(a))}</div>
         <button class="btn btn-sm" onclick="copyLink('${a.id}')">Copy Link</button>
         <button class="btn btn-ghost btn-sm" onclick="editAuction('${a.id}')">Edit</button>
         ${closed?`<button class="btn btn-ghost btn-sm" onclick="reopenAuction('${a.id}')">Reopen</button>`:`<button class="btn btn-ghost btn-sm" onclick="closeAuction('${a.id}')">Close Now</button>`}
@@ -940,7 +1244,7 @@ async function loadAuctionsInner(silent){
           </tbody>
         </table></div>
       `:`<div class="bids-empty">No bids yet.</div>`}
-      ${entriesHTML(a, closed, met && verified.length ? verified[0].bidder_id : null)}
+      ${a.mode==='offer' ? offerBoxHTML(a, closed, verified, met) : entriesHTML(a, closed, met && verified.length ? verified[0].bidder_id : null)}
       ${removedHtml(removedByAuction[a.id]||[])}
     </div>`;
   }).join('');

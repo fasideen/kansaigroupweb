@@ -23,6 +23,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="offer-i18n.js"></script>
 <script src="auction-i18n.js"></script>
 <script src="auction-account.js"></script>
 <style>
@@ -577,6 +578,7 @@ async function refreshAuction(){
         readAll(()=>sb.from('public_bids').select('*').eq('auction_id',id).order('amount',{ascending:false}).order('id'))
       ]);
       if(result.error || !result.data) throw result.error || new Error('Listing not found.');
+      if(result.data.mode==='offer'){ location.replace('offer-car.html?id='+encodeURIComponent(result.data.id)+location.hash); return false; }
       const changed = !auction || JSON.stringify(auction)!==JSON.stringify(result.data);
       auction = result.data;
       bids = nextBids;
@@ -1014,8 +1016,9 @@ function renderMore(){
     const ph = (a.photos||[]).map(p=>p&&p.url).filter(Boolean)[0] || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600';
     const price = Math.max(otherTop[a.id]||0, Number(a.starting_price)||0);
     const nm = [a.car_name, a.year].filter(Boolean).join(' · ');
-    return `<a class="mc" href="auction-car.html?id=${esc(a.id)}">
-      <div class="mi"><img src="${esc(ph)}" alt="${esc(nm)}" loading="lazy"><span class="mt">${tr('live')}</span></div>
+    const off = a.mode==='offer';
+    return `<a class="mc" href="${off?'offer-car.html':'auction-car.html'}?id=${esc(a.id)}">
+      <div class="mi"><img src="${esc(ph)}" alt="${esc(nm)}" loading="lazy"><span class="mt"${off?' style="background:#C8A23C"':''}>${off?tr('of_badge'):tr('live')}</span></div>
       <div class="mb"><div class="mn">${esc(nm)}</div>
         <div class="mr"><div><div class="ml">${tr('current_bid')}</div><div class="mp"><small>RM</small> ${rm(price)}</div></div>
         <div><div class="ml">${tr('ends_in')}</div><div class="mcd">${shortCd(a.deadline)}</div></div></div>
