@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Offer Auction | Kansai Group Malaysia</title>
+<meta name="description" content="Bid over several days on a Japanese recond car inspected by Kansai Group. Full listing, original auction sheet, public questions and answers, no deposit to bid.">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="offer-i18n.js"></script>
+<script src="auction-i18n.js"></script>
+<script src="auction-account.js"></script>
+<style>
+  :root { --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C; --navy:#111827; --bg-alt:#F4F5F7; --ink:#111827; --muted:#6B7280; --border:#E5E7EB; --green:#16A34A; --shadow:0 8px 30px rgba(0,0,0,0.08); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:'Inter',sans-serif; background:var(--bg-alt); color:var(--ink); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; }
+  img { display:block; max-width:100%; }
+  button { font:inherit; }
+  nav { background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; position:sticky; top:0; z-index:40; }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .logo-mark { width:36px; height:36px; background:var(--red); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:15px; color:#fff; }
+  .logo-t { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; }
+  .nav-back { font-size:13px; color:var(--muted); text-decoration:none; padding:12px 0; }
+  .wrap { max-width:1180px; margin:0 auto; padding:22px 20px 110px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(200,162,60,0.12); border:1px solid rgba(200,162,60,0.4); color:#8A6D1E; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:6px 12px; border-radius:6px; font-family:'Rajdhani',sans-serif; }
+  .badge.closed { background:#fff; border-color:var(--border); color:var(--muted); }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin:12px 0 16px; }
+  h1 { font-family:'Rajdhani',sans-serif; font-size:clamp(26px,4vw,38px); font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
+  .subt { color:var(--muted); font-size:15px; margin-top:4px; overflow-wrap:anywhere; }
+  .head-btns { display:flex; gap:8px; }
+  .btn-o { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; color:var(--ink); text-decoration:none; min-height:40px; }
+  .btn-o.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .btn-r { display:inline-flex; justify-content:center; align-items:center; background:var(--red); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; min-height:46px; text-decoration:none; }
+  .btn-r:hover { background:var(--red-dark); }
+  .btn-r[disabled] { background:#9CA3AF; cursor:not-allowed; }
+  .btn-g { display:inline-flex; justify-content:center; align-items:center; background:#16A34A; color:#fff; border:0; border-radius:8px; padding:12px 18px; font-weight:700; cursor:pointer; text-decoration:none; min-height:44px; }
+
+  .gal { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:6px; border-radius:14px; overflow:hidden; }
+  .gal .main { position:relative; aspect-ratio:16/10; background:#E5E7EB; cursor:zoom-in; }
+  .gal .side { display:grid; grid-template-rows:repeat(3,1fr); gap:6px; }
+  .gal .side div { position:relative; background:#E5E7EB; cursor:zoom-in; min-height:0; }
+  .gal img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .gal .more { position:absolute; inset:0; background:rgba(17,24,39,0.55); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  @media (max-width:700px) { .gal { grid-template-columns:1fr; } .gal .side { grid-template-rows:none; grid-template-columns:repeat(3,1fr); } .gal .side div { aspect-ratio:4/3; } }
+
+  .bar { position:sticky; top:60px; z-index:30; display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:var(--navy); color:#fff; border-radius:12px; padding:10px 12px 10px 18px; margin:14px 0 6px; }
+  .bar .it { display:flex; align-items:baseline; gap:8px; font-size:13px; color:#D1D5DB; }
+  .bar .it b { color:#fff; font-family:'JetBrains Mono',monospace; font-size:16px; }
+  .bar .it b.soon { color:#FCA5A5; }
+  .bar .sp { flex:1; }
+  .rz { display:inline-block; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 8px; border-radius:5px; background:#374151; color:#F9FAFB; }
+  .rz.met, .rz.none { background:#16A34A; }
+  .ends-line { font-size:13px; color:var(--muted); margin:0 0 18px; }
+  .mbar { display:none; }
+  @media (max-width:700px) {
+    .bar { position:static; gap:10px 14px; padding:10px 12px; } .bar .it b { font-size:15px; } .bar .btn-r { display:none; }
+    .mbar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:35; align-items:center; gap:12px; background:#fff; border-top:1px solid var(--border); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(0,0,0,0.08); }
+    .mbar .mi { flex:1; min-width:0; font-size:12px; color:var(--muted); line-height:1.3; }
+    .mbar .mi b { display:block; color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:16px; }
+    .mbar .btn-r { padding:10px 18px; }
+  }
+
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:26px; align-items:start; }
+  .grid > * { min-width:0; }
+  @media (max-width:960px) { .grid { grid-template-columns:1fr; } .aside { order:-1; } }
+  .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:18px; }
+  .card h2 { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; margin-bottom:10px; }
+  .card p, .card li { font-size:15px; line-height:1.65; color:#374151; }
+  .card ul { padding-left:20px; } .card li { margin-bottom:4px; }
+  .card .sub { font-size:13px; color:var(--muted); margin:-4px 0 12px; }
+  .facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--border); }
+  .facts div { display:flex; justify-content:space-between; gap:10px; padding:10px 2px; border-bottom:1px solid var(--border); font-size:14px; }
+  .facts div span { color:var(--muted); } .facts div b { font-weight:600; text-align:right; overflow-wrap:anywhere; }
+  .facts div:nth-child(odd) { padding-right:14px; } .facts div:nth-child(even) { padding-left:14px; border-left:1px solid var(--border); }
+  @media (max-width:560px) { .facts { grid-template-columns:1fr; } .facts div:nth-child(even) { padding-left:2px; border-left:0; } .facts div:nth-child(odd) { padding-right:2px; } }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+  .thumbs button { position:relative; border:1px solid var(--border); border-radius:8px; overflow:hidden; aspect-ratio:3/4; background:#F3F4F6; cursor:zoom-in; padding:0; }
+  .thumbs img { width:100%; height:100%; object-fit:cover; }
+  .docs a { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; text-decoration:none; }
+  .docs a span:last-child { color:var(--red); font-weight:600; white-space:nowrap; }
+  .insp { width:100%; border-collapse:collapse; font-size:14px; }
+  .insp td { padding:8px 4px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .insp td:last-child { text-align:right; font-weight:600; }
+  .vid { position:relative; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; }
+  .vid iframe, .vid video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .otr div { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .otr div.tot { font-weight:700; border-bottom:0; font-size:16px; padding-top:12px; }
+  .calc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
+  .calc label { font-size:12px; color:var(--muted); font-weight:600; display:block; margin-bottom:4px; }
+  .calc input { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:16px; }
+  .calc-out { margin-top:14px; font-family:'Rajdhani',sans-serif; font-size:24px; font-weight:700; }
+  .note { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
+  .res a { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; text-decoration:none; }
+  .res a span:last-child { color:var(--muted); text-align:right; }
+
+  .panel { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px; position:sticky; top:136px; }
+  .panel .lbl { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-family:'Rajdhani',sans-serif; }
+  .panel .price { font-family:'Bebas Neue',sans-serif; font-size:44px; letter-spacing:1px; line-height:1.05; }
+  .panel .price small { font-size:18px; color:var(--muted); }
+  .panel .who { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .panel .row { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-top:1px solid var(--border); }
+  .panel .row span:first-child { color:var(--muted); }
+  .panel .acts { display:grid; gap:8px; margin-top:14px; }
+  .panel .acts .btn-r { width:100%; }
+  .mine { margin-top:10px; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:600; background:#FEF3C7; color:#92400E; }
+  .mine.ok { background:rgba(22,163,74,0.1); color:#166534; }
+  .won { background:#ECFDF5; border:1px solid #A7F3D0; border-radius:14px; padding:18px; margin-bottom:18px; }
+  .won h2 { font-family:'Rajdhani',sans-serif; font-size:22px; color:#065F46; margin-bottom:6px; }
+  .won p { font-size:14px; color:#065F46; line-height:1.6; margin-bottom:12px; }
+  .svc { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .svc button { background:#F9FAFB; border:1px solid var(--border); border-radius:8px; padding:11px 8px; font-size:13px; font-weight:600; cursor:pointer; min-height:44px; }
+  .svc button:hover { border-color:var(--ink); }
+  .svc a { grid-column:1/-1; text-align:center; text-decoration:none; }
+  .reqs { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+
+  .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs button { border:1px solid var(--border); background:#fff; border-radius:20px; padding:7px 14px; font-size:13px; font-weight:600; cursor:pointer; min-height:36px; }
+  .tabs button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .cbox textarea { width:100%; min-height:84px; border:1px solid var(--border); border-radius:10px; padding:12px; font:inherit; font-size:16px; resize:vertical; }
+  .cbox .row2 { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+  .cbox .rules { font-size:12px; color:var(--muted); flex:1; min-width:200px; }
+  .cbox .replying { font-size:13px; background:#F3F4F6; border-radius:8px; padding:6px 10px; margin-bottom:8px; display:flex; justify-content:space-between; }
+  .cbox .err { color:var(--red); font-size:13px; margin-top:6px; display:none; }
+  .feed { list-style:none; padding:0 !important; margin-top:16px; }
+  .feed li { border-top:1px solid var(--border); padding:14px 0; margin:0 !important; }
+  .feed .meta { display:flex; gap:8px; align-items:center; font-size:13px; margin-bottom:4px; flex-wrap:wrap; }
+  .feed .meta b { font-weight:700; color:var(--ink); }
+  .feed .meta .t { color:var(--muted); }
+  .feed .tagk { background:var(--red); color:#fff; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 6px; border-radius:4px; }
+  .tagy { background:#111827; color:#fff; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 6px; border-radius:4px; }
+  .feed .body { font-size:15px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; color:#374151; }
+  .feed .bidrow { display:inline-flex; align-items:center; gap:10px; background:#F3F4F6; border-radius:8px; padding:6px 12px; font-family:'JetBrains Mono',monospace; font-weight:700; }
+  .feed .quote { font-size:12px; color:var(--muted); border-left:3px solid var(--border); padding-left:8px; margin-bottom:6px; }
+  .feed .rp { background:none; border:0; color:var(--muted); font-size:12px; font-weight:600; cursor:pointer; padding:6px 0 0; }
+  .feed li.kansai { background:rgba(230,0,18,0.03); }
+
+  .ov { position:fixed; inset:0; background:rgba(17,24,39,0.6); z-index:100; display:none; align-items:flex-end; justify-content:center; }
+  .ov.open { display:flex; }
+  @media (min-width:640px) { .ov { align-items:center; } }
+  .modal { background:#fff; width:100%; max-width:460px; border-radius:16px 16px 0 0; padding:22px; max-height:92vh; overflow:auto; }
+  @media (min-width:640px) { .modal { border-radius:16px; } }
+  .modal h3 { font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .modal h3 button { background:none; border:0; font-size:26px; cursor:pointer; color:var(--muted); width:40px; height:40px; }
+  .modal .car { font-size:13px; color:var(--muted); margin-bottom:14px; }
+  .modal label.f { display:block; font-size:13px; font-weight:600; margin:12px 0 5px; }
+  .modal input[type=text], .modal input[type=number], .modal input[type=datetime-local], .modal input[type=tel], .modal select, .modal textarea { width:100%; border:1px solid var(--border); border-radius:8px; padding:12px; font:inherit; font-size:16px; }
+  .modal .amt { font-family:'JetBrains Mono',monospace; font-size:24px !important; font-weight:700; }
+  .modal .quick { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .modal .quick button { flex:1; border:1px solid var(--border); background:#F9FAFB; border-radius:8px; padding:10px 6px; font-weight:700; cursor:pointer; min-height:42px; }
+  .modal .chk { display:flex; gap:10px; align-items:flex-start; font-size:13px; line-height:1.5; margin:14px 0; color:#374151; }
+  .modal .chk input { margin-top:3px; width:18px; height:18px; flex:none; }
+  .modal .err { color:var(--red); font-size:13px; margin:8px 0; display:none; }
+  .modal .ok { color:#166534; background:rgba(22,163,74,0.1); border-radius:8px; padding:12px; font-size:14px; }
+  .modal .big { font-family:'Bebas Neue',sans-serif; font-size:42px; text-align:center; margin:10px 0; }
+  .modal .acts { display:grid; gap:8px; margin-top:12px; }
+  .modal .linkb { background:none; border:0; color:var(--muted); font-weight:600; cursor:pointer; padding:10px; }
+
+  .lb { position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:120; display:none; align-items:center; justify-content:center; }
+  .lb.open { display:flex; }
+  .lb img { max-width:96vw; max-height:86vh; object-fit:contain; }
+  .lb button { position:absolute; background:rgba(255,255,255,0.15); color:#fff; border:0; width:48px; height:48px; border-radius:50%; font-size:24px; cursor:pointer; }
+  .lb .x { top:14px; right:14px; } .lb .p { left:10px; top:50%; } .lb .n { right:10px; top:50%; }
+  .lb .c { position:absolute; bottom:16px; left:0; right:0; text-align:center; color:#fff; font-size:13px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--navy); color:#fff; padding:12px 18px; border-radius:10px; font-size:14px; z-index:200; display:none; max-width:92vw; }
+  .conn { display:none; padding:12px; background:#fff3cd; color:#664d03; border-radius:8px; margin-bottom:14px; font-size:14px; }
+  .msg { text-align:center; padding:70px 20px; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo"><div class="logo-mark">KG</div><div class="logo-t">KANSAI GROUP</div></a>
+  <div class="nav-r"><div id="acctNav"></div><div class="lang-switch" id="langSwitch" role="group" aria-label="Language"></div><a href="auctions.html?tab=offer" class="nav-back" id="navBack">← All auctions</a></div>
+</nav>
+<div class="wrap">
+  <div class="conn" id="conn" role="status" aria-live="polite"></div>
+  <div id="app"><div class="msg" id="loading">Loading…</div></div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div class="lb" id="lb"><img id="lbImg" alt=""><button class="x" onclick="closeLb()" aria-label="Close">×</button><button class="p" onclick="lbStep(-1)" aria-label="Previous">‹</button><button class="n" onclick="lbStep(1)" aria-label="Next">›</button><div class="c" id="lbC"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const sb = supabase.createClient('https://ieqflqzcurwfyxobprro.supabase.co', 'sb_publishable_G0uQ0UdiYw78SaDOcoKRbQ_CPm6r-t_');
+const WA = '601151177026';
+const AUCTION_ID = new URLSearchParams(location.search).get('id');
+KGAccount.setAuction(AUCTION_ID);
+KGAccount.onChange(()=>{ loadMe().then(render); });
+KGAccount.init(sb);
+
+let auction = null, bids = [], comments = [], stats = null, result = null, me = null, others = [];
+let tab = 'all', replyTo = null, showAll = false, lastDeadline = null, ready = false;
+
+function t(){ return tr.apply(null, arguments); }
+function esc(s){ return s==null ? '' : String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function rm(n){ return Number(n||0).toLocaleString('en-MY',{maximumFractionDigits:0}); }
+function $(id){ return document.getElementById(id); }
+function toast(m, ms){ const el=$('toast'); el.textContent=m; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none', ms||4000); }
+function lines(v){ if(Array.isArray(v)) return v.map(String).map(s=>s.trim()).filter(Boolean); return String(v||'').split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean); }
+function L(){ return (auction && auction.listing) || {}; }
+function carTitle(){ return [auction.year, auction.car_name].filter(Boolean).join(' '); }
+function pageUrl(){ return location.origin + location.pathname + '?id=' + encodeURIComponent(auction.id); }
+function waHref(text){ return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+function fee(){ return Number(auction && auction.booking_fee != null ? auction.booking_fee : 1000); }
+function fmtWhen(d){ return new Date(d).toLocaleString((window.KGI18N && KGI18N.lang()==='zh') ? 'zh-CN' : (KGI18N.lang()==='bm' ? 'ms-MY' : 'en-MY'), {timeZone:'Asia/Kuala_Lumpur', weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}); }
+function kgVisitor(){ try { let v = localStorage.getItem('kgVisitor'); if(!v){ v = (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2)); localStorage.setItem('kgVisitor', v); } return v; } catch(e){ return 'anon'; } }
+function kgTrack(event){
+  if(navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent)) return;
+  try { if(window.gtag) gtag('event','auction_'+event,{auction_id:AUCTION_ID||''}); } catch(e){}
+  try { let ref='direct'; try { if(document.referrer) ref=new URL(document.referrer).hostname; } catch(e){}
+    sb.from('auction_events').insert({event, auction_id:AUCTION_ID, visitor_id:kgVisitor(), device:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop', referrer:ref.slice(0,100), path:location.pathname}).then(()=>{},()=>{}); } catch(e){}
+}
+
+// ── Server clock ──
+let clockOffset = 0;
+function serverNow(){ return Date.now() + clockOffset; }
+async function syncClock(){
+  try { const t0=Date.now(); const {data,error}=await sb.rpc('server_now'); const t1=Date.now();
+    if(!error && data){ const s=new Date(data).getTime(); if(Number.isFinite(s)) clockOffset = Math.round(s + (t1-t0)/2 - t1); } } catch(e){}
+}
+
+// ── Rules (must match validate_bid() / kg_offer_step() in the database) ──
+function offerStep(p){ return p < 50000 ? 100 : p < 100000 ? 250 : p < 200000 ? 500 : 1000; }
+function topBid(){ return bids.reduce((m,b)=>Math.max(m, Number(b.amount)), 0); }
+function currentPrice(){ return Math.max(topBid(), Number(auction.starting_price)||0); }
+function nextMin(){ if(!bids.length) return Math.max(Number(auction.starting_price)||0, 100); const p=currentPrice(); return p + offerStep(p); }
+function isClosed(){ return auction.status==='closed' || (auction.deadline && new Date(auction.deadline).getTime() <= serverNow()); }
+function isUpcoming(){ return !isClosed() && auction.starts_at && new Date(auction.starts_at).getTime() > serverNow(); }
+function sortedBids(){ return bids.slice().sort((a,b)=>(Number(b.amount)-Number(a.amount)) || (new Date(a.created_at)-new Date(b.created_at))); }
+function myAmounts(){ const m = KGAccount.me(); return (m && m.mine_auction===AUCTION_ID && m.mine) ? m.mine.map(Number) : []; }
+function isMine(b){ return myAmounts().includes(Number(b.amount)); }
+
+function countdown(target){
+  const diff = new Date(target).getTime() - serverNow();
+  if(diff <= 0) return {t:t('of_ended'), soon:false};
+  const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60, s=Math.floor(diff/1e3)%60;
+  if(d>0) return {t:`${d}${t('d')} ${h}${t('h')}`, soon:false};
+  if(h>0) return {t:`${h}${t('h')} ${m}${t('m')}`, soon:false};
+  return {t:`${m}${t('m')} ${String(s).padStart(2,'0')}${t('s')}`, soon:diff<36e5};
+}
+
+// ── Loading ──
+async function loadAuction(){
+  const {data, error} = await sb.from('auctions').select('*').eq('id', AUCTION_ID).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+async function loadAll(){
+  const [a, b, c, s] = await Promise.all([
+    loadAuction(),
+    sb.from('public_bids').select('id,amount,bidder_label,created_at').eq('auction_id', AUCTION_ID).order('created_at',{ascending:false}).limit(1000),
+    sb.from('public_comments').select('id,parent_id,author_label,is_staff,body,created_at').eq('auction_id', AUCTION_ID).order('created_at',{ascending:false}).limit(500),
+    sb.rpc('offer_public_stats', {p_ids:[AUCTION_ID]})
+  ]);
+  if(b.error) throw b.error; if(c.error) throw c.error;
+  auction = a; bids = b.data || []; comments = c.data || []; stats = (s.data && s.data[0]) || stats;
+  if(auction && isClosed() && !result){ try { const {data} = await sb.rpc('auction_results', {p_ids:[AUCTION_ID]}); result = data && data[0]; } catch(e){} }
+}
+async function loadMe(){
+  const tok = KGAccount.token();
+  if(!tok || !AUCTION_ID){ me = null; return; }
+  try { const {data} = await sb.rpc('offer_me', {p_token:tok, p_auction:AUCTION_ID}); me = data && data.ok ? data : null; } catch(e){}
+}
+async function loadOthers(){
+  try {
+    const {data} = await sb.from('auctions').select('id,car_name,year,deadline,status,mode').eq('mode','offer').neq('id', AUCTION_ID).order('deadline',{ascending:false}).limit(30);
+    const ended = (data||[]).filter(a=>a.status==='closed' || (a.deadline && new Date(a.deadline).getTime() <= serverNow())).slice(0,6);
+    if(!ended.length){ others = []; return; }
+    const ids = ended.map(a=>a.id);
+    const [r, b] = await Promise.all([ sb.rpc('auction_results',{p_ids:ids}), sb.from('public_bids').select('auction_id,amount').in('auction_id', ids) ]);
+    const top = {}; (b.data||[]).forEach(x=>{ top[x.auction_id] = Math.max(top[x.auction_id]||0, Number(x.amount)); });
+    const sold = {}; (r.data||[]).forEach(x=>{ sold[x.auction_id] = x.sold; });
+    others = ended.map(a=>({...a, top:top[a.id]||0, sold:sold[a.id]}));
+  } catch(e){ others = []; }
+}
+
+async function refresh(){
+  try {
+    await loadAll();
+    $('conn').style.display = 'none';
+    if(!auction){ $('app').innerHTML = `<div class="msg">${esc(t('of_not_found'))}<br><br><a class="btn-r" href="auctions.html?tab=offer">${esc(t('of_nav_all'))}</a></div>`; return; }
+    if(auction.mode !== 'offer'){ location.replace('auction-car.html?id=' + encodeURIComponent(auction.id)); return; }
+    if(lastDeadline && auction.deadline && new Date(auction.deadline) > new Date(lastDeadline) && !isClosed()) toast(t('of_extended'));
+    lastDeadline = auction.deadline;
+    if(!ready){ ready = true; render(); updateSEO(); loadOthers().then(()=>renderPart('results')); }
+    else renderLive();
+  } catch(e){
+    console.error(e);
+    if(!ready) $('loading').textContent = t('of_conn');
+    else { $('conn').textContent = t('of_conn'); $('conn').style.display = 'block'; }
+  }
+}
+
+// ── Rendering ──
+function photos(){ return (auction.photos||[]).map(p=>p && p.url).filter(Boolean); }
+function galleryHTML(){
+  const ph = photos(); if(!ph.length) return '';
+  const side = ph.slice(1,4);
+  return `<div class="gal"><div class="main" onclick="openLb(${JSON.stringify(ph).replace(/"/g,'&quot;')},0)"><img src="${esc(ph[0])}" alt="${esc(carTitle())}"></div>
+    ${side.length?`<div class="side">${side.map((u,i)=>`<div onclick="openLb(${JSON.stringify(ph).replace(/"/g,'&quot;')},${i+1})"><img src="${esc(u)}" alt="" loading="lazy">${i===side.length-1&&ph.length>4?`<span class="more">${esc(t('of_photos', ph.length))}</span>`:''}</div>`).join('')}</div>`:''}</div>`;
+}
+function reserveTag(){
+  if(!stats) return '';
+  if(!stats.has_reserve) return `<span class="rz none">${esc(t('of_no_reserve'))}</span>`;
+  return stats.reserve_met ? `<span class="rz met">${esc(t('of_reserve_met'))}</span>` : `<span class="rz">${esc(isClosed() ? t('of_reserve_not_met') : t('of_reserve'))}</span>`;
+}
+function barHTML(){
+  const closed = isClosed(), up = isUpcoming();
+  const target = up ? auction.starts_at : auction.deadline;
+  const cd = target ? countdown(target) : {t:'—', soon:false};
+  return `<div class="bar" id="bar">
+    <div class="it">${esc(up ? t('of_opens_in') : t('of_time_left'))} <b id="cd" class="${cd.soon&&!closed?'soon':''}">${closed ? esc(t('of_ended')) : esc(cd.t)}</b></div>
+    <div class="it">${esc(bids.length ? t('of_high_bid') : t('of_start_bid'))} <b id="barPrice">RM ${rm(currentPrice())}</b></div>
+    <div class="it">${esc(t('of_bids'))} <b id="barBids">${bids.length}</b></div>
+    <div class="it" id="barRz">${reserveTag()}</div>
+    <div class="sp"></div>
+    ${closed ? '' : `<button class="btn-r" onclick="openBid()" ${up?'disabled':''}>${esc(t('of_place_bid'))}</button>`}
+  </div>
+  ${closed ? '' : `<div class="mbar"><div class="mi">${esc(bids.length ? t('of_high_bid') : t('of_start_bid'))}<b>RM ${rm(currentPrice())}</b></div><div class="mi">${esc(up ? t('of_opens_in') : t('of_time_left'))}<b id="mcd">${esc(cd.t)}</b></div><button class="btn-r" onclick="openBid()" ${up?'disabled':''}>${esc(t('of_place_bid'))}</button></div>`}`;
+}
+function endsLine(){
+  if(isUpcoming()) return t('of_opens_at', fmtWhen(auction.starts_at));
+  if(!auction.deadline) return '';
+  return (isClosed() ? t('of_ended_at', fmtWhen(auction.deadline)) : t('of_ending', fmtWhen(auction.deadline)))
+    + (auction.original_deadline ? ' · ' + t('of_extended') : '');
+}
+
+function section(key, html){ return html ? `<section class="card" id="s-${key}">${html}</section>` : ''; }
+function listBlock(title, v){ const ls = lines(v); return ls.length ? `<h2>${esc(title)}</h2><ul>${ls.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''; }
+function textBlock(title, v){ const ls = lines(v); return ls.length ? `<h2>${esc(title)}</h2>${ls.map(x=>`<p>${esc(x)}</p>`).join('')}` : ''; }
+
+const FACTS = [['make','Make','Jenama','品牌'],['model','Model','Model','型号'],['year','Year','Tahun','年份'],['mileage','Mileage','Perbatuan','里程'],['chassis','Chassis number','Nombor casis','底盘号'],['engine','Engine','Enjin','引擎'],['transmission','Transmission','Transmisi','变速箱'],['drivetrain','Drivetrain','Pacuan','驱动'],['body','Body style','Jenis badan','车身'],['exterior','Exterior colour','Warna luar','外观颜色'],['interior','Interior','Dalaman','内饰'],['grade','Auction grade','Gred lelongan','拍卖评级'],['registration','Registration','Pendaftaran','注册'],['location','Location','Lokasi','地点']];
+function factLabel(f){ const l = KGI18N.lang(); return l==='bm' ? f[2] : l==='zh' ? f[3] : f[1]; }
+function factsHTML(){
+  const fx = Object.assign({year: auction.year}, L().facts || {});
+  const rows = FACTS.filter(f=>fx[f[0]]).map(f=>`<div><span>${esc(factLabel(f))}</span><b>${esc(fx[f[0]])}</b></div>`);
+  if(!rows.length && !auction.specs) return '';
+  return `<h2>${esc(t('of_quick'))}</h2>${auction.specs?`<p style="margin-bottom:12px">${esc(auction.specs)}</p>`:''}<div class="facts">${rows.join('')}</div>`;
+}
+function sheetHTML(){
+  const s = lines(L().auction_sheet); if(!s.length) return '';
+  return `<h2>${esc(t('of_sheet'))}</h2><p class="sub">${esc(t('of_sheet_sub'))}</p>
+    <div class="thumbs">${s.map((u,i)=>`<button type="button" onclick="openLb(${JSON.stringify(s).replace(/"/g,'&quot;')},${i})" aria-label="${esc(t('of_sheet'))} ${i+1}"><img src="${esc(u)}" alt="${esc(t('of_sheet'))} ${i+1}" loading="lazy"></button>`).join('')}</div>
+    <p class="note"><a href="auction-sheet-guide.png" target="_blank" rel="noopener">${esc(t('of_sheet_guide'))}</a></p>`;
+}
+function inspectionHTML(){
+  const ls = lines(L().inspection); if(!ls.length) return '';
+  return `<h2>${esc(t('of_inspection'))}</h2><table class="insp">${ls.map(x=>{ const i=x.indexOf(':'); return i>0 ? `<tr><td>${esc(x.slice(0,i).trim())}</td><td>${esc(x.slice(i+1).trim())}</td></tr>` : `<tr><td colspan="2">${esc(x)}</td></tr>`; }).join('')}</table>`;
+}
+function documentsHTML(){
+  const docs = (L().documents||[]).filter(d=>d && d.url);
+  const proof = lines(L().mileage_proof);
+  if(!docs.length && !proof.length) return '';
+  return `<h2>${esc(t('of_documents'))}</h2>${proof.map(x=>`<p>${esc(x)}</p>`).join('')}
+    <div class="docs">${docs.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener"><span>${esc(d.label||'Document')}</span><span>${/\.pdf($|\?)/i.test(d.url)?'PDF':'View'}</span></a>`).join('')}</div>`;
+}
+function videoHTML(){
+  const u = String(L().video_url||'').trim(); if(!/^https:\/\//i.test(u)) return '';
+  let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i), body;
+  if(m) body = `<iframe src="https://www.youtube-nocookie.com/embed/${esc(m[1])}" title="${esc(t('of_video'))}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" loading="lazy"></iframe>`;
+  else if(/\.(mp4|webm|mov)($|\?)/i.test(u)) body = `<video src="${esc(u)}" controls playsinline preload="metadata"></video>`;
+  else return `<h2>${esc(t('of_video'))}</h2><p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`;
+  return `<h2>${esc(t('of_video'))}</h2><div class="vid">${body}</div>`;
+}
+function otrHTML(){
+  const o = L().otr || {}; const items = [['road_tax','of_otr_road_tax'],['insurance','of_otr_insurance'],['transfer','of_otr_transfer'],['puspakom','of_otr_puspakom'],['other','of_otr_other']].filter(x=>Number(o[x[0]])>0);
+  const extras = (auction.extra_lines||[]).filter(l=>l && Number(l.amount)>0);
+  if(!items.length && !extras.length) return '';
+  const sum = items.reduce((s,x)=>s+Number(o[x[0]]),0) + extras.reduce((s,l)=>s+Number(l.amount),0);
+  return `<h2>${esc(t('of_otr'))}</h2><p class="sub">${esc(t('of_otr_sub'))}</p><div class="otr" id="otr">
+    <div><span>${esc(t('of_otr_bid'))}</span><span id="otrBid">RM ${rm(currentPrice())}</span></div>
+    ${extras.map(l=>`<div><span>${esc(l.label)}</span><span>RM ${rm(l.amount)}</span></div>`).join('')}
+    ${items.map(x=>`<div><span>${esc(t(x[1]))}</span><span>RM ${rm(o[x[0]])}</span></div>`).join('')}
+    <div class="tot"><span>${esc(t('of_otr_total'))}</span><span id="otrTot" data-extra="${sum}">RM ${rm(currentPrice()+sum)}</span></div></div>`;
+}
+let calc = null;
+function loanHTML(){
+  if(!calc) calc = {price: currentPrice(), down: 10, rate: 3.0, years: 9};
+  return `<h2>${esc(t('of_loan'))}</h2><div class="calc">
+    <div><label for="lcP">${esc(t('of_loan_price'))}</label><input id="lcP" type="number" inputmode="numeric" min="0" value="${calc.price}" oninput="calcIn()"></div>
+    <div><label for="lcD">${esc(t('of_loan_down'))}</label><input id="lcD" type="number" inputmode="decimal" min="0" max="90" value="${calc.down}" oninput="calcIn()"></div>
+    <div><label for="lcR">${esc(t('of_loan_rate'))}</label><input id="lcR" type="number" inputmode="decimal" step="0.1" min="0" max="15" value="${calc.rate}" oninput="calcIn()"></div>
+    <div><label for="lcY">${esc(t('of_loan_years'))}</label><input id="lcY" type="number" inputmode="numeric" min="1" max="9" value="${calc.years}" oninput="calcIn()"></div>
+  </div><div class="calc-out" id="lcOut">${esc(loanText())}</div><p class="note">${esc(t('of_loan_note'))}</p>
+  <button class="btn-o" style="margin-top:10px" onclick="openReq('loan_check')">${esc(t('of_loan_check'))}</button>`;
+}
+function loanText(){
+  const p = Math.max(0, Number(calc.price)||0), d = Math.min(90, Math.max(0, Number(calc.down)||0)), r = Math.max(0, Number(calc.rate)||0), y = Math.min(9, Math.max(1, Number(calc.years)||1));
+  const principal = p * (1 - d/100);
+  // Malaysian hire purchase: flat rate. Monthly = (principal + principal x rate x years) / months.
+  return t('of_loan_monthly', rm(Math.round((principal + principal * r/100 * y) / (y*12))));
+}
+function calcIn(){ calc = {price:$('lcP').value, down:$('lcD').value, rate:$('lcR').value, years:$('lcY').value}; $('lcOut').textContent = loanText(); }
+function resultsHTML(){
+  if(!others.length) return '';
+  return `<h2>${esc(t('of_results'))}</h2><div class="res">${others.map(a=>`<a href="offer-car.html?id=${esc(a.id)}"><span>${esc([a.year,a.car_name].filter(Boolean).join(' '))}</span><span>${esc(!a.top ? t('of_no_bids_res') : a.sold ? t('of_sold_for', rm(a.top)) : t('of_high_not_met', rm(a.top)))}</span></a>`).join('')}</div>`;
+}
+
+function panelHTML(){
+  const closed = isClosed(), up = isUpcoming();
+  const sorted = sortedBids(), lead = sorted[0];
+  const target = up ? auction.starts_at : auction.deadline;
+  let mine = '';
+  if(me && !closed && bids.length){
+    if(me.leading) mine = `<div class="mine ok">${esc(t('of_you_lead'))}</div>`;
+    else if(me.my_max) mine = `<div class="mine">${esc(t('of_you_outbid', rm(me.my_max)))}</div>`;
+  }
+  let end = '';
+  if(closed){
+    const top = topBid();
+    end = `<div class="mine${result && result.sold ? ' ok' : ''}" style="margin-top:4px">${esc(!top ? t('of_res_none') : (result && result.sold) ? t('of_res_sold', rm(top)) : t('of_res_not_met', rm(top)))}</div>`;
+  }
+  const reqs = me && me.requests && me.requests.length ? `<div class="reqs">${esc(t('of_req_sent_list', me.requests.map(r=>t('of_req_'+r.kind)+' ('+t('of_req_st_'+r.status)+')').join(', ')))}</div>` : '';
+  return `<div class="panel" id="panel">
+    <div class="lbl">${esc(!bids.length ? t('of_start_bid') : closed ? t('of_high_bid') : t('of_current_bid'))}</div>
+    <div class="price" id="pPrice"><small>RM</small> ${rm(currentPrice())}</div>
+    <div class="who" id="pWho">${lead ? esc(t('of_leader')) + ': <b>' + esc(lead.bidder_label||'') + '</b>' + (isMine(lead)?' <span class="tagy">'+esc(t('of_you'))+'</span>':'') : ''}</div>
+    <div class="row"><span>${esc(up ? t('of_opens_in') : closed ? t('of_ended') : t('of_time_left'))}</span><b id="pCd">${closed ? esc(fmtWhen(auction.deadline)) : target ? esc(countdown(target).t) : '—'}</b></div>
+    <div class="row"><span>${esc(t('of_bids'))}</span><b id="pBids">${bids.length}</b></div>
+    <div class="row"><span>${esc(t('of_reserve'))}</span><span id="pRz">${reserveTag()}</span></div>
+    <div class="row"><span>${esc(t('of_views'))} · ${esc(t('of_watchers'))}</span><b id="pVw">${stats ? rm(stats.views) + ' · ' + rm(stats.watchers) : '—'}</b></div>
+    ${!closed && !up ? `<div class="row"><span>${esc(t('of_step_note', rm(offerStep(currentPrice()))))}</span><span></span></div>` : ''}
+    ${mine}${end}
+    <div class="acts">
+      ${closed ? (result && result.sold === false ? `<a class="btn-g" target="_blank" rel="noopener" href="${esc(waHref('Hi Kansai Group, I would like to make an offer on the ' + carTitle() + ' (' + pageUrl() + ')'))}">${esc(t('of_res_wa'))}</a>` : '') : `<button class="btn-r" onclick="openBid()" ${up?'disabled':''}>${esc(t('of_place_bid'))}</button>`}
+      ${closed ? '' : `<button class="btn-o ${me && me.watching ? 'on' : ''}" onclick="toggleWatch()">${esc(me && me.watching ? t('of_watching') : t('of_watch'))}</button>
+      <button class="btn-o" id="notifyBtn" onclick="toggleNotify()">${esc(notifyOn() ? t('of_notify_on') : t('of_notify'))}</button>
+      <p class="note" id="notifyNote">${esc(t('of_notify_sub'))}</p>`}
+    </div>
+  </div>
+  ${closed ? '' : `<div class="card" style="margin-top:16px"><h2>${esc(t('of_services'))}</h2>
+    <div class="svc">
+      <button onclick="openReq('viewing')">${esc(t('of_req_viewing'))}</button>
+      <button onclick="openReq('test_drive')">${esc(t('of_req_test_drive'))}</button>
+      <button onclick="openReq('trade_in')">${esc(t('of_req_trade_in'))}</button>
+      <button onclick="openReq('loan_check')">${esc(t('of_req_loan_check'))}</button>
+      <a class="btn-o" target="_blank" rel="noopener" href="${esc(waHref('Hi Kansai Group, I have a question about the ' + carTitle() + ' (' + pageUrl() + ')'))}" onclick="kgTrack('whatsapp')">${esc(t('of_ask_wa'))}</a>
+    </div>${reqs}</div>`}`;
+}
+
+function wonHTML(){
+  const o = me && me.outcome; if(!o) return '';
+  if(o.stage === 'booking_due') return `<div class="won"><h2>${esc(t('of_won_title'))}</h2><p>${esc(t('of_won_body', rm(o.amount), rm(fee()), o.booking_due_at ? fmtWhen(o.booking_due_at) : ''))}</p>
+    <a class="btn-g" target="_blank" rel="noopener" href="${esc(waHref('Hi Kansai Group, I won the ' + carTitle() + ' Offer Auction at RM ' + rm(o.amount) + '. I would like to pay the RM ' + rm(fee()) + ' booking fee. (' + pageUrl() + ')'))}">${esc(t('of_won_wa'))}</a></div>`;
+  if(['booking_paid','balance_paid','sold'].includes(o.stage)) return `<div class="won"><h2>${esc(t('of_won_title'))}</h2><p>${esc(t('of_won_paid'))}</p></div>`;
+  if(o.stage === 'reserve_talks') return `<div class="won" style="background:#FFFBEB;border-color:#FDE68A"><p style="color:#92400E;margin:0">${esc(t('of_talks'))}</p></div>`;
+  return '';
+}
+
+function feedItems(){
+  const byId = {}; comments.forEach(c=>byId[c.id]=c);
+  const cs = comments.map(c=>({type:'c', at:c.created_at, c, parent: c.parent_id ? byId[c.parent_id] : null}));
+  const bs = bids.map(b=>({type:'b', at:b.created_at, b}));
+  let items = tab==='bids' ? bs : tab==='kansai' ? cs.filter(x=>x.c.is_staff) : cs.concat(bs);
+  return items.sort((a,b)=>new Date(b.at)-new Date(a.at));
+}
+function ago(ts){ const s = Math.max(0, (serverNow() - new Date(ts).getTime())/1000); if(s<60) return Math.floor(s)+t('s'); if(s<3600) return Math.floor(s/60)+t('m'); if(s<86400) return Math.floor(s/3600)+t('h'); return Math.floor(s/86400)+t('d'); }
+function feedHTML(){
+  const items = feedItems(); const shown = showAll ? items : items.slice(0, 30);
+  if(!items.length) return `<p class="note" style="margin-top:14px">${esc(t('of_no_comments'))}</p>`;
+  return `<ul class="feed">${shown.map(x=>{
+    if(x.type==='b') return `<li><div class="meta"><b>${esc(x.b.bidder_label||'')}</b>${isMine(x.b)?`<span class="tagy">${esc(t('of_you'))}</span>`:''}<span class="t">${esc(ago(x.b.created_at))}</span></div><span class="bidrow">${esc(t('of_bid_word'))} RM ${rm(x.b.amount)}</span></li>`;
+    const c = x.c;
+    return `<li class="${c.is_staff?'kansai':''}"><div class="meta"><b>${esc(c.is_staff ? t('of_kansai') : c.author_label)}</b>${c.is_staff?`<span class="tagk">${esc(t('of_kansai'))}</span>`:''}<span class="t">${esc(ago(c.created_at))}</span></div>
+      ${x.parent?`<div class="quote">${esc(x.parent.is_staff ? t('of_kansai') : x.parent.author_label)}: ${esc(String(x.parent.body).slice(0,140))}</div>`:''}
+      <div class="body">${esc(c.body)}</div>${isClosed()?'':`<button class="rp" onclick="startReply('${esc(c.id)}')">${esc(t('of_reply'))}</button>`}</li>`;
+  }).join('')}</ul>${items.length>30 && !showAll ? `<button class="btn-o" onclick="showAll=true;renderPart('feed')">${esc(t('of_more'))}</button>` : ''}`;
+}
+function commentsHTML(){
+  const closed = isClosed(), signed = !!KGAccount.me();
+  const rp = replyTo && comments.find(c=>c.id===replyTo);
+  const box = closed ? `<p class="note">${esc(t('of_comment_closed'))}</p>` : signed ? `<div class="cbox">
+      ${rp?`<div class="replying"><span>${esc(t('of_replying', rp.is_staff ? t('of_kansai') : rp.author_label))}</span><button class="rp" style="padding:0" onclick="replyTo=null;renderPart('comments')">${esc(t('of_cancel'))}</button></div>`:''}
+      <textarea id="cText" maxlength="1000" placeholder="${esc(t('of_comment_ph'))}"></textarea>
+      <div class="row2"><span class="rules">${esc(t('of_comment_rules'))}</span><button class="btn-r" id="cBtn" onclick="postComment()">${esc(t('of_comment_btn'))}</button></div>
+      <div class="err" id="cErr" role="alert"></div></div>`
+    : `<button class="btn-o" onclick="KGAccount.open({reason:'nav'})">${esc(t('of_comment_signin'))}</button><p class="note">${esc(t('of_comment_rules'))}</p>`;
+  return `<h2>${esc(t('of_comments'))} <span style="color:var(--muted);font-size:15px">(${comments.length + bids.length})</span></h2>
+    <div class="tabs">${['all','kansai','bids'].map(k=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';renderPart('feed');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.k===tab))" data-k="${k}">${esc(t('of_tab_'+k))}</button>`).join('')}</div>
+    ${box}<div id="feed">${feedHTML()}</div>`;
+}
+
+function render(){
+  if(!auction) return;
+  const closed = isClosed();
+  const draft = $('cText') ? $('cText').value : '';
+  $('navBack').textContent = t('of_nav_all');
+  $('app').innerHTML = `
+    <span class="badge${closed?' closed':''}">${esc(closed ? t('of_badge_closed') : isUpcoming() ? t('of_badge_soon') : t('of_badge'))}</span>
+    <div class="head"><div><h1>${esc(carTitle())}</h1>${L().headline?`<div class="subt">${esc(L().headline)}</div>`:''}</div>
+      <div class="head-btns">${closed?'':`<button class="btn-o ${me && me.watching?'on':''}" onclick="toggleWatch()">${esc(me && me.watching ? t('of_watching') : t('of_watch'))}</button>`}<button class="btn-o" onclick="share()">${esc(t('of_share'))}</button></div></div>
+    ${galleryHTML()}
+    <div id="barWrap">${barHTML()}</div>
+    <p class="ends-line" id="endsLine">${esc(endsLine())}</p>
+    ${wonHTML()}
+    <div class="grid">
+      <div class="main-col">
+        ${section('facts', factsHTML())}
+        ${section('highlights', textBlock(t('of_highlights'), L().highlights || auction.description))}
+        ${section('equipment', listBlock(t('of_equipment'), L().equipment))}
+        ${section('flaws', listBlock(t('of_flaws'), L().flaws))}
+        ${section('service', listBlock(t('of_service'), L().service))}
+        ${section('included', listBlock(t('of_included'), L().included))}
+        ${section('ownership', textBlock(t('of_ownership'), L().ownership))}
+        ${section('notes', listBlock(t('of_notes'), L().notes))}
+        ${section('sheet', sheetHTML())}
+        ${section('inspection', inspectionHTML())}
+        ${section('documents', documentsHTML())}
+        ${section('video', videoHTML())}
+        ${section('warranty', textBlock(t('of_warranty'), L().warranty))}
+        ${section('otr', otrHTML())}
+        ${section('loan', loanHTML())}
+        <section class="card"><h2>${esc(t('of_how'))}</h2><ul>${t('of_how_list', rm(fee()))}</ul><p class="note" style="margin-top:10px">${esc(t('of_disclaimer'))} <a href="auction-terms.html" target="_blank" rel="noopener">${esc(t('terms'))}</a></p></section>
+        <section class="card" id="comments">${commentsHTML()}</section>
+        <section class="card" id="s-results" ${others.length?'':'hidden'}>${resultsHTML()}</section>
+      </div>
+      <aside class="aside" id="aside">${panelHTML()}</aside>
+    </div>`;
+  if(draft && $('cText')) $('cText').value = draft;
+}
+// Update only the moving parts, so typing in a comment or the calculator is never interrupted.
+function renderLive(){
+  if(!$('bar')) return render();
+  $('barWrap').innerHTML = barHTML();
+  $('endsLine').textContent = endsLine();
+  $('aside').innerHTML = panelHTML();
+  const f = $('feed'); if(f) f.innerHTML = feedHTML();
+  const h2 = document.querySelector('#comments h2 span'); if(h2) h2.textContent = '(' + (comments.length + bids.length) + ')';
+  const ob = $('otrBid'), ot = $('otrTot'); if(ob) ob.textContent = 'RM ' + rm(currentPrice()); if(ot) ot.textContent = 'RM ' + rm(currentPrice() + Number(ot.dataset.extra||0));
+  if(isClosed() && $('cText')) renderPart('comments');
+}
+function renderPart(k){
+  if(k==='feed'){ const f=$('feed'); if(f) f.innerHTML = feedHTML(); }
+  else if(k==='comments'){ const c=$('comments'); if(c){ const d = $('cText') ? $('cText').value : ''; c.innerHTML = commentsHTML(); if(d && $('cText')) $('cText').value = d; } }
+  else if(k==='results'){ const r=$('s-results'); if(r){ r.innerHTML = resultsHTML(); r.hidden = !others.length; } }
+}
+
+// ── Countdown tick ──
+let wasClosed = null;
+setInterval(()=>{
+  if(!auction) return;
+  const closed = isClosed();
+  if(wasClosed === false && closed){ result = null; refresh().then(()=>{ loadMe().then(render); }); }
+  wasClosed = closed;
+  if(closed) return;
+  const target = isUpcoming() ? auction.starts_at : auction.deadline; if(!target) return;
+  const c = countdown(target);
+  const a = $('cd'); if(a){ a.textContent = c.t; a.classList.toggle('soon', c.soon); }
+  const mc = $('mcd'); if(mc) mc.textContent = c.t;
+  const b = $('pCd'); if(b) b.textContent = c.t;
+}, 1000);
+
+// ── Watch / share ──
+async function toggleWatch(){
+  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>toggleWatch()}); return; }
+  try {
+    const on = !(me && me.watching);
+    const {data, error} = await sb.rpc('offer_watch', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_on:on});
+    if(error) throw error;
+    me = Object.assign({}, me||{}, {watching: data.watching}); if(stats) stats.watchers = data.watchers;
+    render();
+  } catch(e){ handleErr(e, 'of_req_fail'); }
+}
+async function share(){
+  const url = pageUrl();
+  try { if(navigator.share){ await navigator.share({title:carTitle(), url}); return; } } catch(e){ return; }
+  try { await navigator.clipboard.writeText(url); toast(t('of_copied')); } catch(e){ prompt('', url); }
+  kgTrack('share');
+}
+
+// ── Lightbox ──
+let lbList = [], lbI = 0;
+function openLb(list, i){ lbList = list; lbI = i; $('lb').classList.add('open'); document.body.style.overflow='hidden'; lbShow(); }
+function lbShow(){ $('lbImg').src = lbList[lbI]; $('lbC').textContent = (lbI+1) + ' / ' + lbList.length; }
+function lbStep(d){ lbI = (lbI + d + lbList.length) % lbList.length; lbShow(); }
+function closeLb(){ $('lb').classList.remove('open'); document.body.style.overflow=''; }
+document.addEventListener('keydown', e=>{ if(!$('lb').classList.contains('open')) { if(e.key==='Escape') closeModal(); return; } if(e.key==='Escape') closeLb(); if(e.key==='ArrowLeft') lbStep(-1); if(e.key==='ArrowRight') lbStep(1); });
+(function(){ let x0=null; const el=$('lb'); el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true}); el.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) lbStep(dx<0?1:-1); x0=null; }); })();
+
+// ── Modal ──
+function openModal(html){ $('modal').innerHTML = html; $('ov').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(){ $('ov').classList.remove('open'); document.body.style.overflow=''; }
+$('ov').addEventListener('click', e=>{ if(e.target.id==='ov') closeModal(); });
+function mHead(title){ return `<h3>${esc(title)}<button onclick="closeModal()" aria-label="Close">×</button></h3><div class="car">${esc(carTitle())}</div>`; }
+function mErr(msg){ const e=$('mErr'); if(e){ e.textContent=msg; e.style.display='block'; } }
+function errText(e){ const m = (e && (e.message || e.details)) || String(e||''); return m.replace(/^.*?ERROR:\s*/,''); }
+function handleErr(e, key){
+  const m = errText(e);
+  if(/SIGNED_OUT/.test(m)){ KGAccount.expired(); closeModal(); toast(t('of_bid_signed_out')); KGAccount.open({reason:'nav'}); return true; }
+  toast(t(key, m), 6000); return false;
+}
+
+// ── Bidding ──
+let bidAmount = 0;
+function openBid(){
+  if(isClosed()){ toast(t('of_bid_closed')); return; }
+  if(isUpcoming()){ toast(t('of_bid_not_open')); return; }
+  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>openBid()}); return; }
+  kgTrack('bid_open');
+  const min = nextMin(); bidAmount = bidAmount >= min ? bidAmount : min;
+  openModal(`${mHead(t('of_bid_title'))}
+    <div class="row" style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(t('of_current_bid'))}</span><b>RM ${rm(currentPrice())}</b></div>
+    <label class="f" for="bAmt">${esc(t('of_bid_amount'))}</label>
+    <input class="amt" id="bAmt" type="number" inputmode="numeric" min="${min}" step="1" value="${bidAmount}" oninput="bidAmount=Number(this.value)">
+    <p class="note" id="bMin">${esc(t('of_bid_min', rm(min)))}</p>
+    <div class="quick">${[offerStep(currentPrice()), 1000, 5000].map(s=>`<button type="button" onclick="quickBid(${s})">+${rm(s)}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="bAgree"><span>${t('of_bid_binding', rm(fee()), `<a href="auction-terms.html" target="_blank" rel="noopener">${esc(t('terms'))}</a>`)}</span></label>
+    <div class="err" id="mErr" role="alert"></div>
+    <div class="acts"><button class="btn-r" onclick="reviewBid()">${esc(t('of_bid_review'))}</button></div>`);
+}
+function quickBid(step){ bidAmount = Math.max(nextMin(), currentPrice() + step); $('bAmt').value = bidAmount; }
+function reviewBid(){
+  const v = Number($('bAmt').value), min = nextMin();
+  if(!Number.isFinite(v) || v !== Math.floor(v)) return mErr(t('of_bid_whole'));
+  if(v < min) return mErr(t('of_bid_low', rm(min)));
+  if(!$('bAgree').checked) return mErr(t('of_bid_agree'));
+  bidAmount = v;
+  openModal(`${mHead(t('of_bid_title'))}<div class="big">RM ${rm(v)}</div>
+    <p class="note" style="text-align:center">${esc(t('of_bid_min', rm(min)))}</p>
+    <div class="err" id="mErr" role="alert"></div>
+    <div class="acts"><button class="btn-r" id="bGo" onclick="placeBid()">${esc(t('of_bid_confirm', rm(v)))}</button><button class="linkb" onclick="openBid()">${esc(t('of_bid_back'))}</button></div>`);
+}
+let bidding = false;
+async function placeBid(){
+  if(bidding) return; bidding = true; const b=$('bGo'); if(b) b.disabled = true;
+  try {
+    const {error} = await sb.rpc('bid_with_session', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_amount:bidAmount});
+    if(error) throw error;
+    kgTrack('bid_submit');
+    openModal(`${mHead(t('of_bid_title'))}<div class="ok">${esc(t('of_bid_done', rm(bidAmount)))}</div><div class="acts"><button class="btn-r" onclick="closeModal()">OK</button></div>`);
+    await KGAccount.refresh(); await refresh(); await loadMe(); renderLive();
+  } catch(e){
+    const m = errText(e);
+    if(/SIGNED_OUT/.test(m)) { handleErr(e, 'of_bid_fail'); return; }
+    if(b) b.disabled = false;
+    mErr(t('of_bid_fail', m));
+    refresh();
+  } finally { bidding = false; }
+}
+
+// ── Comments ──
+function startReply(id){
+  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>startReply(id)}); return; }
+  replyTo = id; renderPart('comments'); const x=$('cText'); if(x){ x.focus(); x.scrollIntoView({block:'center', behavior:'smooth'}); }
+}
+let posting = false;
+async function postComment(){
+  const x = $('cText'), e = $('cErr'); if(!x || posting) return;
+  const body = x.value.trim(); if(body.length < 2) return;
+  posting = true; $('cBtn').disabled = true; e.style.display='none';
+  try {
+    const {error} = await sb.rpc('offer_comment', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_body:body, p_parent:replyTo});
+    if(error) throw error;
+    x.value = ''; replyTo = null; kgTrack('comment');
+    await refresh(); renderPart('comments');
+  } catch(err){
+    const m = errText(err);
+    if(/SIGNED_OUT/.test(m)) handleErr(err, 'of_req_fail');
+    else { e.textContent = m; e.style.display = 'block'; }
+  } finally { posting = false; const b=$('cBtn'); if(b) b.disabled = false; }
+}
+
+// ── Requests: viewing, test drive, trade-in, loan check ──
+let reqKind = null;
+function openReq(kind){
+  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>openReq(kind)}); return; }
+  reqKind = kind;
+  const when = (kind==='viewing' || kind==='test_drive');
+  const minDt = new Date(Date.now() + 2*36e5 + 8*36e5).toISOString().slice(0,16);
+  openModal(`${mHead(t('of_req_title_'+kind))}
+    ${when ? `<p class="note">${esc(t('of_req_where'))}</p><label class="f" for="rWhen">${esc(t('of_req_when'))}</label><input type="datetime-local" id="rWhen" min="${minDt}">` : ''}
+    ${kind==='trade_in' ? `<label class="f" for="rCar">${esc(t('of_req_car'))}</label><input type="text" id="rCar" maxlength="80">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="rYear">${esc(t('of_req_year'))}</label><input type="number" id="rYear" inputmode="numeric" min="1980" max="2030"></div>
+      <div><label class="f" for="rKm">${esc(t('of_req_mileage'))}</label><input type="number" id="rKm" inputmode="numeric" min="0"></div></div>` : ''}
+    ${kind==='loan_check' ? `<label class="f" for="rDown">${esc(t('of_req_down'))}</label><input type="number" id="rDown" inputmode="numeric" min="0">
+      <label class="f" for="rJob">${esc(t('of_req_job'))}</label><select id="rJob"><option value="employed">${esc(t('of_req_job_emp'))}</option><option value="self_employed">${esc(t('of_req_job_self'))}</option><option value="other">${esc(t('of_req_job_other'))}</option></select>` : ''}
+    <label class="f" for="rNote">${esc(t('of_req_note'))}</label><textarea id="rNote" rows="3" maxlength="500"></textarea>
+    <div class="err" id="mErr" role="alert"></div>
+    <div class="acts"><button class="btn-r" id="rGo" onclick="sendReq()">${esc(t('of_req_send'))}</button></div>`);
+}
+async function sendReq(){
+  const v = id => { const el=$(id); return el ? String(el.value||'').trim() : ''; };
+  const details = {note: v('rNote')};
+  if(reqKind==='trade_in'){ details.car = v('rCar'); details.year = v('rYear'); details.mileage = v('rKm'); }
+  if(reqKind==='loan_check'){ details.down_payment = v('rDown'); details.employment = v('rJob'); }
+  const when = v('rWhen');
+  const b=$('rGo'); b.disabled = true;
+  try {
+    const {error} = await sb.rpc('offer_request', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_kind:reqKind, p_preferred: when ? new Date(when).toISOString() : null, p_details:details});
+    if(error) throw error;
+    kgTrack('request_' + reqKind);
+    openModal(`${mHead(t('of_req_title_'+reqKind))}<div class="ok">${esc(t('of_req_done'))}</div><div class="acts"><button class="btn-r" onclick="closeModal()">OK</button></div>`);
+    await loadMe(); renderLive();
+  } catch(e){
+    const m = errText(e);
+    if(/SIGNED_OUT/.test(m)) return handleErr(e, 'of_req_fail');
+    b.disabled = false; mErr(t('of_req_fail', m));
+  }
+}
+
+// ── Notifications (web push), linked to the account when signed in ──
+const PUSH_KEY = 'kansaiPush';
+function readStore(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function writeStore(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function pushSupported(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function isIos(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+function notifyOn(){ const m = readStore(PUSH_KEY) || {}; return !!m[AUCTION_ID] && pushSupported() && Notification.permission==='granted'; }
+function b64ToBytes(b64){ const pad='='.repeat((4-b64.length%4)%4); const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(raw, c=>c.charCodeAt(0)); }
+function notifyMsg(m){ const n=$('notifyNote'); if(n) n.textContent = m; }
+async function toggleNotify(){
+  if(!pushSupported()){ notifyMsg(isIos() ? t('nt_ios') : t('nt_unsupported')); return; }
+  const b = $('notifyBtn'); if(b) b.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+    const m = readStore(PUSH_KEY) || {};
+    if(notifyOn()){
+      const sub = await reg.pushManager.getSubscription();
+      if(sub) await sb.rpc('push_unsubscribe', {p_auction:AUCTION_ID, p_endpoint:sub.endpoint});
+      delete m[AUCTION_ID]; writeStore(PUSH_KEY, m); notifyMsg(t('nt_off_done')); return;
+    }
+    if(await Notification.requestPermission() !== 'granted'){ notifyMsg(t('nt_blocked')); return; }
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub){ const {data:key, error:kErr} = await sb.rpc('push_public_key'); if(kErr || !key) throw kErr || new Error('No key');
+      sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(key)}); }
+    const j = sub.toJSON();
+    const {error} = await sb.rpc('push_subscribe_account', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_lang:KGI18N.lang()});
+    if(error) throw error;
+    m[AUCTION_ID] = true; writeStore(PUSH_KEY, m); notifyMsg(t('nt_done'));
+  } catch(e){ console.error(e); notifyMsg(t('nt_error')); }
+  finally { const b2=$('notifyBtn'); if(b2){ b2.disabled=false; b2.textContent = notifyOn() ? t('of_notify_on') : t('of_notify'); } }
+}
+// Link this phone's alerts to the account after signing in, so outbid / won alerts reach it.
+KGAccount.onChange(async (m)=>{
+  if(!m || !notifyOn() || !pushSupported()) return;
+  try { const reg = await navigator.serviceWorker.getRegistration('/sw.js'); const sub = reg && await reg.pushManager.getSubscription(); if(!sub) return;
+    const j = sub.toJSON(); await sb.rpc('push_subscribe_account', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_lang:KGI18N.lang()}); } catch(e){}
+});
+
+// ── SEO ──
+function updateSEO(){
+  document.title = carTitle() + ' | ' + t('of_badge') + ' | Kansai Group Malaysia';
+  let el = document.getElementById('ld-car');
+  if(!el){ el = document.createElement('script'); el.type='application/ld+json'; el.id='ld-car'; document.head.appendChild(el); }
+  const ph = photos();
+  el.textContent = JSON.stringify({'@context':'https://schema.org','@type':'Product', name:carTitle(), image:ph.slice(0,5), description:(L().headline||auction.specs||''),
+    offers:{'@type':'Offer', priceCurrency:'MYR', price:currentPrice(), availability: isClosed() ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url:pageUrl()}});
+}
+
+window.onLangChange = function(){ if(auction){ render(); updateSEO(); } KGAccount.render(); };
+
+// ── Start ──
+(async function(){
+  if(!AUCTION_ID){ $('app').innerHTML = `<div class="msg">${esc(t('of_not_found'))}</div>`; return; }
+  $('loading').textContent = t('of_loading');
+  await syncClock();
+  await Promise.all([refresh(), loadMe()]);
+  if(auction && auction.mode === 'offer'){ render(); kgTrack('view'); wasClosed = isClosed(); }
+})();
+// Faster refresh in the last 10 minutes, slower otherwise.
+(function loop(){
+  const left = auction && auction.deadline ? new Date(auction.deadline).getTime() - serverNow() : Infinity;
+  const ms = document.hidden ? 60000 : left < 6e5 && left > -6e4 ? 3000 : 12000;
+  setTimeout(async ()=>{ if(ready && !document.hidden){ await refresh(); if(KGAccount.me()){ await loadMe(); renderLive(); } } loop(); }, ms);
+})();
+setInterval(syncClock, 120000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && ready){ syncClock(); refresh(); } });
+</script>
+</body>
+</html>

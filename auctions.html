@@ -34,6 +34,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="offer-i18n.js"></script>
 <script src="auction-i18n.js"></script>
 <script src="auction-account.js"></script>
 <style>
@@ -91,6 +92,14 @@
   .seo details p { margin-top:6px; }
   .note { font-size:11px; color:var(--muted); text-align:center; margin-top:36px; line-height:1.6; }
   .nav-back { padding:12px 0; }
+  .mtabs { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+  .mtabs button { border:1px solid var(--border); background:#fff; border-radius:10px; padding:11px 18px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:.5px; cursor:pointer; min-height:46px; color:var(--ink); }
+  .mtabs button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .mtabs button span { font-family:'Inter',sans-serif; font-size:12px; font-weight:600; opacity:.7; margin-left:6px; }
+  .tab-sub { font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 20px; max-width:640px; }
+  .tag-offer { background:#C8A23C; }
+  .rzc { position:absolute; top:10px; right:10px; padding:4px 9px; border-radius:5px; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#fff; background:rgba(17,24,39,0.8); font-family:'Rajdhani',sans-serif; }
+  .rzc.met { background:#16A34A; }
   @media (max-width:600px) { .wrap { padding:20px 14px 48px; } .pr { font-size:28px; } .go { padding:6px 0; } }
 </style>
 </head>
@@ -106,6 +115,8 @@
   <h1 id="alH1">ONLINE CAR AUCTION <span>MALAYSIA</span></h1>
   <p class="sub" id="alSub">Bid on Japanese recond and used cars online. Create your account once, join the cars you want, pay a RM 500 refundable deposit for each on WhatsApp, then push the price up when bidding opens.</p>
 
+  <div class="mtabs" id="mtabs" role="tablist"></div>
+  <p class="tab-sub" id="tabSub"></p>
   <div id="listConnection" role="status" aria-live="polite" style="display:none;padding:12px;background:#fff3cd;color:#664d03;border-radius:8px;margin-bottom:16px"></div>
   <div id="liveGrid" class="grid"></div>
   <div id="liveMsg"></div>
@@ -171,7 +182,10 @@ function kgTrack(event, auctionId){
       device:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop', referrer:ref.slice(0,100), path:location.pathname }).then(function(){},function(){});
   } catch(e){}
 }
-let auctions = [], topBid = {}, bidCount = {}, soldMap = {};
+let auctions = [], topBid = {}, bidCount = {}, soldMap = {}, offerStats = {};
+let modeTab = (new URLSearchParams(location.search).get('tab')||'').toLowerCase(), tabChosen = modeTab==='offer' || modeTab==='live';
+function modeOf(a){ return a.mode==='offer' ? 'offer' : 'live'; }
+function setTab(m){ modeTab = m; tabChosen = true; try { history.replaceState(null,'',location.pathname+'?tab='+m); } catch(e){} render(); }
 function paintStatic(){
   const set=(id,html)=>{ const e=document.getElementById(id); if(e) e.innerHTML=html; };
   set('navBack', tr('nav_site')); set('alBadge', tr('al_badge')); set('alH1', tr('al_h1')); set('alSub', tr('al_sub'));
@@ -238,9 +252,11 @@ function card(a){
   const soon = !closed && a.starts_at && new Date(a.starts_at).getTime() > serverNow();
   const cdTarget = soon ? a.starts_at : a.deadline;
   const cd = countdown(cdTarget);
-  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="auction-car.html?id=${esc(a.id)}">
+  const offer = modeOf(a)==='offer', os = offerStats[a.id];
+  const rz = offer && os ? (!os.has_reserve ? `<span class="rzc met">${tr('of_no_reserve')}</span>` : os.reserve_met ? `<span class="rzc met">${tr('of_reserve_met')}</span>` : `<span class="rzc">${tr('of_reserve')}</span>`) : '';
+  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${offer?'offer-car.html':'auction-car.html'}?id=${esc(a.id)}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
-      <span class="tag ${closed?'tag-end':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):'<i></i>'+tr('live')}</span>
+      <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('of_badge'):'<i></i>'+tr('live')}</span>${closed?'':rz}
       ${photos.length>1?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
     </div>
     <div class="body">
@@ -250,20 +266,29 @@ function card(a){
         <div><div class="lb">${closed?(n?tr('al_highest'):tr('al_start')):soon||!n?tr('al_start'):tr('al_highest')}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
         <div class="rt"><div class="lb">${closed?tr('al_status'):soon?tr('al_soon'):tr('ends_in')}</div><div class="cd${cd.soon&&!closed&&!soon?' soon':''}" ${closed?'':`data-dl="${esc(cdTarget||'')}"`}>${closed?tr('cd_ended'):cd.t}</div></div>
       </div>
-      ${entryTag(a.id, closed)}
+      ${offer?'':entryTag(a.id, closed)}
       <div class="foot"><span>${tr('al_n_offers', n)}</span><span class="go">${closed?tr('al_view_result'):soon?tr('al_view_register'):tr('al_view_offer')} →</span></div>
     </div>
   </a>`;
 }
 
+function renderTabs(){
+  const running = m => auctions.filter(a=>modeOf(a)===m && !isClosed(a)).length;
+  if(!tabChosen) modeTab = running('offer') || !running('live') ? 'offer' : 'live';
+  if(modeTab!=='offer' && modeTab!=='live') modeTab = 'offer';
+  document.getElementById('mtabs').innerHTML = ['offer','live'].map(m=>`<button role="tab" aria-selected="${modeTab===m}" class="${modeTab===m?'on':''}" onclick="setTab('${m}')">${tr(m==='offer'?'al_tab_offer':'al_tab_live')}<span>${running(m)}</span></button>`).join('');
+  document.getElementById('tabSub').textContent = tr(modeTab==='offer'?'al_offer_sub':'al_live_sub');
+}
 function render(){
-  const live = auctions.filter(a=>!isClosed(a)).sort((a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity));
-  const ended = auctions.filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
+  renderTabs();
+  const all = auctions; const auctionsInTab = all.filter(a=>modeOf(a)===modeTab);
+  const live = auctionsInTab.filter(a=>!isClosed(a)).sort((a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity));
+  const ended = auctionsInTab.filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
   document.getElementById('liveGrid').innerHTML = live.map(card).join('');
-  document.getElementById('liveMsg').innerHTML = live.length ? '' : `<div class="msg"><strong style="color:var(--ink);font-size:16px;">${tr('al_empty_title')}</strong><br>${tr('al_empty')}<br><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}">${tr('al_notify')}</a></div>`;
+  document.getElementById('liveMsg').innerHTML = live.length ? '' : modeTab==='offer' ? `<div class="msg">${tr('al_offer_empty')}</div>` : `<div class="msg"><strong style="color:var(--ink);font-size:16px;">${tr('al_empty_title')}</strong><br>${tr('al_empty')}<br><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}">${tr('al_notify')}</a></div>`;
   document.getElementById('endedGrid').innerHTML = ended.map(card).join('');
   document.getElementById('endedWrap').style.display = ended.length ? '' : 'none';
-  updateLD(live);
+  updateLD(all.filter(a=>!isClosed(a)));
 }
 
 // structured data so Google, Gemini and other AI tools can read the list of live auctions
@@ -275,7 +300,7 @@ function updateLD(live){
     description:'Online car auction Malaysia: Japanese recond and used cars, bidding from Kuala Lumpur.',
     mainEntity:{ '@type':'ItemList', numberOfItems:live.length,
       itemListElement: live.map((a,i)=>({ '@type':'ListItem', position:i+1,
-        url:new URL('auction-car.html?id='+a.id, location.href).href,
+        url:new URL((a.mode==='offer'?'offer-car.html':'auction-car.html')+'?id='+a.id, location.href).href,
         name:[a.year,a.car_name].filter(Boolean).join(' ')+' auction' })) } });
 }
 
@@ -293,7 +318,9 @@ async function load(){
     }
     const closedIds=nextAuctions.filter(isClosed).map(a=>a.id), nextSold={};
     if(closedIds.length){ try { const {data}=await sb.rpc('auction_results',{p_ids:closedIds}); (data||[]).forEach(r=>{ nextSold[r.auction_id]=r.sold; }); } catch(e){} }
-    auctions=nextAuctions; topBid=nextTop; bidCount=nextCounts; soldMap=nextSold;
+    const offerIds=nextAuctions.filter(a=>a.mode==='offer').map(a=>a.id), nextOs={};
+    if(offerIds.length){ try { const {data}=await sb.rpc('offer_public_stats',{p_ids:offerIds}); (data||[]).forEach(r=>{ nextOs[r.auction_id]=r; }); } catch(e){} }
+    auctions=nextAuctions; topBid=nextTop; bidCount=nextCounts; soldMap=nextSold; offerStats=nextOs;
     document.getElementById('listConnection').style.display='none';
     render();
     return true;

@@ -27,6 +27,15 @@
 > - Leaderboard shows "Bidder #<registration number>" (trigger `bids_public_label`), never names.
 > - Terms `2026-12-11-auction-1`: deposit refunded to losing bidders, credited to the winner, forfeited if the winner does not complete. No anti-sniping: bidding ends exactly at the deadline.
 
+> **Update 12 Dec 2026: Offer Auction** (branch `claude/project-thread-xl0r92`, migration `supabase/migrations/20261212150000_offer_auction.sql`, **not applied yet**).
+> - `auctions.mode` = `live` (unchanged) or `offer`. Offer cars open on `offer-car.html`; `auction-car.html` redirects there. `auctions.html` has Offer / Live tabs.
+> - Offer bidding: signed-in account only, no deposit (`bid_with_session` skips the deposit check for offer cars). Typed amounts; step RM 100 / 250 / 500 / 1,000 (`kg_offer_step`, mirrored by `offerStep()` in the page). A bid in the last 2 minutes moves `deadline` to 2 minutes after it (`original_deadline` keeps the first end).
+> - Public reserve status only through `offer_public_stats()` (has_reserve, reserve_met, watchers, views, comments).
+> - New tables: `auction_watchers`, `auction_comments` (+ view `public_comments`), `auction_requests` (viewing / test drive / trade-in / loan check), `auction_outcomes` (after-sale stages; booking fee due 24 h after `booking_due`), `push_queue` (outbid / won alerts to subscriptions linked with `push_subscribe_account`). `push_events_due` adds 24 h and 1 h alerts for offer cars; `push_claim_due` also sends the queue.
+> - Listing content lives in `auctions.listing` (jsonb, public): headline, facts, highlights, equipment, flaws, service, included, ownership, notes, auction_sheet (original images), inspection, mileage_proof, documents, warranty, video_url, otr.
+> - Strings: `offer-i18n.js` (load before `auction-i18n.js`, which merges `window.KG_I18N_EXTRA`). Terms gained section 4A (same version number).
+> - Tested on a local Postgres 16 + PostgREST copy with the earlier migrations applied first: SQL checks and browser runs on phone and desktop (register, bid, outbid, comment rules, requests, watch, staff reply, winner, forfeit, runner-up).
+
 ## 0. Ground rules (from the project owner)
 
 - Work on the **local** branch `feature/instant-offer-flow` in `/Users/rafaysyed/play_ground/kansai`. **It has not been pushed.** Do not push, open a PR or deploy without the owner's explicit go-ahead. If you work from another machine, ask the owner to approve a push first.
