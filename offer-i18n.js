@@ -194,3 +194,46 @@ window.KG_I18N_EXTRA.push({
     al_mode_offer: '出价', al_mode_live: '现场', al_high_bid: '最高出价'
   }
 });
+
+// Auctions list: red "Live now" strip, "Make an offer" list and the "What's the difference" panel.
+window.KG_I18N_EXTRA.push({
+  en: {
+    al_badge: 'Car auctions', al_sub: 'Japanese recond cars. Bid online from your phone.',
+    al2_live_now: 'Live now', al2_live_soon: 'Live auction soon', al2_live_sub: 'Fast bidding. RM 500 deposit per car, refunded if you lose.',
+    al2_next_live: 'Next live auction', al2_no_live: 'No live auction right now', al2_no_live_sub: 'New cars are added regularly.',
+    al2_notify: 'Notify me', al2_diff: "What's the difference", al2_diff_short: 'Difference',
+    al2_offer: 'Make an offer', al2_chip1: 'Bid over 3 to 7 days', al2_chip2: 'No deposit', al2_chip3: 'Full auction sheet',
+    al2_make_offer_btn: 'Make your offer', al2_bid_now: 'Bid now', al2_opens_in: 'Opens in',
+    al2_sheet_title: 'Two ways to buy', al2_k_long: 'How long', al2_k_dep: 'Deposit', al2_k_feel: 'Feels like', al2_k_best: 'Best for',
+    al2_l_long: 'Ends at a set time, often within a day', al2_l_dep: 'RM 500 per car, refunded if you lose', al2_l_feel: 'Fast, bid against others in real time', al2_l_best: 'Experienced bidders',
+    al2_o_long: '3 to 7 days, bid any time', al2_o_dep: 'None', al2_o_feel: 'Relaxed, read the full listing first', al2_o_best: 'First-time buyers',
+    al2_live_name: 'Live auction', al2_got_it: 'Got it', al2_close: 'Close',
+    al2_new: 'New', al2_ending_soon: 'Ending soon', al2_q_ph: 'Search a model, e.g. Alphard, Civic, 2021', al2_q_found: function (n, q) { return n + (n === 1 ? ' car' : ' cars') + ' match <b>' + q + '</b>'; }, al2_q_none: function (n, q) { return 'No running cars match <b>' + n + '</b>. Try another model, or ask us on WhatsApp.'; }
+  },
+  bm: {
+    al_badge: 'Lelongan kereta', al_sub: 'Kereta recond Jepun. Bida dalam talian dari telefon anda.',
+    al2_live_now: 'Langsung sekarang', al2_live_soon: 'Lelongan langsung akan datang', al2_live_sub: 'Bidaan pantas. Deposit RM 500 setiap kereta, dikembalikan jika anda kalah.',
+    al2_next_live: 'Lelongan langsung seterusnya', al2_no_live: 'Tiada lelongan langsung sekarang', al2_no_live_sub: 'Kereta baharu ditambah dari semasa ke semasa.',
+    al2_notify: 'Maklumkan saya', al2_diff: 'Apa bezanya', al2_diff_short: 'Beza',
+    al2_offer: 'Buat tawaran', al2_chip1: 'Bida dalam 3 hingga 7 hari', al2_chip2: 'Tiada deposit', al2_chip3: 'Helaian lelongan penuh',
+    al2_make_offer_btn: 'Buat tawaran anda', al2_bid_now: 'Bida sekarang', al2_opens_in: 'Dibuka dalam',
+    al2_sheet_title: 'Dua cara membeli', al2_k_long: 'Tempoh', al2_k_dep: 'Deposit', al2_k_feel: 'Rasanya', al2_k_best: 'Sesuai untuk',
+    al2_l_long: 'Tamat pada masa tetap, selalunya dalam sehari', al2_l_dep: 'RM 500 setiap kereta, dikembalikan jika anda kalah', al2_l_feel: 'Pantas, bida dengan orang lain secara langsung', al2_l_best: 'Pembida berpengalaman',
+    al2_o_long: '3 hingga 7 hari, bida bila-bila masa', al2_o_dep: 'Tiada', al2_o_feel: 'Santai, baca iklan penuh dahulu', al2_o_best: 'Pembeli kali pertama',
+    al2_live_name: 'Lelongan langsung', al2_got_it: 'Faham', al2_close: 'Tutup',
+    al2_new: 'Baharu', al2_ending_soon: 'Hampir tamat', al2_q_ph: 'Cari model, cth. Alphard, Civic, 2021', al2_q_found: function (n, q) { return n + ' kereta sepadan dengan <b>' + q + '</b>'; }, al2_q_none: function (n) { return 'Tiada kereta sepadan dengan <b>' + n + '</b>. Cuba model lain, atau tanya kami di WhatsApp.'; }
+  },
+  zh: {
+    al_badge: '汽车拍卖', al_sub: '日本再造车。用手机在线出价。',
+    al2_live_now: '正在直播', al2_live_soon: '现场拍卖即将开始', al2_live_sub: '快速竞拍。每辆车 RM 500 押金，未拍中可退还。',
+    al2_next_live: '下一场现场拍卖', al2_no_live: '目前没有现场拍卖', al2_no_live_sub: '我们会定期添加新车。',
+    al2_notify: '通知我', al2_diff: '有什么区别', al2_diff_short: '区别',
+    al2_offer: '出价购买', al2_chip1: '3 至 7 天内出价', al2_chip2: '无需押金', al2_chip3: '完整拍卖单',
+    al2_make_offer_btn: '提交您的出价', al2_bid_now: '立即出价', al2_opens_in: '开始于',
+    al2_sheet_title: '两种购买方式', al2_k_long: '时长', al2_k_dep: '押金', al2_k_feel: '感觉', al2_k_best: '适合',
+    al2_l_long: '在固定时间结束，通常一天内', al2_l_dep: '每辆车 RM 500，未拍中可退还', al2_l_feel: '快速，与他人实时竞价', al2_l_best: '有经验的竞拍者',
+    al2_o_long: '3 至 7 天，随时出价', al2_o_dep: '无', al2_o_feel: '轻松，先阅读完整资料', al2_o_best: '首次购车者',
+    al2_live_name: '现场拍卖', al2_got_it: '明白了', al2_close: '关闭',
+    al2_new: '新上架', al2_ending_soon: '即将结束', al2_q_ph: '搜索车型，例如 Alphard、Civic、2021', al2_q_found: function (n, q) { return n + ' 辆车符合 <b>' + q + '</b>'; }, al2_q_none: function (n) { return '没有符合 <b>' + n + '</b> 的车辆。试试其他车型，或在 WhatsApp 上问我们。'; }
+  }
+});
