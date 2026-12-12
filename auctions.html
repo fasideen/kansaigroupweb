@@ -92,14 +92,94 @@
   .seo details p { margin-top:6px; }
   .note { font-size:11px; color:var(--muted); text-align:center; margin-top:36px; line-height:1.6; }
   .nav-back { padding:12px 0; }
-  .mtabs { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
-  .mtabs button { border:1px solid var(--border); background:#fff; border-radius:10px; padding:11px 18px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:.5px; cursor:pointer; min-height:46px; color:var(--ink); }
-  .mtabs button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
-  .mtabs button span { font-family:'Inter',sans-serif; font-size:12px; font-weight:600; opacity:.7; margin-left:6px; }
   .tab-sub { font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 20px; max-width:640px; }
   .tag-offer { background:#C8A23C; }
   .rzc { position:absolute; top:10px; right:10px; padding:4px 9px; border-radius:5px; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#fff; background:rgba(17,24,39,0.8); font-family:'Rajdhani',sans-serif; }
   .rzc.met { background:#16A34A; }
+
+  /* Badges on cards */
+  .bdg { position:absolute; left:10px; top:42px; display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:6px; font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+  .bdg.is-new { background:#16A34A; color:#fff; }
+  .bdg.end-soon { background:#FFD400; color:#111827; animation:esb 1.2s ease-in-out infinite; }
+  .bdg.end-soon i { width:7px; height:7px; border-radius:50%; background:var(--red); }
+  @keyframes esb { 50% { box-shadow:0 0 0 4px rgba(255,212,0,.35); } }
+  /* Search */
+  .srch { position:relative; display:flex; align-items:center; background:#fff; border:2px solid var(--border); border-radius:14px; margin:0 0 22px; max-width:640px; }
+  .srch:focus-within { border-color:var(--red); box-shadow:0 0 0 4px rgba(230,0,18,0.1); }
+  .srch svg { width:22px; height:22px; stroke:var(--muted); fill:none; stroke-width:2.2; stroke-linecap:round; margin-left:14px; flex:none; }
+  .srch input { flex:1; border:0; outline:0; background:transparent; font-family:'Inter',sans-serif; font-size:16px; padding:14px 12px; min-width:0; color:var(--ink); }
+  .srch input::-webkit-search-cancel-button { display:none; }
+  .srch button { border:0; background:var(--bg-alt); color:var(--ink); width:34px; height:34px; border-radius:50%; margin-right:8px; font-size:20px; line-height:1; cursor:pointer; }
+  .srch button:hover { background:var(--red); color:#fff; }
+  .qmsg { margin:-10px 0 20px; font-size:14px; color:var(--muted); }
+  .qmsg b { color:var(--ink); }
+  /* Red "Live now" strip */
+  .livez { position:relative; background:linear-gradient(150deg,#E60012,#8E000B); color:#fff; border-radius:18px; padding:20px 0 22px; margin:0 0 30px; overflow:hidden; box-shadow:0 14px 34px rgba(230,0,18,0.22); }
+  .livez::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px); pointer-events:none; }
+  .livez > * { position:relative; z-index:1; }
+  .lz-h { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 22px; flex-wrap:wrap; }
+  .lz-t { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; line-height:1; margin:0; color:#fff; }
+  .lz-dot { width:15px; height:15px; border-radius:50%; background:#FFD400; animation:lzp 1.1s infinite; flex:none; }
+  .lz-dot.off { background:#9CA3AF; animation:none; }
+  @keyframes lzp { 0%{box-shadow:0 0 0 0 rgba(255,212,0,.9);} 70%{box-shadow:0 0 0 13px rgba(255,212,0,0);} 100%{box-shadow:0 0 0 0 rgba(255,212,0,0);} }
+  .lz-s { padding:6px 22px 16px; font-size:14px; color:#FFE4E6; line-height:1.5; }
+  .lz-rail { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(300px,360px); gap:16px; overflow-x:auto; padding:2px 22px 6px; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .lz-rail::-webkit-scrollbar { display:none; }
+  .lz-rail .card { color:var(--ink); scroll-snap-align:start; border:0; box-shadow:0 12px 28px rgba(0,0,0,0.28); }
+  .lz-rail .card:hover { transform:translateY(-3px); }
+  .lz-rail .lzcd { position:absolute; left:10px; bottom:10px; background:rgba(17,24,39,0.86); color:#FFD400; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:18px; padding:5px 10px; border-radius:8px; }
+  .lz-rail .go { background:var(--red); color:#fff; padding:9px 14px; border-radius:9px; animation:lzb 1.4s ease-in-out infinite; }
+  @keyframes lzb { 50% { background:#FF2B38; box-shadow:0 0 14px rgba(230,0,18,.6); } }
+  .livez.off { padding:16px 22px; border-radius:16px; }
+  .livez.off .lz-h { padding:0; }
+  .livez.off .lz-t { font-size:24px; }
+  .lz-when { font-size:14px; color:#FFE4E6; margin-top:4px; }
+  .lz-nb { background:#fff; color:var(--red); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:.5px; padding:11px 16px; border-radius:10px; white-space:nowrap; }
+  .lz-nb:hover { background:var(--red-dark) !important; color:#fff !important; }
+  .qbtn { display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:700; border-radius:20px; padding:7px 12px; cursor:pointer; font-family:'Inter',sans-serif; white-space:nowrap; min-height:36px; }
+  .qbtn b { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font-size:12px; }
+  .livez .qbtn { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.45); }
+  .livez .qbtn b { background:#fff; color:var(--red); }
+  .offz .qbtn { background:#fff; color:#7A5B0C; border:1px solid #EAD9A8; }
+  .offz .qbtn b { background:var(--gold); color:#fff; }
+  .qbtn:hover { background:var(--red) !important; color:#fff !important; border-color:var(--red) !important; }
+  /* Make an offer */
+  .oz-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .oz-t { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; line-height:1; margin:0; color:var(--ink); }
+  .oz-ic { width:36px; height:36px; border-radius:10px; background:var(--gold); display:grid; place-items:center; flex:none; }
+  .oz-ic svg { width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 18px; }
+  .chips span { font-size:13px; font-weight:700; background:#FFF7E0; color:#7A5B0C; border:1px solid #EAD9A8; border-radius:20px; padding:6px 12px; }
+  .offz .go { background:var(--gold); color:#1F1503; padding:9px 14px; border-radius:9px; }
+  .card .go:hover, .card:hover .go { background:var(--red) !important; color:#fff !important; }
+  /* "What's the difference" panel */
+  .sheet-wrap { position:fixed; inset:0; z-index:60; background:rgba(17,24,39,0.55); display:flex; align-items:flex-end; justify-content:center; }
+  .sheet-wrap[hidden] { display:none; }
+  .sheet { background:#fff; width:100%; max-width:680px; border-radius:22px 22px 0 0; padding:12px 18px calc(20px + env(safe-area-inset-bottom)); animation:shUp .25s ease-out; max-height:90vh; overflow:auto; }
+  @media (min-width:700px) { .sheet-wrap { align-items:center; } .sheet { border-radius:22px; } }
+  @keyframes shUp { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+  .sh-grab { width:44px; height:5px; border-radius:3px; background:#D1D5DB; margin:0 auto 14px; }
+  .sheet h3 { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px; margin-bottom:14px; }
+  .sx { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .sc { border-radius:16px; padding:14px; }
+  .sc.l { background:linear-gradient(150deg,#E60012,#8E000B); color:#fff; }
+  .sc.o { background:#FFF8E6; border:2px solid var(--gold); }
+  .sc h4 { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .sc h4 .lz-dot { width:10px; height:10px; }
+  .sc dl div { padding:9px 0; border-top:1px solid rgba(0,0,0,.08); }
+  .sc.l dl div { border-top-color:rgba(255,255,255,.25); }
+  .sc dt { font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; opacity:.75; }
+  .sc dd { font-size:14px; font-weight:600; margin-top:3px; line-height:1.35; }
+  .sh-ok { display:block; width:100%; margin-top:16px; background:var(--navy); color:#fff; border:0; border-radius:12px; padding:14px; font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; cursor:pointer; }
+  .sh-ok:hover { background:var(--red); }
+  @media (max-width:600px) {
+    .livez { border-radius:0; margin:0 -14px 26px; }
+    .livez.off { border-radius:0; padding:14px; }
+    .lz-h, .lz-s { padding-left:14px; padding-right:14px; } .lz-rail { padding-left:14px; padding-right:14px; grid-auto-columns:82%; }
+    .lz-t, .oz-t { font-size:28px; } .livez.off .lz-t { font-size:21px; }
+    .qbtn { font-size:12px; padding:6px 10px; }
+    .sc { padding:12px; } .sc dd { font-size:13px; }
+  }
   @media (max-width:600px) { .wrap { padding:20px 14px 48px; } .pr { font-size:28px; } .go { padding:6px 0; } }
 </style>
 </head>
@@ -115,12 +195,13 @@
   <h1 id="alH1">ONLINE CAR AUCTION <span>MALAYSIA</span></h1>
   <p class="sub" id="alSub">Bid on Japanese recond and used cars online. Create your account once, join the cars you want, pay a RM 500 refundable deposit for each on WhatsApp, then push the price up when bidding opens.</p>
 
-  <div class="mtabs" id="mtabs" role="tablist"></div>
-  <p class="tab-sub" id="tabSub"></p>
+  <div class="srch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" autocomplete="off" oninput="onSearch()" aria-label="Search"><button type="button" id="qClear" onclick="clearSearch()" hidden aria-label="Clear">×</button></div>
+  <div id="qMsg" class="qmsg" hidden></div>
   <div id="listConnection" role="status" aria-live="polite" style="display:none;padding:12px;background:#fff3cd;color:#664d03;border-radius:8px;margin-bottom:16px"></div>
-  <div id="liveGrid" class="grid"></div>
-  <div id="liveMsg"></div>
+  <section class="livez" id="liveZone" aria-labelledby="liveTitle"></section>
+  <section class="offz" id="offerZone" aria-labelledby="offerTitle"></section>
 
+  <div id="diffSheet" class="sheet-wrap" hidden onclick="if(event.target===this)closeDiff()"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="diffTitle"></div></div>
   <div id="endedWrap" style="display:none;">
     <h2 id="alEnded">Recently Ended</h2>
     <div id="endedGrid" class="grid"></div>
@@ -183,13 +264,28 @@ function kgTrack(event, auctionId){
   } catch(e){}
 }
 let auctions = [], topBid = {}, bidCount = {}, soldMap = {}, offerStats = {};
-let modeTab = (new URLSearchParams(location.search).get('tab')||'').toLowerCase(), tabChosen = modeTab==='offer' || modeTab==='live';
 function modeOf(a){ return a.mode==='offer' ? 'offer' : 'live'; }
-function setTab(m){ modeTab = m; tabChosen = true; try { history.replaceState(null,'',location.pathname+'?tab='+m); } catch(e){} render(); }
+// Old links with ?tab=live or ?tab=offer: scroll to that section once the list is drawn.
+let jumpTo = (new URLSearchParams(location.search).get('tab')||'').toLowerCase();
+const QSVG = '<b aria-hidden="true">?</b>';
+function openDiff(){
+  const sh = document.querySelector('#diffSheet .sheet');
+  const row = (k, v) => `<div><dt>${tr(k)}</dt><dd>${tr(v)}</dd></div>`;
+  sh.innerHTML = `<div class="sh-grab"></div><h3 id="diffTitle">${tr('al2_sheet_title')}</h3><div class="sx">
+    <div class="sc l"><h4><span class="lz-dot"></span>${tr('al2_live_name')}</h4><dl>${row('al2_k_long','al2_l_long')}${row('al2_k_dep','al2_l_dep')}${row('al2_k_feel','al2_l_feel')}${row('al2_k_best','al2_l_best')}</dl></div>
+    <div class="sc o"><h4>${tr('al2_offer')}</h4><dl>${row('al2_k_long','al2_o_long')}${row('al2_k_dep','al2_o_dep')}${row('al2_k_feel','al2_o_feel')}${row('al2_k_best','al2_o_best')}</dl></div>
+  </div><button type="button" class="sh-ok" onclick="closeDiff()">${tr('al2_got_it')}</button>`;
+  document.getElementById('diffSheet').hidden = false;
+  try { kgTrack('diff_open'); } catch(e){}
+  sh.querySelector('.sh-ok').focus();
+}
+function closeDiff(){ document.getElementById('diffSheet').hidden = true; }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeDiff(); });
 function paintStatic(){
   const set=(id,html)=>{ const e=document.getElementById(id); if(e) e.innerHTML=html; };
   set('navBack', tr('nav_site')); set('alBadge', tr('al_badge')); set('alH1', tr('al_h1')); set('alSub', tr('al_sub'));
   set('alEnded', tr('al_ended')); set('alNote', tr('al_note'));
+  const qi = document.getElementById('q'); if(qi) qi.placeholder = tr('al2_q_ph');
 }
 paintStatic();
 window.onLangChange = function(){ paintStatic(); render(); KGAccount.render(); };
@@ -244,7 +340,7 @@ function entryTag(id, closed){
   if(!st || closed) return '';
   return st==='confirmed' ? `<div class="mine ok">${tr('al_confirmed')}</div>` : st==='pending' ? `<div class="mine">${tr('al_joined')}</div>` : '';
 }
-function card(a){
+function card(a, inRail){
   const closed = isClosed(a);
   const photos = (a.photos||[]).map(p=>p&&p.url).filter(Boolean);
   const cover = photos[0] || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600';
@@ -253,11 +349,18 @@ function card(a){
   const cdTarget = soon ? a.starts_at : a.deadline;
   const cd = countdown(cdTarget);
   const offer = modeOf(a)==='offer', os = offerStats[a.id];
+  // Badges: "New" for cars listed in the last 3 days, "Ending soon" in the last 24 hours (Make an offer) or last hour (Live).
+  const left = a.deadline ? new Date(a.deadline).getTime() - serverNow() : Infinity;
+  const endingSoon = !closed && !soon && left > 0 && left < (offer ? 864e5 : 36e5);
+  const isNew = !closed && !endingSoon && a.created_at && serverNow() - new Date(a.created_at).getTime() < 3*864e5;
+  const badge = endingSoon ? `<span class="bdg end-soon"><i></i>${tr('al2_ending_soon')}</span>` : isNew ? `<span class="bdg is-new">${tr('al2_new')}</span>` : '';
   const rz = offer && os ? (!os.has_reserve ? `<span class="rzc met">${tr('of_no_reserve')}</span>` : os.reserve_met ? `<span class="rzc met">${tr('of_reserve_met')}</span>` : `<span class="rzc">${tr('of_reserve')}</span>`) : '';
   return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${offer?'offer-car.html':'auction-car.html'}?id=${esc(a.id)}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
-      <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('of_badge'):'<i></i>'+tr('live')}</span>${closed?'':rz}
-      ${photos.length>1?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
+      <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('al2_offer'):'<i></i>'+tr('live')}</span>${closed?'':rz}
+      ${badge}
+      ${photos.length>1 && !(inRail && !closed)?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
+      ${inRail && !closed ? `<span class="lzcd cd" data-dl="${esc(cdTarget||'')}">${cd.t}</span>` : ''}
     </div>
     <div class="body">
       <div class="nm">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
@@ -267,28 +370,65 @@ function card(a){
         <div class="rt"><div class="lb">${closed?tr('al_status'):soon?tr('al_soon'):tr('ends_in')}</div><div class="cd${cd.soon&&!closed&&!soon?' soon':''}" ${closed?'':`data-dl="${esc(cdTarget||'')}"`}>${closed?tr('cd_ended'):cd.t}</div></div>
       </div>
       ${offer?'':entryTag(a.id, closed)}
-      <div class="foot"><span>${tr('al_n_offers', n)}</span><span class="go">${closed?tr('al_view_result'):soon?tr('al_view_register'):tr('al_view_offer')} →</span></div>
+      <div class="foot"><span>${tr('al_n_offers', n)}</span><span class="go">${closed?tr('al_view_result'):soon?tr('al_view_register'):offer?tr('al2_make_offer_btn'):tr('al2_bid_now')}${closed?' →':''}</span></div>
     </div>
   </a>`;
 }
 
-function renderTabs(){
-  const running = m => auctions.filter(a=>modeOf(a)===m && !isClosed(a)).length;
-  if(!tabChosen) modeTab = running('offer') || !running('live') ? 'offer' : 'live';
-  if(modeTab!=='offer' && modeTab!=='live') modeTab = 'offer';
-  document.getElementById('mtabs').innerHTML = ['offer','live'].map(m=>`<button role="tab" aria-selected="${modeTab===m}" class="${modeTab===m?'on':''}" onclick="setTab('${m}')">${tr(m==='offer'?'al_tab_offer':'al_tab_live')}<span>${running(m)}</span></button>`).join('');
-  document.getElementById('tabSub').textContent = tr(modeTab==='offer'?'al_offer_sub':'al_live_sub');
+function nextLiveStart(){
+  const up = auctions.filter(a=>modeOf(a)==='live' && !isClosed(a) && a.starts_at).map(a=>new Date(a.starts_at)).sort((x,y)=>x-y)[0];
+  return up || null;
 }
+function fmtWhen(d){
+  const loc = KGI18N.lang()==='bm' ? 'ms-MY' : KGI18N.lang()==='zh' ? 'zh-MY' : 'en-MY';
+  try { return d.toLocaleString(loc, {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Asia/Kuala_Lumpur'}); } catch(e){ return d.toString(); }
+}
+// Search by model, make, year or specs. Matches every word typed, in any order.
+let query = '';
+function matches(a){
+  if(!query) return true;
+  const hay = [a.car_name, a.year, a.specs, a.listing && a.listing.headline, a.listing && a.listing.facts && Object.values(a.listing.facts).join(' ')].filter(Boolean).join(' ').toLowerCase();
+  return query.split(/\s+/).every(w => hay.includes(w));
+}
+let qTimer = null;
+function onSearch(){
+  query = document.getElementById('q').value.trim().toLowerCase();
+  document.getElementById('qClear').hidden = !query;
+  render();
+  clearTimeout(qTimer); if(query) qTimer = setTimeout(()=>{ try { kgTrack('search'); if(window.gtag) gtag('event','search',{search_term:query}); } catch(e){} }, 1500);
+}
+function clearSearch(){ const i = document.getElementById('q'); i.value = ''; onSearch(); i.focus(); }
 function render(){
-  renderTabs();
-  const all = auctions; const auctionsInTab = all.filter(a=>modeOf(a)===modeTab);
-  const live = auctionsInTab.filter(a=>!isClosed(a)).sort((a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity));
-  const ended = auctionsInTab.filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
-  document.getElementById('liveGrid').innerHTML = live.map(card).join('');
-  document.getElementById('liveMsg').innerHTML = live.length ? '' : modeTab==='offer' ? `<div class="msg">${tr('al_offer_empty')}</div>` : `<div class="msg"><strong style="color:var(--ink);font-size:16px;">${tr('al_empty_title')}</strong><br>${tr('al_empty')}<br><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}">${tr('al_notify')}</a></div>`;
-  document.getElementById('endedGrid').innerHTML = ended.map(card).join('');
+  const byEnd = (a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity);
+  const shown = auctions.filter(matches);
+  const liveRun = shown.filter(a=>modeOf(a)==='live' && !isClosed(a)).sort(byEnd);
+  const offerRun = shown.filter(a=>modeOf(a)==='offer' && !isClosed(a)).sort(byEnd);
+  const qm = document.getElementById('qMsg');
+  qm.hidden = !query;
+  if(query) qm.innerHTML = (liveRun.length + offerRun.length) ? tr('al2_q_found', liveRun.length + offerRun.length, esc(query)) : tr('al2_q_none', esc(query));
+  const ended = shown.filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
+  const lz = document.getElementById('liveZone'), oz = document.getElementById('offerZone');
+  const diffBtn = short => `<button type="button" class="qbtn" onclick="openDiff()">${QSVG}${tr(short?'al2_diff_short':'al2_diff')}</button>`;
+  if(liveRun.length){
+    const openNow = liveRun.some(a=>!(a.starts_at && new Date(a.starts_at).getTime() > serverNow()));
+    lz.className = 'livez'; lz.hidden = false;
+    lz.innerHTML = `<div class="lz-h"><h2 class="lz-t" id="liveTitle"><span class="lz-dot"></span>${tr(openNow?'al2_live_now':'al2_live_soon')}</h2>${diffBtn(false)}</div>
+      <p class="lz-s">${tr('al2_live_sub')}</p><div class="lz-rail">${liveRun.map(a=>card(a,true)).join('')}</div>`;
+  } else if(query){
+    lz.className = 'livez'; lz.hidden = true; lz.innerHTML = '';
+  } else {
+    const nx = nextLiveStart();
+    const wa = `https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}`;
+    lz.className = 'livez off'; lz.hidden = false;
+    lz.innerHTML = `<div class="lz-h"><div><h2 class="lz-t" id="liveTitle"><span class="lz-dot off"></span>${tr(nx?'al2_next_live':'al2_no_live')}</h2><div class="lz-when">${nx?esc(fmtWhen(nx)):tr('al2_no_live_sub')}</div></div><a class="lz-nb" href="${wa}" target="_blank" rel="noopener">${tr('al2_notify')}</a></div>`;
+  }
+  oz.innerHTML = `<div class="oz-h"><h2 class="oz-t" id="offerTitle"><span class="oz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>${tr('al2_offer')}</h2>${diffBtn(true)}</div>
+    <div class="chips"><span>${tr('al2_chip1')}</span><span>${tr('al2_chip2')}</span><span>${tr('al2_chip3')}</span></div>
+    ${offerRun.length ? `<div class="grid">${offerRun.map(a=>card(a,false)).join('')}</div>` : query ? '' : `<div class="msg">${tr('al_offer_empty')}</div>`}`;
+  document.getElementById('endedGrid').innerHTML = ended.map(a=>card(a,false)).join('');
   document.getElementById('endedWrap').style.display = ended.length ? '' : 'none';
-  updateLD(all.filter(a=>!isClosed(a)));
+  updateLD(auctions.filter(a=>!isClosed(a)));
+  if(jumpTo==='live' || jumpTo==='offer'){ const el = document.getElementById(jumpTo==='live'?'liveZone':'offerZone'); jumpTo=''; if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth', block:'start'}), 50); }
 }
 
 // structured data so Google, Gemini and other AI tools can read the list of live auctions
