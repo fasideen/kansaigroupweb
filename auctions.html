@@ -24,7 +24,7 @@
 <link rel="alternate" hreflang="en-MY" href="https://www.kansaigroup.my/auctions.html">
 <link rel="alternate" hreflang="x-default" href="https://www.kansaigroup.my/auctions.html">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.kansaigroup.my/"}, {"@type": "ListItem", "position": 2, "name": "Car Auction Malaysia", "item": "https://www.kansaigroup.my/auctions.html"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the online car auction work?", "acceptedAnswer": {"@type": "Answer", "text": "Create an account once with your name, WhatsApp number and a 4-digit PIN, then tap Join this auction on each car you want. Our team WhatsApps you for the RM 500 refundable deposit for that car. Once it is confirmed, push the price up with one tap (+RM 1,000, +RM 2,000 or +RM 3,000). The highest bid when the timer ends wins, subject to acceptance by Kansai Group."}}, {"@type": "Question", "name": "Is there a deposit to bid?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A RM 500 refundable deposit for each car you join, arranged on WhatsApp. It is refunded if you don't win, and the winner's deposit goes toward the car."}}, {"@type": "Question", "name": "Are the cars duty-paid?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The cars are already in Malaysia and, unless the listing says otherwise, the price includes import duty and AP. Any other charges are shown on the auction page before you bid."}}, {"@type": "Question", "name": "What cars are in the auction?", "acceptedAnswer": {"@type": "Answer", "text": "Japanese recond and used cars, imported directly from Japan by Kansai Group, including MPVs, sports cars and family cars. New lots are added regularly."}}, {"@type": "Question", "name": "Where is Kansai Group?", "acceptedAnswer": {"@type": "Answer", "text": "Our office is at Unit T3-15-20, 15/F, Tower 3, 3 Towers, Jalan Ampang, 50450 Kuala Lumpur. You can view the car and complete the purchase with us in KL."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between the two?", "acceptedAnswer": {"@type": "Answer", "text": "Live auction ends at a set time, often within a day, and you bid against others in real time. Make an offer runs for 3 to 7 days, so you can read the full listing and auction sheet first, then bid any time."}}, {"@type": "Question", "name": "Is there a deposit to bid?", "acceptedAnswer": {"@type": "Answer", "text": "Live auction: RM 500 for each car you join, arranged on WhatsApp and refunded if you don't win. Make an offer: no deposit. If you win, you pay a booking fee on WhatsApp within 24 hours (RM 1,000 unless the car page says otherwise). The booking fee is not refunded."}}, {"@type": "Question", "name": "Are the cars duty-paid?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The cars are already in Malaysia and, unless the listing says otherwise, the price includes import duty and AP."}}, {"@type": "Question", "name": "What cars are in the auction?", "acceptedAnswer": {"@type": "Answer", "text": "Japanese recond and used cars imported directly by Kansai Group: MPVs, sports cars and family cars. New cars are added regularly."}}, {"@type": "Question", "name": "Where can I see the car?", "acceptedAnswer": {"@type": "Answer", "text": "At our office: Unit T3-15-20, 15/F, Tower 3, 3 Towers, Jalan Ampang, 50450 Kuala Lumpur."}}]}</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>
 // Old bidder links (…#code=ABCD-1234) are no longer used: drop the code from the address bar.
@@ -84,12 +84,24 @@
   .ended { opacity:.82; } .ended .pr { color:var(--muted); } .ended .go { color:var(--muted); }
   .msg { text-align:center; padding:56px 20px; background:#fff; border:1px solid var(--border); border-radius:14px; color:var(--muted); font-size:14px; line-height:1.7; }
   .msg a.btn { display:inline-block; margin-top:16px; background:var(--red); color:#fff; padding:13px 26px; border-radius:8px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
-  .seo { background:#fff; border:1px solid var(--border); border-radius:14px; padding:6px 22px 18px; margin-top:44px; font-size:14px; line-height:1.7; color:#374151; }
-  .seo h2 { margin:22px 0 8px; color:var(--ink); }
-  .seo ol { padding-left:20px; }
-  .seo details { border-top:1px solid var(--border); padding:10px 0; }
-  .seo summary { cursor:pointer; font-weight:600; color:var(--ink); }
-  .seo details p { margin-top:6px; }
+  .seo { margin-top:48px; }
+  .seo-h { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px; color:var(--ink); margin:36px 0 14px; text-transform:none; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .step { display:flex; gap:14px; align-items:flex-start; background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .step > b { flex:none; width:38px; height:38px; border-radius:50%; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:22px; }
+  .step h3 { font-size:17px; font-weight:800; margin:6px 0 6px; }
+  .step p { font-size:15px; line-height:1.55; color:#374151; }
+  .pl, .po { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; padding:2px 7px; border-radius:4px; margin:6px 6px 2px 0; }
+  .pl { background:var(--red); color:#fff; } .po { background:#F6EBC9; color:#7A5A0E; }
+  .faq { display:flex; flex-direction:column; gap:10px; }
+  .faq details { background:#fff; border:1px solid var(--border); border-radius:12px; }
+  .faq summary { list-style:none; cursor:pointer; padding:16px 52px 16px 18px; font-size:16px; font-weight:700; color:var(--ink); position:relative; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:'+'; position:absolute; right:16px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; color:var(--red); }
+  .faq details[open] summary::after { content:'\2212'; background:var(--red); color:#fff; }
+  .faq details p { padding:0 18px 16px; font-size:15px; line-height:1.65; color:#374151; }
+  .seo-about { margin-top:26px; font-size:13px; line-height:1.6; color:var(--muted); }
+  @media (max-width:700px){ .steps { grid-template-columns:1fr; } .seo-h { font-size:26px; } }
   .note { font-size:11px; color:var(--muted); text-align:center; margin-top:36px; line-height:1.6; }
   .nav-back { padding:12px 0; }
   .tab-sub { font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 20px; max-width:640px; }
@@ -208,20 +220,23 @@
   </div>
 
   <section class="seo" aria-labelledby="seoH2">
-    <h2 id="seoH2">Japanese recond car auction in Kuala Lumpur</h2>
-    <p>Kansai Group runs an online car auction for Malaysia: Japanese import cars, recond and used, listed with photos, specs and a live countdown. Used car bidding happens right here on the page from your phone, with transparent bids from approved bidders. Lelong kereta online dan bidaan kereta recond Jepun, terus dari pejabat kami di Kuala Lumpur.</p>
-    <h2>How online car bidding works</h2>
-    <ol>
-      <li>Create your account once: name, WhatsApp number and a 4-digit PIN. Sign in on any phone or computer.</li>
-      <li>Tap Join this auction on each car you want. We WhatsApp you for the RM 500 refundable deposit for that car.</li>
-      <li>Bid when it opens: push the price up with one tap.</li>
-    </ol>
-    <h2>Car auction FAQ</h2>
-    <details><summary>How does the online car auction work?</summary><p>Create an account once with your name, WhatsApp number and a 4-digit PIN, then tap Join this auction on each car you want. Our team WhatsApps you for the RM 500 refundable deposit for that car. Once it is confirmed, push the price up with one tap (+RM 1,000, +RM 2,000 or +RM 3,000). The highest bid when the timer ends wins, subject to acceptance by Kansai Group.</p></details>
-    <details><summary>Is there a deposit to bid?</summary><p>Yes. A RM 500 refundable deposit for each car you join, arranged on WhatsApp. It is refunded if you don't win, and the winner's deposit goes toward the car.</p></details>
-    <details><summary>Are the cars duty-paid?</summary><p>Yes. The cars are already in Malaysia and, unless the listing says otherwise, the price includes import duty and AP. Any other charges are shown on the auction page before you bid.</p></details>
-    <details><summary>What cars are in the auction?</summary><p>Japanese recond and used cars, imported directly from Japan by Kansai Group, including MPVs, sports cars and family cars. New lots are added regularly.</p></details>
-    <details><summary>Where is Kansai Group?</summary><p>Our office is at Unit T3-15-20, 15/F, Tower 3, 3 Towers, Jalan Ampang, 50450 Kuala Lumpur. You can view the car and complete the purchase with us in KL.</p></details>
+    <h2 id="seoH2" class="seo-h">How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><div><h3>Sign up once</h3><p>Your name, WhatsApp number and a 4-digit PIN. Works on any phone or computer.</p></div></div>
+      <div class="step"><b>2</b><div><h3>Pick a car</h3><p><span class="pl">Live auction</span> RM 500 deposit per car, refunded if you lose.<br><span class="po">Make an offer</span> No deposit.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Bid and win</h3><p>The highest bid when the timer ends wins. We WhatsApp the winner with the next steps.</p></div></div>
+    </div>
+
+    <h2 class="seo-h">Questions</h2>
+    <div class="faq">
+      <details><summary>What is the difference between the two?</summary><p><strong>Live auction</strong> ends at a set time, often within a day, and you bid against others in real time. <strong>Make an offer</strong> runs for 3 to 7 days, so you can read the full listing and auction sheet first, then bid any time.</p></details>
+      <details><summary>Is there a deposit to bid?</summary><p><strong>Live auction:</strong> RM 500 for each car you join, arranged on WhatsApp and refunded if you don't win.<br><strong>Make an offer:</strong> no deposit. If you win, you pay a booking fee on WhatsApp within 24 hours (RM 1,000 unless the car page says otherwise). The booking fee is not refunded.</p></details>
+      <details><summary>Are the cars duty-paid?</summary><p>Yes. The cars are already in Malaysia and, unless the listing says otherwise, the price includes import duty and AP.</p></details>
+      <details><summary>What cars are in the auction?</summary><p>Japanese recond and used cars imported directly by Kansai Group: MPVs, sports cars and family cars. New cars are added regularly.</p></details>
+      <details><summary>Where can I see the car?</summary><p>At our office: Unit T3-15-20, 15/F, Tower 3, 3 Towers, Jalan Ampang, 50450 Kuala Lumpur.</p></details>
+    </div>
+
+    <p class="seo-about">Kansai Group runs an online car auction in Malaysia for Japanese recond cars, from our office in Kuala Lumpur. Lelong kereta online dan bidaan kereta recond Jepun.</p>
   </section>
 
   <p class="note" id="alNote">Bids are offers to purchase and are subject to acceptance by Kansai Group Malaysia. Prices shown include bids from approved bidders only. We reserve the right to accept or decline any bid.</p>
