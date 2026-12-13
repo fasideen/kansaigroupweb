@@ -263,6 +263,16 @@
         <div class="hint">Cover personal details of previous owners before uploading. Documents are public.</div>
       </div>
       <div class="field"><label>Warranty</label><textarea id="ofWarranty" rows="2" placeholder="e.g. 1-year engine and gearbox warranty"></textarea></div>
+      <label class="sublabel">Market price check</label>
+      <div class="facts-grid">
+        <input type="number" id="mk_avg" placeholder="Market average (RM)"><input type="number" id="mk_count" placeholder="Listings compared"><input type="date" id="mk_checked" title="Checked on">
+      </div>
+      <div class="hint">Average asking price of the same year and spec on Carlist, Mudah and dealer sites. When the bid is below it, the car shows "RM X less than market" in red. Leave empty to hide.</div>
+      <div class="field" style="margin-top:10px">
+        <label style="font-weight:500"><input type="checkbox" id="pr_mileage"> Show "Mileage guaranteed or refund"</label>
+        <label style="font-weight:500"><input type="checkbox" id="pr_match"> Show "Price match" (needs a market average)</label>
+        <div class="hint">Tick these only once the promise is written into the Auction Terms.</div>
+      </div>
       <label class="sublabel">On-the-road costs (estimates, RM)</label>
       <div class="facts-grid">
         <input type="number" id="otr_road_tax" placeholder="Road tax"><input type="number" id="otr_insurance" placeholder="Insurance (estimate)"><input type="number" id="otr_transfer" placeholder="Ownership transfer (JPJ)">
@@ -489,7 +499,9 @@ function collectListing(){
   return { headline:val('ofHeadline'), facts, highlights:val('ofHighlights'), equipment:val('ofEquipment'), flaws:val('ofFlaws'),
     service:val('ofService'), included:val('ofIncluded'), ownership:val('ofOwnership'), notes:val('ofNotes'),
     auction_sheet:sheetPhotos.slice(), inspection:val('ofInspection'), mileage_proof:val('ofMileageProof'),
-    documents:docFiles.slice(), warranty:val('ofWarranty'), video_url:val('ofVideo'), otr, hide:hiddenSections() };
+    documents:docFiles.slice(), warranty:val('ofWarranty'), video_url:val('ofVideo'), otr, hide:hiddenSections(),
+    market: (()=>{ const avg=Number(val('mk_avg')); if(!Number.isFinite(avg) || avg<=0) return null; const c=Number(val('mk_count')); return {avg, count:Number.isFinite(c)&&c>0?Math.round(c):0, checked:val('mk_checked')||''}; })(),
+    promise_mileage: document.getElementById('pr_mileage').checked, promise_match: document.getElementById('pr_match').checked };
 }
 function fillListing(l){
   l = l || {};
@@ -500,6 +512,8 @@ function fillListing(l){
   setVal('ofMileageProof', j(l.mileage_proof)); setVal('ofWarranty', j(l.warranty)); setVal('ofVideo', l.video_url);
   sheetPhotos = (l.auction_sheet||[]).slice(); docFiles = (l.documents||[]).filter(d=>d && d.url).map(d=>({label:d.label||'Document', url:d.url}));
   renderSheetList(); renderDocList(); renderSecToggles(l.hide);
+  const mk = l.market || {}; setVal('mk_avg', mk.avg); setVal('mk_count', mk.count); setVal('mk_checked', mk.checked);
+  document.getElementById('pr_mileage').checked = !!l.promise_mileage; document.getElementById('pr_match').checked = !!l.promise_match;
 }
 function renderSheetList(){ document.getElementById('sheetList').innerHTML = sheetPhotos.map((u,i)=>`<div class="d"><img src="${esc(u)}" alt=""><span>Sheet ${i+1}</span><button type="button" onclick="sheetPhotos.splice(${i},1);renderSheetList()" aria-label="Remove">×</button></div>`).join(''); }
 function renderDocList(){ document.getElementById('docList').innerHTML = docFiles.map((d,i)=>`<div class="d"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a><button type="button" onclick="docFiles.splice(${i},1);renderDocList()" aria-label="Remove">×</button></div>`).join(''); }
