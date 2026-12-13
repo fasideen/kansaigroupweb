@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    { "source": "/car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/cars/:id", "permanent": true },
+    { "source": "/offer-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/auction/:id", "permanent": true },
+    { "source": "/auction-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/live-auction/:id", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/cars/:slug", "destination": "/api/page?section=cars&slug=:slug" },
+    { "source": "/auction/:slug", "destination": "/api/page?section=auction&slug=:slug" },
+    { "source": "/live-auction/:slug", "destination": "/api/page?section=live-auction&slug=:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ],
+  "functions": {
+    "api/page.js": { "includeFiles": "{car.html,offer-car.html,auction-car.html,kg-url.js}" }
+  }
+}

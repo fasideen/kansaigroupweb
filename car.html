@@ -25,6 +25,7 @@
 <meta id="twTitle" name="twitter:title" content="Japanese Import Car — Kansai Group Malaysia">
 <meta id="twDesc" name="twitter:description" content="Premium Japanese recon car available in Kuala Lumpur.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="/kg-url.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -76,7 +77,7 @@
 
   .info-panel { position: sticky; top: 84px; align-self: start; }
   .info-make { font-size: 11px; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
-  .info-model { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 1px; line-height: 1; margin-bottom: 12px; }
+  .info-model { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 40px; letter-spacing: 1px; line-height: 1; margin-bottom: 12px; }
   .info-status { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 18px; }
   .info-status .dot { width: 7px; height: 7px; border-radius: 50%; }
   .st-available { background: rgba(22,163,74,0.1); color: var(--green); } .st-available .dot { background: var(--green); }
@@ -205,7 +206,7 @@
 
     <div class="info-panel">
       <div class="info-make" id="infoMake"></div>
-      <div class="info-model bebas" id="infoModel"></div>
+      <h1 class="info-model bebas" id="infoModel"></h1>
       <div class="info-status" id="infoStatus"></div>
 
       <div class="info-price-box">
@@ -264,7 +265,7 @@ function escapeHtml(s) {
 }
 
 function getCarId() {
-  return new URLSearchParams(location.search).get('id');
+  return window.KG_ID || new URLSearchParams(location.search).get('id');
 }
 
 function setMainImage(i) {
@@ -280,7 +281,7 @@ document.getElementById('nextBtn').addEventListener('click', () => setMainImage(
 
 function renderCarCard(c) {
   const cover = (c.photos && c.photos[0]?.url) || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=400';
-  return `<a class="car-card" href="car.html?id=${c.id}">
+  return `<a class="car-card" href="${KGURL.car(c)}">
     <div class="car-img"><img src="${cover}" loading="lazy"><span class="car-photos">${(c.photos||[]).length} photos</span></div>
     <div class="car-info">
       <div class="car-make">${escapeHtml(c.brand)}</div>
@@ -298,10 +299,11 @@ async function loadCar() {
   const { data: car, error } = await sb.from('cars').select('*').eq('id', id).single();
   if (error || !car) { showError(); return; }
 
-  document.title = `${car.brand} ${car.model} ${car.year} for Sale Malaysia — Kansai Group`;
-
   // Dynamic SEO meta updates
-  const carUrl = `https://www.kansaigroup.my/car.html?id=${car.id}`;
+  const carUrl = 'https://www.kansaigroup.my' + KGURL.car(car);
+  // A page built by the server (/cars/…) already carries its title, tags and structured data.
+  if (!window.KG_ID) {
+  document.title = `${car.year} ${car.brand} ${car.model} for Sale Malaysia — Kansai Group`;
   const carTitle = `${car.brand} ${car.model} ${car.year} for Sale Malaysia — Kansai Group`;
   const carDesc = `${car.brand} ${car.model} ${car.year}, ${car.engine||''}, ${(car.mileage||0).toLocaleString()} km. Grade ${car.grade||'N/A'}. RM ${Number(car.price).toLocaleString()}. Ready stock Kuala Lumpur. Full auction grade sheet available.`;
   const carImage = (car.photos && car.photos[0]?.url) || 'https://www.kansaigroup.my/og-image.jpg';
@@ -344,6 +346,7 @@ async function loadCar() {
   let schemaEl = document.getElementById('carSchema');
   if (!schemaEl) { schemaEl = document.createElement('script'); schemaEl.id = 'carSchema'; schemaEl.type = 'application/ld+json'; document.head.appendChild(schemaEl); }
   schemaEl.textContent = JSON.stringify(carSchema);
+  }
   photos = (car.photos && car.photos.length) ? car.photos : [{ url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900' }];
 
   document.getElementById('bcBrand').textContent = car.brand;

@@ -14,6 +14,7 @@
 <meta property="og:url" content="https://www.kansaigroup.my/find.html">
 <meta property="og:site_name" content="Kansai Group Malaysia">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="/kg-url.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -321,7 +322,8 @@ function closeDropdown() {
 }
 
 function goCar(id) {
-  window.location.href = 'car.html?id=' + id;
+  const c = allCars.find(x => String(x.id) === String(id));
+  window.location.href = c ? KGURL.car(c) : 'car.html?id=' + id;
 }
 
 function runFullSearch(q) {
@@ -376,7 +378,7 @@ function renderResults() {
     const price = c.price
       ? `<div class="car-price bebas"><span class="cur">RM </span>${Number(c.price).toLocaleString()}</div>`
       : `<div class="car-price bebas" style="font-size:14px;color:var(--text-muted)">POA</div>`;
-    return `<a class="car-card" href="car.html?id=${c.id}">
+    return `<a class="car-card" href="${KGURL.car(c)}">
       <div class="car-img">
         ${cover ? `<img src="${cover}" loading="lazy">` : ''}
         <span class="car-badge ${statusClass[st]||'badge-available'}">${statusLabel[st]||st}</span>
