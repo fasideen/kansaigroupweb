@@ -222,6 +222,7 @@
   </div>
 
   <section class="seo" aria-labelledby="seoH2">
+   <div id="seoBody">
     <h2 id="seoH2" class="seo-h">How it works</h2>
     <div class="steps">
       <div class="step"><b>1</b><div><h3>Sign up once</h3><p>Your name, WhatsApp number and a 4-digit PIN. Works on any phone or computer.</p></div></div>
@@ -239,6 +240,7 @@
     </div>
 
     <p class="seo-about">Kansai Group runs an online car auction in Malaysia for Japanese recond cars, from our office in Kuala Lumpur. Lelong kereta online dan bidaan kereta recond Jepun.</p>
+   </div>
   </section>
 
   <p class="note" id="alNote">Bids are offers to purchase and are subject to acceptance by Kansai Group Malaysia. Prices shown include bids from approved bidders only. We reserve the right to accept or decline any bid.</p>
@@ -303,6 +305,24 @@ function paintStatic(){
   set('navBack', tr('nav_site')); set('alBadge', tr('al_badge')); set('alH1', tr('al_h1')); set('alSub', tr('al_sub'));
   set('alEnded', tr('al_ended')); set('alNote', tr('al_note'));
   const qi = document.getElementById('q'); if(qi) qi.placeholder = tr('al2_q_ph');
+  paintSeo();
+}
+// "How it works" and the questions are written in English in the page (for search engines);
+// in BM or Chinese they are rebuilt from the translations.
+let SEO_EN = null;
+function paintSeo(){
+  const box = document.getElementById('seoBody'); if(!box) return;
+  if(SEO_EN == null) SEO_EN = box.innerHTML;
+  const l = document.documentElement.lang;
+  if(l !== 'ms' && l !== 'zh-Hans'){ box.innerHTML = SEO_EN; return; }
+  const T = k => tr(k);
+  const step = (n, t, d) => `<div class="step"><b>${n}</b><div><h3>${T(t)}</h3><p>${d}</p></div></div>`;
+  const qa = n => `<details><summary>${T('sq'+n)}</summary><p>${T('sa'+n)}</p></details>`;
+  box.innerHTML = `<h2 id="seoH2" class="seo-h">${T('s_how')}</h2><div class="steps">`
+    + step(1, 's1t', T('s1d'))
+    + step(2, 's2t', `<span class="pl">${T('s_live')}</span> ${T('s2l')}<br><span class="po">${T('al2_offer')}</span> ${T('s2o')}`)
+    + step(3, 's3t', T('s3d'))
+    + `</div><h2 class="seo-h">${T('s_q')}</h2><div class="faq">` + [1,2,3,4,5].map(qa).join('') + `</div><p class="seo-about">${T('s_about')}</p>`;
 }
 paintStatic();
 window.onLangChange = function(){ paintStatic(); render(); KGAccount.render(); };

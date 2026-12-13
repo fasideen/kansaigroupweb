@@ -237,3 +237,31 @@ window.KG_I18N_EXTRA.push({
     al2_new: '新上架', al2_ending_soon: '即将结束', al2_q_ph: '搜索车型，例如 Alphard、Civic、2021', al2_q_found: function (n, q) { return n + ' 辆车符合 <b>' + q + '</b>'; }, al2_q_none: function (n) { return '没有符合 <b>' + n + '</b> 的车辆。试试其他车型，或在 WhatsApp 上问我们。'; }
   }
 });
+
+// Auctions page: "How it works" and the questions in BM and Chinese (English is written in the page itself).
+window.KG_I18N_EXTRA.push({
+  bm: {
+    s_how: 'Cara ia berfungsi', s_q: 'Soalan lazim', s_live: 'Lelongan langsung',
+    s1t: 'Daftar sekali', s1d: 'Nama, nombor WhatsApp dan PIN 4 digit anda. Boleh guna di mana-mana telefon atau komputer.',
+    s2t: 'Pilih kereta', s2l: 'Deposit RM 500 setiap kereta, dipulangkan jika anda kalah.', s2o: 'Tiada deposit.',
+    s3t: 'Bida dan menang', s3d: 'Bida tertinggi apabila masa tamat akan menang. Kami WhatsApp pemenang untuk langkah seterusnya.',
+    sq1: 'Apakah beza antara kedua-duanya?', sa1: '<strong>Lelongan langsung</strong> tamat pada masa yang ditetapkan, selalunya dalam sehari, dan anda membida dengan pembeli lain secara langsung. <strong>Buat tawaran</strong> berjalan selama 3 hingga 7 hari, jadi anda boleh baca butiran penuh dan helaian lelongan dahulu, kemudian membida bila-bila masa.',
+    sq2: 'Perlukah deposit untuk membida?', sa2: '<strong>Lelongan langsung:</strong> RM 500 untuk setiap kereta yang anda sertai, diuruskan melalui WhatsApp dan dipulangkan jika anda tidak menang.<br><strong>Buat tawaran:</strong> tiada deposit. Jika anda menang, anda bayar yuran tempahan melalui WhatsApp dalam masa 24 jam (RM 1,000 melainkan halaman kereta menyatakan lain). Yuran tempahan tidak dipulangkan.',
+    sq3: 'Adakah kereta sudah dibayar duti?', sa3: 'Ya. Kereta sudah berada di Malaysia dan, melainkan dinyatakan lain, harga termasuk duti import dan AP.',
+    sq4: 'Apakah kereta dalam lelongan?', sa4: 'Kereta recond dan terpakai Jepun yang diimport terus oleh Kansai Group: MPV, kereta sport dan kereta keluarga. Kereta baharu ditambah dengan kerap.',
+    sq5: 'Di mana saya boleh lihat kereta?', sa5: 'Di pejabat kami: Unit T3-15-20, 15/F, Tower 3, 3 Towers, Jalan Ampang, 50450 Kuala Lumpur.',
+    s_about: 'Kansai Group menjalankan lelongan kereta dalam talian di Malaysia untuk kereta recond Jepun, dari pejabat kami di Kuala Lumpur.'
+  },
+  zh: {
+    s_how: '运作方式', s_q: '常见问题', s_live: '现场拍卖',
+    s1t: '一次注册', s1d: '您的姓名、WhatsApp 号码和 4 位数 PIN。任何手机或电脑都能使用。',
+    s2t: '选择车辆', s2l: '每辆车 RM 500 押金，未中标全额退还。', s2o: '无需押金。',
+    s3t: '出价并赢得', s3d: '倒计时结束时出价最高者获胜。我们会通过 WhatsApp 联系得标者安排后续步骤。',
+    sq1: '两种方式有什么不同？', sa1: '<strong>现场拍卖</strong>在指定时间结束，通常在一天内，您与其他买家实时竞价。<strong>出价购买</strong>为期 3 至 7 天，您可以先阅读完整资料和拍卖评级表，再随时出价。',
+    sq2: '出价需要押金吗？', sa2: '<strong>现场拍卖：</strong>每参加一辆车需 RM 500 押金，通过 WhatsApp 安排，未中标全额退还。<br><strong>出价购买：</strong>无需押金。若您中标，需在 24 小时内通过 WhatsApp 支付订金（除非车辆页面另有说明，否则为 RM 1,000）。订金不予退还。',
+    sq3: '车辆已缴税吗？', sa3: '是的。车辆已在马来西亚，除非另有说明，价格已包含进口税和 AP。',
+    sq4: '拍卖有哪些车？', sa4: '由 Kansai Group 从日本直接进口的再造车和二手车：MPV、跑车和家用车。定期上架新车。',
+    sq5: '在哪里可以看车？', sa5: '在我们的办公室：Unit T3-15-20, 15/F, Tower 3, 3 Towers, Jalan Ampang, 50450 Kuala Lumpur。',
+    s_about: 'Kansai Group 在吉隆坡经营马来西亚日本再造车网上拍卖。'
+  }
+});
