@@ -1,0 +1,4 @@
+scenario,api_gb_today,api_gb_with_fixes,photo_gb,extra_cost_pro_usd
+"One busy evening: 10,000 people for 1 hour",32,19,90,0
+"Four busy evenings in a month",128,76,360,3
+"10,000 visitors every day for a month, 10 minutes each",160,95,2700,74

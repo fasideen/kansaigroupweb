@@ -1,0 +1,9 @@
+part,what_the_page_asks,calls,db_seconds
+"Offer car stats (views count)","offer_public_stats: counts unique viewers by scanning every visit record",22200,175.4
+"Live car bid list","public_bids for one car, every 5 s",15804,2.7
+"Auctions list: every bid on every car","public_bids, all rows, every 30 s",13893,4.4
+"Other cars strip: bids","public_bids for up to 14 cars",15350,4.3
+"Results (sold or not)","auction_results",8287,4.0
+"Other cars strip: listings","auctions minus this one",11935,2.1
+"Auctions list: listings","auctions, all columns",13383,2.4
+"Live car listing","auctions, one car",46750,2.7

@@ -1,0 +1,13 @@
+version,visitors,requests_per_sec,median_ms,p95_ms
+As the site is today,500,228,1,6
+As the site is today,1000,454,1,7
+As the site is today,2000,923,2,12
+As the site is today,4000,1581,1991,2719
+As the site is today,7000,1649,7455,7839
+As the site is today,10000,1366,12799,13375
+With proposed fixes,500,163,2,4
+With proposed fixes,1000,364,2,4
+With proposed fixes,2000,708,2,4
+With proposed fixes,4000,1451,2,7
+With proposed fixes,7000,2279,2735,2879
+With proposed fixes,10000,2058,6239,6399
