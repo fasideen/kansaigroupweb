@@ -265,3 +265,25 @@ window.KG_I18N_EXTRA.push({
     s_about: 'Kansai Group 在吉隆坡经营马来西亚日本再造车网上拍卖。'
   }
 });
+
+/* Market price check and trust row (auctions.html cards, offer-car.html price box). */
+window.KG_I18N_EXTRA.push({
+  en: {
+    mk_less: 'RM {0} less than market', mk_less_short: 'Save RM {0}K', mk_avg: 'Market avg', mk_grade: 'Grade {0}',
+    mk_src: 'Average of {0} dealer listings, same year and spec, checked {1}.',
+    tr_sheet: 'Auction sheet', tr_sheet_g: 'Grade {0}, original', tr_sheet_o: 'Original, from Japan',
+    tr_mil: 'Mileage', tr_mil_s: 'Guaranteed or refund', tr_match: 'Price match', tr_match_s: 'Found cheaper? We match'
+  },
+  bm: {
+    mk_less: 'RM {0} bawah harga pasaran', mk_less_short: 'Jimat RM {0}K', mk_avg: 'Purata pasaran', mk_grade: 'Gred {0}',
+    mk_src: 'Purata {0} iklan peniaga, tahun dan spesifikasi sama, disemak {1}.',
+    tr_sheet: 'Helaian lelongan', tr_sheet_g: 'Gred {0}, asal', tr_sheet_o: 'Asal, dari Jepun',
+    tr_mil: 'Perbatuan', tr_mil_s: 'Dijamin atau wang dikembalikan', tr_match: 'Padanan harga', tr_match_s: 'Jumpa lebih murah? Kami padankan'
+  },
+  zh: {
+    mk_less: '比市场价低 RM {0}', mk_less_short: '省 RM {0}K', mk_avg: '市场均价', mk_grade: '评级 {0}',
+    mk_src: '同年份、同配置 {0} 个车商报价的平均值，核对于 {1}。',
+    tr_sheet: '拍卖单', tr_sheet_g: '评级 {0}，原件', tr_sheet_o: '日本原件',
+    tr_mil: '里程', tr_mil_s: '保证属实，否则退款', tr_match: '价格匹配', tr_match_s: '找到更便宜？我们匹配'
+  }
+});

@@ -94,7 +94,7 @@
   .step h3 { font-size:17px; font-weight:800; margin:6px 0 6px; }
   .step p { font-size:15px; line-height:1.55; color:#374151; }
   .pl, .po { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; padding:2px 7px; border-radius:4px; margin:6px 6px 2px 0; }
-  .pl { background:var(--red); color:#fff; } .po { background:#F6EBC9; color:#7A5A0E; }
+  .pl { background:var(--red); color:#fff; } .po { background:var(--navy); color:#fff; }
   .faq { display:flex; flex-direction:column; gap:10px; }
   .faq details { background:#fff; border:1px solid var(--border); border-radius:12px; }
   .faq summary { list-style:none; cursor:pointer; padding:16px 52px 16px 18px; font-size:16px; font-weight:700; color:var(--ink); position:relative; }
@@ -107,16 +107,20 @@
   .note { font-size:11px; color:var(--muted); text-align:center; margin-top:36px; line-height:1.6; }
   .nav-back { padding:12px 0; }
   .tab-sub { font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 20px; max-width:640px; }
-  .tag-offer { background:#C8A23C; }
+  .tag-offer { background:rgba(17,24,39,0.88); }
   .rzc { position:absolute; top:10px; right:10px; padding:4px 9px; border-radius:5px; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#fff; background:rgba(17,24,39,0.8); font-family:'Rajdhani',sans-serif; }
   .rzc.met { background:#16A34A; }
 
   /* Badges on cards */
   .bdg { position:absolute; left:10px; top:42px; display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:6px; font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
   .bdg.is-new { background:#16A34A; color:#fff; }
-  .bdg.end-soon { background:#FFD400; color:#111827; animation:esb 1.2s ease-in-out infinite; }
+  .bdg.end-soon { background:#fff; color:#111827; animation:esb 1.2s ease-in-out infinite; }
   .bdg.end-soon i { width:7px; height:7px; border-radius:50%; background:var(--red); }
-  @keyframes esb { 50% { box-shadow:0 0 0 4px rgba(255,212,0,.35); } }
+  @keyframes esb { 50% { box-shadow:0 0 0 4px rgba(230,0,18,.3); } }
+  /* Saving against the market, set per car by staff */
+  .mkt-tag { position:absolute; left:10px; bottom:10px; background:var(--red); color:#fff; padding:5px 10px; border-radius:6px; font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+  .mkt-avg { font-size:12px; color:var(--muted); margin-top:2px; }
+  .mkt-avg s { color:var(--muted); }
   /* Search */
   .srch { position:relative; display:flex; align-items:center; background:#fff; border:2px solid var(--border); border-radius:14px; margin:0 0 22px; max-width:640px; }
   .srch:focus-within { border-color:var(--red); box-shadow:0 0 0 4px rgba(230,0,18,0.1); }
@@ -154,17 +158,18 @@
   .qbtn b { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font-size:12px; }
   .livez .qbtn { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.45); }
   .livez .qbtn b { background:#fff; color:var(--red); }
-  .offz .qbtn { background:#fff; color:#7A5B0C; border:1px solid #EAD9A8; }
-  .offz .qbtn b { background:var(--gold); color:#fff; }
+  .offz .qbtn { background:#fff; color:var(--ink); border:1px solid var(--border); }
+  .offz .qbtn b { background:var(--navy); color:#fff; }
   .qbtn:hover { background:var(--red) !important; color:#fff !important; border-color:var(--red) !important; }
   /* Make an offer */
   .oz-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .oz-t { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; line-height:1; margin:0; color:var(--ink); }
-  .oz-ic { width:36px; height:36px; border-radius:10px; background:var(--gold); display:grid; place-items:center; flex:none; }
+  .oz-ic { width:36px; height:36px; border-radius:10px; background:var(--navy); display:grid; place-items:center; flex:none; }
   .oz-ic svg { width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; }
-  .chips { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 18px; }
-  .chips span { font-size:13px; font-weight:700; background:#FFF7E0; color:#7A5B0C; border:1px solid #EAD9A8; border-radius:20px; padding:6px 12px; }
-  .offz .go { background:var(--gold); color:#1F1503; padding:9px 14px; border-radius:9px; }
+  .chips { margin:10px 0 18px; font-size:14px; color:var(--muted); line-height:1.6; }
+  .chips span + span::before { content:' · '; color:#9CA3AF; }
+  .offz .go { background:var(--red); color:#fff; padding:9px 14px; border-radius:9px; box-shadow:0 6px 16px rgba(230,0,18,0.28); }
+  .offz .ended .go { background:none; color:var(--muted); box-shadow:none; padding:9px 0; }
   .card .go:hover, .card:hover .go { background:var(--red) !important; color:#fff !important; }
   /* "What's the difference" panel */
   .sheet-wrap { position:fixed; inset:0; z-index:60; background:rgba(17,24,39,0.55); display:flex; align-items:flex-end; justify-content:center; }
@@ -177,7 +182,7 @@
   .sx { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .sc { border-radius:16px; padding:14px; }
   .sc.l { background:linear-gradient(150deg,#E60012,#8E000B); color:#fff; }
-  .sc.o { background:#FFF8E6; border:2px solid var(--gold); }
+  .sc.o { background:var(--bg-alt); border:2px solid var(--navy); }
   .sc h4 { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .sc h4 .lz-dot { width:10px; height:10px; }
   .sc dl div { padding:9px 0; border-top:1px solid rgba(0,0,0,.08); }
@@ -360,6 +365,7 @@ syncClock();
 setInterval(syncClock, 60000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncClock(); });
 function isClosed(a){ return a.status==='closed' || (a.deadline && new Date(a.deadline).getTime() <= serverNow()); }
+function marketOf(a){ const m = a.listing && a.listing.market; const avg = m ? Number(m.avg) : 0; return avg > 0 ? {avg} : null; }
 function priceOf(a){ return Math.max(Number(topBid[a.id]||0), Number(a.starting_price)||0); }
 
 function countdown(dl){
@@ -390,20 +396,26 @@ function card(a, inRail){
   const left = a.deadline ? new Date(a.deadline).getTime() - serverNow() : Infinity;
   const endingSoon = !closed && !soon && left > 0 && left < (offer ? 864e5 : 36e5);
   const isNew = !closed && !endingSoon && a.created_at && serverNow() - new Date(a.created_at).getTime() < 3*864e5;
-  const badge = endingSoon ? `<span class="bdg end-soon"><i></i>${tr('al2_ending_soon')}</span>` : isNew ? `<span class="bdg is-new">${tr('al2_new')}</span>` : '';
-  const rz = offer && os ? (!os.has_reserve ? `<span class="rzc met">${tr('of_no_reserve')}</span>` : os.reserve_met ? `<span class="rzc met">${tr('of_reserve_met')}</span>` : `<span class="rzc">${tr('of_reserve')}</span>`) : '';
+  const badge = endingSoon ? `<span class="bdg end-soon"><i></i>${tr('al2_ending_soon')}</span>` : isNew && !offer ? `<span class="bdg is-new">${tr('al2_new')}</span>` : '';
+  const rz = '';
+  // Make an offer cards: reserve and "New" go in the grey line under the name, so the photo keeps two tags at most.
+  const rzText = offer && os ? (!os.has_reserve ? tr('of_no_reserve') : os.reserve_met ? tr('of_reserve_met') : tr('of_reserve')) : '';
+  const meta = offer ? [a.specs ? (/^[0-9]/.test(String(a.specs).trim()) && String(a.specs).trim().length < 8 ? tr('mk_grade', String(a.specs).trim()) : a.specs) : '', closed ? '' : rzText, isNew && !closed ? tr('al2_new') : ''].filter(Boolean).join(' · ') : a.specs;
+  const mk = offer && !closed ? marketOf(a) : null;
+  const save = mk ? mk.avg - priceOf(a) : 0;
   return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${esc(KGURL.auction(a))}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
-      <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('al2_offer'):'<i></i>'+tr('live')}</span>${closed?'':rz}
+      <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:rgba(17,24,39,0.88)"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('al2_offer'):'<i></i>'+tr('live')}</span>${closed?'':rz}
       ${badge}
       ${photos.length>1 && !(inRail && !closed)?`<span class="pc">${tr('al_photos', photos.length)}</span>`:''}
+      ${save > 0 ? `<span class="mkt-tag">${tr('mk_less', rm(save))}</span>` : ''}
       ${inRail && !closed ? `<span class="lzcd cd" data-dl="${esc(cdTarget||'')}">${cd.t}</span>` : ''}
     </div>
     <div class="body">
       <div class="nm">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
-      ${a.specs?`<div class="sp">${esc(a.specs)}</div>`:''}
+      ${meta?`<div class="sp">${esc(meta)}</div>`:''}
       <div class="row">
-        <div><div class="lb">${closed?(n?tr('al_highest'):tr('al_start')):soon||!n?tr('al_start'):tr('al_highest')}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
+        <div><div class="lb">${closed?(n?tr('al_highest'):tr('al_start')):soon||!n?tr('al_start'):tr('al_highest')}</div><div class="pr"><small>RM</small> ${rm(priceOf(a))}</div>${save > 0 ? `<div class="mkt-avg">${tr('mk_avg')} <s>RM ${rm(mk.avg)}</s></div>` : ''}</div>
         <div class="rt"><div class="lb">${closed?tr('al_status'):soon?tr('al_soon'):tr('ends_in')}</div><div class="cd${cd.soon&&!closed&&!soon?' soon':''}" ${closed?'':`data-dl="${esc(cdTarget||'')}"`}>${closed?tr('cd_ended'):cd.t}</div></div>
       </div>
       ${offer?'':entryTag(a.id, closed)}
