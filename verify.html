@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="kg-phone-safe">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <title>Japanese Auction Sheet Verification Malaysia | Kansai Group</title>
 <meta name="description" content="Buying a Japanese recon car? Request an auction sheet check in Malaysia. Send chassis and lot details to Kansai Group and receive findings via WhatsApp.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -220,7 +221,7 @@
   @media(max-width:720px){.trust-strip{padding:16px;gap:10px 18px}.hero-actions{align-items:stretch}.hero-action{width:100%}}
 
   /* LAYOUT */
-  .wrap{max-width:1140px;margin:0 auto;padding:36px 24px 0;display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:start;}
+  .wrap{max-width:1140px;margin:0 auto;padding:36px 24px 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start;}
   .card{background:var(--bg-main);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);}
   .card-pad{padding:26px;}
   .card h2{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1.5px;line-height:1;margin-bottom:6px;}
@@ -238,7 +239,7 @@
   .field input[aria-invalid="true"]{border-color:var(--red);background:#fff;}
   .err{display:none;color:var(--red);font-size:12.5px;margin-top:6px;line-height:1.4;}
   .err.show{display:block;}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;}
   .help{font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
   .btn-submit{width:100%;background:#25D366;color:#fff;border:none;border-radius:10px;padding:16px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s;}
@@ -278,7 +279,7 @@
   .sheet-box.hl{border:2px solid var(--red);background:#fff;color:var(--red);box-shadow:0 0 0 4px rgba(230,0,18,.08);}
   .sheet-box.hl b{color:var(--red);}
   .sheet-box.hl .ph{color:var(--red);}
-  .sheet-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .sheet-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
   .sheet-note{font-size:12px;color:var(--text-muted);margin-top:14px;line-height:1.6;}
   .legend{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
   .legend div{display:flex;gap:10px;align-items:baseline;font-size:13.5px;line-height:1.55;}
@@ -287,7 +288,7 @@
   .legend .jp{font-family:'Noto Sans JP',sans-serif;color:var(--text-muted);font-size:12px;}
 
   .steps{list-style:none;counter-reset:s;margin-top:4px;}
-  .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--border);}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--border);}
   .steps li:first-child{border-top:none;padding-top:4px;}
   .steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:19px;display:flex;align-items:center;justify-content:center;}
   .steps h3{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:.3px;margin-bottom:3px;}
@@ -307,7 +308,7 @@
   .wa-float{position:fixed;bottom:20px;right:20px;width:54px;height:54px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 38px rgba(0,0,0,.14);z-index:90;}
 
   @media (max-width:900px){
-    .wrap{grid-template-columns:1fr;}
+    .wrap{grid-template-columns:minmax(0,1fr);}
     .hero-watermark{font-size:140px;}
   }
   @media (max-width:720px){
@@ -319,7 +320,7 @@
     .card-pad{padding:20px 18px;}
   }
   @media (max-width:480px){
-    .row2{grid-template-columns:1fr;gap:0;}
+    .row2{grid-template-columns:minmax(0,1fr);gap:0;}
     .logo-text .btm{display:none;}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
@@ -331,7 +332,7 @@
   .info{max-width:1140px;margin:44px auto 0;padding:0 24px;}
   .info h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,4.5vw,44px);letter-spacing:1.5px;line-height:1.05;margin-bottom:14px;}
   .info p{font-size:15px;color:#374151;line-height:1.8;max-width:760px;margin-bottom:14px;}
-  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+  .info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;}
   .info-block{background:var(--bg-main);border:1px solid var(--border);border-radius:14px;padding:26px;box-shadow:var(--shadow-sm);}
   .info-block h2{font-size:30px;}
   .info-block p:last-child{margin-bottom:0;}
@@ -349,7 +350,7 @@
   .where .links{display:flex;gap:10px;flex-wrap:wrap;}
   .where .links a{display:inline-flex;align-items:center;padding:11px 18px;border-radius:9px;border:1px solid var(--border);background:#fff;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
   .where .links a:hover{border-color:var(--red);color:var(--red);}
-  @media (max-width:900px){.info-grid{grid-template-columns:1fr;}}
+  @media (max-width:900px){.info-grid{grid-template-columns:minmax(0,1fr);}}
   @media (max-width:720px){.info{padding:0 16px;margin-top:34px;}}
 
 /* 2026 concise Kansai visual update */
@@ -375,7 +376,7 @@
 .cta-buttons a{padding:13px 17px;border-radius:7px;font-size:13px;font-weight:800;white-space:nowrap}
 .cta-white{background:#fff;color:var(--red)}.cta-outline{border:1px solid #fff;color:#fff}
 .faq{max-width:1140px}.faq details{margin-bottom:9px}.faq summary{font-size:14px}
-@media(max-width:760px){.section-heading{display:block}.section-heading>p{margin-top:10px}.condition-grid{grid-template-columns:1fr;gap:12px}.condition-card{display:grid;grid-template-columns:42% 1fr}.condition-card img{height:100%;aspect-ratio:auto}.condition-copy{padding:13px}.condition-copy h3{font-size:15px}.condition-copy p{font-size:12px}.advantage-grid{grid-template-columns:1fr;gap:10px}.kansai-cta{display:block;padding:24px!important}.cta-buttons{margin-top:20px}}
+@media(max-width:760px){.section-heading{display:block}.section-heading>p{margin-top:10px}.condition-grid{grid-template-columns:minmax(0,1fr);gap:12px}.condition-card{display:grid;grid-template-columns:42% minmax(0,1fr)}.condition-card img{height:100%;aspect-ratio:auto}.condition-copy{padding:13px}.condition-copy h3{font-size:15px}.condition-copy p{font-size:12px}.advantage-grid{grid-template-columns:minmax(0,1fr);gap:10px}.kansai-cta{display:block;padding:24px!important}.cta-buttons{margin-top:20px}}
 </style>
 </head>
 <body>

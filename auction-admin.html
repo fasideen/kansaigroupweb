@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="kg-phone-safe">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <title>Auction Manager — Kansai Group (Staff)</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -60,11 +61,11 @@
   .field input, .field textarea { width:100%; padding:10px 13px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:var(--bg-alt); outline:none; font-family:'Inter',sans-serif; }
   .field input:focus, .field textarea:focus { border-color:var(--navy); background:#fff; }
   .field input.mono { font-family:'JetBrains Mono',monospace; }
-  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .row2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
   .sec-toggles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:6px 14px; padding:10px 12px; border:1px solid var(--line,#e5e7eb); border-radius:8px; }
   .sec-t { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer; margin:0; }
   .sec-t input { width:16px; height:16px; margin:0; }
-  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .row3 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:12px; }
   .hint { font-size:11px; color:var(--muted); margin-top:4px; }
 
   .btn { background:var(--red); color:#fff; border:none; border-radius:9px; padding:13px 22px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
@@ -123,7 +124,7 @@
   .code-tag { font-family:'JetBrains Mono',monospace; font-weight:700; background:var(--bg-alt); padding:3px 8px; border-radius:6px; }
   .tbl-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:14px; }
   .tbl-wrap .bids-table { margin-top:0; min-width:520px; }
-  @media (max-width:600px) { .app { padding:16px 12px 48px; } .row2, .row3 { grid-template-columns:1fr; } .card { padding:16px; } .link-box { min-width:0; flex-basis:100%; } .auction-actions .btn { flex:1; } }
+  @media (max-width:600px) { .app { padding:16px 12px 48px; } .row2, .row3 { grid-template-columns:minmax(0,1fr); } .card { padding:16px; } .link-box { min-width:0; flex-basis:100%; } .auction-actions .btn { flex:1; } }
   .toast.show { opacity:1; }
   .reg-alert { position:fixed; top:78px; right:16px; z-index:210; width:min(440px, calc(100vw - 32px)); background:#fff; border:2px solid var(--red); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,0.25); padding:14px 16px; animation:raIn .35s ease-out; }
   @keyframes raIn { from { transform:translateY(-16px); opacity:0; } to { transform:none; opacity:1; } }
