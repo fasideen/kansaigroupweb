@@ -848,7 +848,11 @@
     '.lang-switch button.on{background:#111827;color:#fff}' +
     '.nav-r{display:flex;align-items:center;gap:12px}' +
     '.lang-switch button,.nav-back{white-space:nowrap}' +
-    '@media (max-width:480px){.logo-t{display:none}.nav-r{gap:10px}.lang-switch button{padding:6px 9px}}';
+    '@media (max-width:600px){nav{padding:0 14px!important;gap:10px}.logo-t{display:none}.nav-r{gap:8px;min-width:0}'+
+    '.lang-switch button{padding:6px 8px;min-height:34px}'+
+    '.nav-back{font-size:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border:1px solid #E5E7EB;border-radius:8px;background:#fff}'+
+    '.nav-back::before{content:"\\2190";font-size:17px;line-height:1;color:#111827}}'+
+    '@media (max-width:360px){nav{padding:0 10px!important}.nav-r{gap:6px}.lang-switch button{padding:6px 6px;font-size:11.5px}}';
   document.head.appendChild(st);
   document.documentElement.lang = lang === 'bm' ? 'ms' : (lang === 'zh' ? 'zh-Hans' : 'en');
   document.addEventListener('DOMContentLoaded', renderSwitch);
