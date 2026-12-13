@@ -116,8 +116,7 @@
   }
   /* Tabs */
   .tabs-wrap { background:#fff; border:1px solid var(--border); border-radius:16px; box-shadow:0 2px 10px rgba(17,24,39,0.04); margin-bottom:22px; scroll-margin-top:90px; }
-  .tbar { display:flex; gap:4px; padding:8px; background:var(--navy); border-radius:16px 16px 0 0; overflow-x:auto; position:sticky; top:136px; z-index:5; scrollbar-width:none; }
-  @media (max-width:700px) { .tbar { top:60px; } }
+  .tbar { display:flex; gap:4px; padding:8px; background:var(--navy); border-radius:16px 16px 0 0; overflow-x:auto; scrollbar-width:none; }
   .tbar::-webkit-scrollbar { display:none; }
   .tbar button { flex:1 0 auto; border:0; background:transparent; color:#D1D5DB; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:18px; letter-spacing:.5px; padding:12px 18px; border-radius:10px; cursor:pointer; white-space:nowrap; }
   .tbar button.on { background:#fff; color:var(--navy); box-shadow:inset 0 -3px 0 var(--red); }
@@ -193,7 +192,7 @@
 
   .panel { background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
   /* Desktop: the bid box always stays fully in view and nothing slides over it. Whole column sticks when it fits; otherwise just the bid box, and the cards below pass behind it. */
-  @media (min-width:981px) { .aside.stick { position:sticky; top:74px; } .aside.stickp .panel { position:sticky; top:74px; z-index:3; } .aside.stickp > .card { position:relative; z-index:1; } }
+  @media (min-width:981px) { .aside.stick { position:sticky; top:74px; } }
   .panel .top { background:linear-gradient(135deg,var(--navy),#3A1014); color:#fff; padding:20px 22px; }
   .mkt { margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.14); }
   .mkt-tag { display:inline-block; background:var(--red); color:#fff; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:17px; letter-spacing:.5px; text-transform:uppercase; padding:7px 12px; border-radius:7px; }
@@ -770,7 +769,7 @@ function fitAside(){
   const a = $('aside'), pn = $('panel'); if(!a || !pn) return;
   const room = innerHeight - 84;
   const all = a.offsetHeight <= room, panelOnly = !all && pn.offsetHeight <= room;
-  a.classList.toggle('stick', all); a.classList.toggle('stickp', panelOnly);
+  a.classList.toggle('stick', all);
 }
 addEventListener('resize', fitAside);
 if(window.ResizeObserver) new ResizeObserver(()=>fitAside()).observe(document.documentElement);
