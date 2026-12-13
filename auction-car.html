@@ -396,6 +396,11 @@
   /* ── Phone-first bidding ── */
   .push-btns.three { grid-template-columns:repeat(3,1fr) !important; }
   .push-btns button.on, .bb-inc button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .next-box { text-align:left; background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:14px; margin:14px 0 4px; }
+  .next-h { font-weight:800; font-size:15px; margin-bottom:8px; }
+  .next-box ol { list-style:none; margin:0; padding:0; }
+  .next-box li { display:flex; gap:10px; align-items:flex-start; font-size:14px; line-height:1.5; padding:6px 0; }
+  .next-box li b { flex:none; width:24px; height:24px; border-radius:50%; background:#E60012; color:#fff; font-size:12.5px; display:flex; align-items:center; justify-content:center; margin-top:1px; }
   .wait-box { display:flex; gap:12px; align-items:center; text-align:left; background:#FFF8E6; border:1px solid #F3D58A; border-radius:12px; padding:12px 14px; margin:12px 0; font-size:13px; line-height:1.45; color:#6B4E00; }
   .wait-spin { flex:none; width:22px; height:22px; border-radius:50%; border:3px solid #F3D58A; border-top-color:#B7791F; animation:spin 0.9s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
@@ -1543,11 +1548,16 @@ function joinedHTML(){
     ${headHTML(tr('jd_title'))}
     ${carStripHTML()}
     ${whoBarHTML(tr('jd_who_sub', rm(DEPOSIT_RM)), true)}
-    <p class="od-lead" style="text-align:left">${tr('jd_body', rm(DEPOSIT_RM))}</p>
+    ${nextStepsHTML()}
     ${waitingHTML()}
-    ${stepsHTML(1)}
     <button type="button" class="modal-submit full" onclick="closeModal()">${tr('s_done')}</button>
     <a class="link-btn wa-optional" target="_blank" rel="noopener" href="${waHref(depositMessage())}" onclick="kgTrack('whatsapp',auction.id)">${tr('rd_msg_now')}</a>`;
+}
+// What happens after joining, in plain numbered steps.
+function nextStepsHTML(){
+  const me = KGAccount.me();
+  const items = [tr('jd_n1', me ? esc(showPhone(me.phone)) : 'WhatsApp', tr('jd_reply_time')), tr('jd_n2', rm(DEPOSIT_RM)), tr('jd_n3')];
+  return `<div class="next-box"><div class="next-h">${tr('jd_next')}</div><ol>${items.map((t,i)=>`<li><b>${i+1}</b><span>${t}</span></li>`).join('')}</ol></div>`;
 }
 // The deposit for this car was already settled (refunded / applied / forfeited).
 function settledHTML(){
