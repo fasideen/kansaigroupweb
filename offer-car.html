@@ -333,7 +333,7 @@ function toast(m, ms){ const el=$('toast'); el.textContent=m; el.style.display='
 function lines(v){ if(Array.isArray(v)) return v.map(String).map(s=>s.trim()).filter(Boolean); return String(v||'').split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean); }
 function L(){ return (auction && auction.listing) || {}; }
 function carTitle(){ return [auction.year, auction.car_name].filter(Boolean).join(' '); }
-function pageUrl(){ return location.origin + KGURL.auction(auction); }
+function pageUrl(){ return location.origin + KGURL.auction(auction, window.KGI18N && KGI18N.lang()); }
 function waHref(text){ return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
 function fee(){ return Number(auction && auction.booking_fee != null ? auction.booking_fee : 1000); }
 function fmtWhen(d){ return new Date(d).toLocaleString((window.KGI18N && KGI18N.lang()==='zh') ? 'zh-CN' : (KGI18N.lang()==='bm' ? 'ms-MY' : 'en-MY'), {timeZone:'Asia/Kuala_Lumpur', weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}); }
@@ -413,7 +413,7 @@ async function refresh(){
     await loadAll();
     $('conn').style.display = 'none';
     if(!auction){ $('app').innerHTML = `<div class="msg">${esc(t('of_not_found'))}<br><br><a class="btn-r" href="auctions.html?tab=offer">${esc(t('of_nav_all'))}</a></div>`; return; }
-    if(auction.mode !== 'offer'){ location.replace(KGURL.auction(auction)); return; }
+    if(auction.mode !== 'offer'){ location.replace(KGURL.auction(auction, window.KGI18N && KGI18N.lang())); return; }
     if(lastDeadline && auction.deadline && new Date(auction.deadline) > new Date(lastDeadline) && !isClosed()) toast(t('of_extended'));
     lastDeadline = auction.deadline;
     if(!ready){ ready = true; render(); updateSEO(); loadOthers().then(()=>renderPart('results')); }
@@ -598,7 +598,7 @@ function lcard(a){
   const off = a.mode==='offer', closed = aClosed(a), n = moreCount[a.id]||0;
   const price = Math.max(moreTop[a.id]||0, Number(a.starting_price)||0);
   const nm = [a.year, a.car_name].filter(Boolean).join(' ');
-  return `<a class="lc" href="${esc(KGURL.auction(a))}">
+  return `<a class="lc" href="${esc(KGURL.auction(a, window.KGI18N && KGI18N.lang()))}">
     <div class="im"><img src="${esc(ph)}" alt="${esc(nm)}" loading="lazy"><span class="tg ${closed?'end':off?'of':''}">${esc(closed ? t('of_ended') : off ? t('al_mode_offer') : t('al_mode_live'))}</span></div>
     <div class="bd"><div class="nm">${esc(nm)}</div><div class="rw">
       <div><div class="lb">${esc(n ? t('of_high_bid') : t('of_start_bid'))}</div><div class="pr">RM ${rm(price)}</div></div>
@@ -617,7 +617,7 @@ function moreHTML(){
 
 function resultsHTML(){
   if(!others.length) return '';
-  return `<h2>${esc(t('of_results'))}</h2><div class="res">${others.map(a=>`<a href="${esc(KGURL.auction(a))}"><span>${esc([a.year,a.car_name].filter(Boolean).join(' '))}</span><span>${esc(!a.top ? t('of_no_bids_res') : a.sold ? t('of_sold_for', rm(a.top)) : t('of_high_not_met', rm(a.top)))}</span></a>`).join('')}</div>`;
+  return `<h2>${esc(t('of_results'))}</h2><div class="res">${others.map(a=>`<a href="${esc(KGURL.auction(a, window.KGI18N && KGI18N.lang()))}"><span>${esc([a.year,a.car_name].filter(Boolean).join(' '))}</span><span>${esc(!a.top ? t('of_no_bids_res') : a.sold ? t('of_sold_for', rm(a.top)) : t('of_high_not_met', rm(a.top)))}</span></a>`).join('')}</div>`;
 }
 
 function panelHTML(){

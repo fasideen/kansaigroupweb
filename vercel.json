@@ -2,15 +2,25 @@
   "redirects": [
     { "source": "/car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/cars/:id", "permanent": true },
     { "source": "/offer-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/auction/:id", "permanent": true },
-    { "source": "/auction-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/live-auction/:id", "permanent": true }
+    { "source": "/auction-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/live-auction/:id", "permanent": true },
+    { "source": "/recond/", "destination": "/recond", "permanent": true }
   ],
   "rewrites": [
     { "source": "/cars/:slug", "destination": "/api/page?section=cars&slug=:slug" },
     { "source": "/auction/:slug", "destination": "/api/page?section=auction&slug=:slug" },
     { "source": "/live-auction/:slug", "destination": "/api/page?section=live-auction&slug=:slug" },
+    { "source": "/:lang(ms|zh)/cars/:slug", "destination": "/api/page?section=cars&lang=:lang&slug=:slug" },
+    { "source": "/:lang(ms|zh)/auction/:slug", "destination": "/api/page?section=auction&lang=:lang&slug=:slug" },
+    { "source": "/:lang(ms|zh)/live-auction/:slug", "destination": "/api/page?section=live-auction&lang=:lang&slug=:slug" },
+    { "source": "/recond", "destination": "/api/recond" },
+    { "source": "/recond/:make", "destination": "/api/recond?make=:make" },
+    { "source": "/recond/:make/:model", "destination": "/api/recond?make=:make&model=:model" },
+    { "source": "/:lang(ms|zh)/recond", "destination": "/api/recond?lang=:lang" },
+    { "source": "/:lang(ms|zh)/recond/:make", "destination": "/api/recond?lang=:lang&make=:make" },
+    { "source": "/:lang(ms|zh)/recond/:make/:model", "destination": "/api/recond?lang=:lang&make=:make&model=:model" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
   "functions": {
-    "api/page.js": { "includeFiles": "{car.html,offer-car.html,auction-car.html,kg-url.js}" }
+    "api/page.js": { "includeFiles": "{car.html,offer-car.html,auction-car.html,kg-url.js,kg-site-i18n.js}" }
   }
 }

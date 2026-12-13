@@ -372,7 +372,7 @@ function card(a, inRail){
   const isNew = !closed && !endingSoon && a.created_at && serverNow() - new Date(a.created_at).getTime() < 3*864e5;
   const badge = endingSoon ? `<span class="bdg end-soon"><i></i>${tr('al2_ending_soon')}</span>` : isNew ? `<span class="bdg is-new">${tr('al2_new')}</span>` : '';
   const rz = offer && os ? (!os.has_reserve ? `<span class="rzc met">${tr('of_no_reserve')}</span>` : os.reserve_met ? `<span class="rzc met">${tr('of_reserve_met')}</span>` : `<span class="rzc">${tr('of_reserve')}</span>`) : '';
-  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${esc(KGURL.auction(a))}">
+  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${esc(KGURL.auction(a, window.KGI18N && KGI18N.lang()))}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
       <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('al2_offer'):'<i></i>'+tr('live')}</span>${closed?'':rz}
       ${badge}
