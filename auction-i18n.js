@@ -814,7 +814,8 @@
   try {
     var q = new URLSearchParams(location.search).get('lang');
     var saved = localStorage.getItem('kansaiLang');
-    lang = I18N[q] ? q : (I18N[saved] ? saved : 'en');
+    // A page built by the server for one language (/ms/…, /zh/…) says so in window.KG_LANG.
+    lang = I18N[window.KG_LANG] ? window.KG_LANG : I18N[q] ? q : (I18N[saved] ? saved : 'en');
   } catch (e) {}
 
   function t(key) {
@@ -826,8 +827,10 @@
   }
   function setLang(l) {
     if (!I18N[l] || l === lang) return;
-    lang = l;
     try { localStorage.setItem('kansaiLang', l); } catch (e) {}
+    // Each language has its own address on server-built pages: go there, keeping any #… part.
+    if (window.KG_ALT && window.KG_ALT[l]) { location.href = window.KG_ALT[l] + location.search + location.hash; return; }
+    lang = l;
     document.documentElement.lang = l === 'bm' ? 'ms' : (l === 'zh' ? 'zh-Hans' : 'en');
     renderSwitch();
     if (typeof window.onLangChange === 'function') window.onLangChange(l);

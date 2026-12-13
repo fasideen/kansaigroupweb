@@ -403,7 +403,7 @@ function card(a, inRail){
   const meta = offer ? [a.specs ? (/^[0-9]/.test(String(a.specs).trim()) && String(a.specs).trim().length < 8 ? tr('mk_grade', String(a.specs).trim()) : a.specs) : '', closed ? '' : rzText, isNew && !closed ? tr('al2_new') : ''].filter(Boolean).join(' · ') : a.specs;
   const mk = offer && !closed ? marketOf(a) : null;
   const save = mk ? mk.avg - priceOf(a) : 0;
-  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${esc(KGURL.auction(a))}">
+  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${esc(KGURL.auction(a, window.KGI18N && KGI18N.lang()))}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
       <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:rgba(17,24,39,0.88)"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('al2_offer'):'<i></i>'+tr('live')}</span>${closed?'':rz}
       ${badge}
