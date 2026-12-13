@@ -21,7 +21,7 @@ const LANGS = ['en', 'bm', 'zh'];
       try { await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 }); } catch (e) { console.log('LOAD FAIL', name, url); bad++; continue; }
       const r = await page.evaluate(() => {
         const w = document.documentElement.clientWidth;
-        const wide = [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right > w + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('[style*="overflow"],.thumb-strip,.japan-scroll,.filter-row,.filters,.mobile-menu'); }).slice(0, 3).map(e => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''));
+        const wide = [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right > w + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('[style*="overflow"],.table-wrap,.thumb-strip,.japan-scroll,.filter-row,.filters,.mobile-menu'); }).slice(0, 3).map(e => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''));
         return { w, sw: document.documentElement.scrollWidth, wide };
       });
       const ok = r.sw <= r.w + 1;

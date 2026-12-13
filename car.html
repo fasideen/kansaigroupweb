@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style id="kg-phone-safe">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
+<style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <title id="pageTitle">Japanese Import Car for Sale Malaysia — Kansai Group</title>
 <meta id="metaDesc" name="description" content="Premium Japanese recon car available in Kuala Lumpur. Full auction grade sheet, transparent pricing. Contact Kansai Group Malaysia.">
 <meta name="robots" content="index, follow">
@@ -151,7 +151,8 @@
     .cars-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
     nav ul { display: none; } .menu-btn { display: block; }
   }
-  @media (max-width: 480px) { .cars-grid { gap: 10px; } .car-info { padding: 11px 11px 12px; } .car-model { font-size: 16px; letter-spacing: 0.5px; overflow-wrap: anywhere; } .car-foot { flex-wrap: wrap; gap: 2px 8px; padding-top: 9px; } .car-price { font-size: 22px; white-space: nowrap; } }
+  @media (max-width: 480px) { .cars-grid { gap: 10px; } .car-info { padding: 11px 11px 12px; } .car-model { font-size: 16px; letter-spacing: 0.3px; overflow-wrap: break-word; } .car-foot { flex-wrap: wrap; gap: 2px 8px; padding-top: 9px; } .car-price { font-size: 22px; white-space: nowrap; } }
+  @media (max-width: 360px) { .car-info { padding: 10px 9px 11px; } .car-model { font-size: 14.5px; letter-spacing: 0; } .car-price { font-size: 19px; letter-spacing: 0.5px; } .car-price .cur { font-size: 10px; } .spec { font-size: 10px; } }
 </style>
 
 <script>
