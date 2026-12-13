@@ -33,6 +33,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/kg-url.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="offer-i18n.js"></script>
 <script src="auction-i18n.js"></script>
@@ -371,7 +372,7 @@ function card(a, inRail){
   const isNew = !closed && !endingSoon && a.created_at && serverNow() - new Date(a.created_at).getTime() < 3*864e5;
   const badge = endingSoon ? `<span class="bdg end-soon"><i></i>${tr('al2_ending_soon')}</span>` : isNew ? `<span class="bdg is-new">${tr('al2_new')}</span>` : '';
   const rz = offer && os ? (!os.has_reserve ? `<span class="rzc met">${tr('of_no_reserve')}</span>` : os.reserve_met ? `<span class="rzc met">${tr('of_reserve_met')}</span>` : `<span class="rzc">${tr('of_reserve')}</span>`) : '';
-  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${offer?'offer-car.html':'auction-car.html'}?id=${esc(a.id)}">
+  return `<a data-listing-id="${esc(a.id)}" data-closed="${closed}" class="card${closed?' ended':''}" href="${esc(KGURL.auction(a))}">
     <div class="img"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">
       <span class="tag ${closed?'tag-end':offer?'tag-offer':'tag-live'}"${soon?' style="background:#C8A23C"':''}>${closed?(soldMap[a.id]===false?tr('al_not_sold'):tr('al_closed')):soon?tr('al_opens'):offer?tr('al2_offer'):'<i></i>'+tr('live')}</span>${closed?'':rz}
       ${badge}
@@ -456,7 +457,7 @@ function updateLD(live){
     description:'Online car auction Malaysia: Japanese recond and used cars, bidding from Kuala Lumpur.',
     mainEntity:{ '@type':'ItemList', numberOfItems:live.length,
       itemListElement: live.map((a,i)=>({ '@type':'ListItem', position:i+1,
-        url:new URL((a.mode==='offer'?'offer-car.html':'auction-car.html')+'?id='+a.id, location.href).href,
+        url:location.origin+KGURL.auction(a),
         name:[a.year,a.car_name].filter(Boolean).join(' ')+' auction' })) } });
 }
 

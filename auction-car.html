@@ -22,6 +22,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LKKF936237');</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/kg-url.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="offer-i18n.js"></script>
 <script src="auction-i18n.js"></script>
@@ -556,7 +557,7 @@ let pollInterval = null;
 
 function esc(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function rm(n){ return Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:0,maximumFractionDigits:0}); }
-function getAuctionId(){ return new URLSearchParams(location.search).get('id'); }
+function getAuctionId(){ return window.KG_ID || new URLSearchParams(location.search).get('id'); }
 function setLoading(msg){ const l=document.getElementById('loading'); if(l) l.textContent=msg; }
 
 let refreshPromise = null, dataFresh = false, endedState = null;
@@ -578,7 +579,7 @@ async function refreshAuction(){
         readAll(()=>sb.from('public_bids').select('*').eq('auction_id',id).order('amount',{ascending:false}).order('id'))
       ]);
       if(result.error || !result.data) throw result.error || new Error('Listing not found.');
-      if(result.data.mode==='offer'){ location.replace('offer-car.html?id='+encodeURIComponent(result.data.id)+location.hash); return false; }
+      if(result.data.mode==='offer'){ location.replace(KGURL.auction(result.data)+location.search+location.hash); return false; }
       const changed = !auction || JSON.stringify(auction)!==JSON.stringify(result.data);
       auction = result.data;
       bids = nextBids;
@@ -677,7 +678,7 @@ function isClosed(){
   return false;
 }
 
-function pageUrl(){ return location.origin + location.pathname + '?id=' + encodeURIComponent(auction.id); }
+function pageUrl(){ return location.origin + KGURL.auction(auction); }
 function endsAtText(closed){
   if(!auction.deadline) return '';
   const loc = {en:'en-MY', bm:'ms-MY', zh:'zh-CN'}[KGI18N.lang()] || 'en-MY';
@@ -1017,7 +1018,7 @@ function renderMore(){
     const price = Math.max(otherTop[a.id]||0, Number(a.starting_price)||0);
     const nm = [a.car_name, a.year].filter(Boolean).join(' · ');
     const off = a.mode==='offer';
-    return `<a class="mc" href="${off?'offer-car.html':'auction-car.html'}?id=${esc(a.id)}">
+    return `<a class="mc" href="${esc(KGURL.auction(a))}">
       <div class="mi"><img src="${esc(ph)}" alt="${esc(nm)}" loading="lazy"><span class="mt"${off?' style="background:#C8A23C"':''}>${off?tr('of_badge'):tr('live')}</span></div>
       <div class="mb"><div class="mn">${esc(nm)}</div>
         <div class="mr"><div><div class="ml">${tr('current_bid')}</div><div class="mp"><small>RM</small> ${rm(price)}</div></div>
@@ -1035,6 +1036,7 @@ function metaTag(key, content, isProp){
   el.setAttribute('content', content);
 }
 function updateSEO(){
+  if(window.KG_ID) return; // the server already wrote the title, tags and structured data
   const url = pageUrl(), closed = isClosed(), price = currentPrice();
   const nm = [auction.car_name, auction.year].filter(Boolean).join(' ');
   const plain = String(auction.description||'').replace(/\s*•\s*/g,', ').replace(/\s+/g,' ').trim();
@@ -1058,7 +1060,7 @@ function updateSEO(){
         seller:{ '@type':'AutoDealer', name:'Kansai Group Malaysia', url:'https://www.kansaigroup.my' } } },
     { '@type':'BreadcrumbList', itemListElement:[
       { '@type':'ListItem', position:1, name:'Home', item:location.origin+'/' },
-      { '@type':'ListItem', position:2, name:'Live Auctions', item:new URL('auctions.html', location.href).href },
+      { '@type':'ListItem', position:2, name:'Live Auctions', item:location.origin+'/auctions.html' },
       { '@type':'ListItem', position:3, name:nm, item:url } ] } ] };
   let s = document.getElementById('ld-auction');
   if(!s){ s = document.createElement('script'); s.type='application/ld+json'; s.id='ld-auction'; document.head.appendChild(s); }

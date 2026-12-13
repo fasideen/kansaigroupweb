@@ -247,3 +247,9 @@ Use a clearly marked test name such as `TEST – <agent>`. If possible, use a ph
 - **Stats (B10):** count unverified offers in staff stats?
 - **Unverified at close:** should an offer that is still unverified when the auction closes be auto-declined, or kept for staff? The Terms currently say it "may be declined".
 - **Anti-sniping:** extend the deadline when a verified offer lands in the last minutes? Not built. Would be a `validate_bid` / trigger change plus small front-end copy.
+
+> **Update 13 Dec 2026: readable car addresses for Google and AI search** (branch `claude/project-thread-c5eqc7`).
+> - Cars and auction cars now live at `/cars/<year-make-model>-<8 id chars>`, `/auction/…` (Make an Offer) and `/live-auction/…`. `kg-url.js` builds them (pages and server share it).
+> - `api/page.js` (Vercel function) reads the record from Supabase with the public key and sends the template (`car.html`, `offer-car.html`, `auction-car.html`) with the title, description, canonical, Open Graph and Car/Offer structured data filled in, plus the car's facts in the page body. The page's own script then takes over; `window.KG_ID` tells it the record.
+> - `vercel.json` forwards old `?id=` links (301) and serves `/sitemap.xml` live from `api/sitemap.js` (static `sitemap.xml` removed). A wrong or old slug forwards to the current one.
+> - No database change.

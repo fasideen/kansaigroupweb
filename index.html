@@ -75,6 +75,7 @@
 }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="/kg-url.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -611,14 +612,14 @@ function carCardHtml(c, variant = 'normal') {
   else if (c.tag === 'New In') badge = '<span class="car-badge badge-new">New In</span>';
 
   if (variant === 'incoming') {
-    return `<a class="car-card" href="car.html?id=${c.id}">
+    return `<a class="car-card" href="${KGURL.car(c)}">
       <div class="car-img"><img src="${cover}" loading="lazy"><span class="car-eta"><span class="pulse"></span>ETA ${escapeHtml(c.eta || 'TBA')}</span></div>
       <div class="car-info"><div class="car-make">${escapeHtml(c.brand)}</div><div class="car-model rajdhani">${escapeHtml(c.model.toUpperCase())}</div><div class="car-specs"><span class="spec">${c.year}</span><span class="spec">${escapeHtml(c.engine||'')}</span></div><div class="car-foot"><span class="car-enquire">Reserve →</span></div></div>
     </a>`;
   }
 
   const enquireLabel = c.status === 'Incoming' ? 'Reserve →' : (c.tag === 'Hot Deal' ? 'Enquire →' : 'Enquire →');
-  return `<a class="car-card" href="car.html?id=${c.id}">
+  return `<a class="car-card" href="${KGURL.car(c)}">
     <div class="car-img"><img src="${cover}" loading="lazy">${badge}<span class="car-photos">${photos.length} photo${photos.length===1?'':'s'}</span></div>
     <div class="car-info">
       <div class="car-make">${escapeHtml(c.brand)}</div>
@@ -657,7 +658,7 @@ function renderJapan() {
   grid.innerHTML = japan.map(c => {
     const photos = c.photos || [];
     const cover = photos[0]?.url || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=500';
-    return `<a class="car-card" href="car.html?id=${c.id}">
+    return `<a class="car-card" href="${KGURL.car(c)}">
       <div class="car-img"><img src="${cover}" loading="lazy">
         <span class="car-japan-tag">🇯🇵 Japan Stock</span>
       </div>

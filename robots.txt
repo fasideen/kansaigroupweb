@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard.html
+Disallow: /auction-admin.html
+Disallow: /api/
 
 Sitemap: https://www.kansaigroup.my/sitemap.xml
