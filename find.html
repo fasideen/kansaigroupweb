@@ -5,6 +5,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <title>Find My Car — Search Japanese Import Cars Malaysia | Kansai Group</title>
 <meta name="description" content="Search Kansai Group's full inventory of Japanese import cars in Malaysia. Available now, incoming, and stock in Japan. Can't find it? We'll source it for you.">
 <meta name="robots" content="index, follow">
@@ -43,7 +44,7 @@
   /* HERO — matches website light style */
   .find-hero{background:linear-gradient(135deg,var(--bg-alt) 0%,var(--bg-main) 100%);border-bottom:1px solid var(--border);padding:56px 24px 120px;position:relative;overflow:visible;}
   .find-hero-grid{position:absolute;inset:0;opacity:0.5;background-image:linear-gradient(rgba(0,0,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.03) 1px,transparent 1px);background-size:48px 48px;overflow:hidden;pointer-events:none;}
-  .find-hero-watermark{position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-family:'Noto Sans JP',sans-serif;font-size:200px;font-weight:700;color:rgba(230,0,18,0.03);pointer-events:none;line-height:1;overflow:hidden;max-width:100%;}
+  .find-hero-watermark{position:absolute;right:0;top:50%;transform:translateY(-50%);font-family:'Noto Sans JP',sans-serif;font-size:200px;font-weight:700;color:rgba(230,0,18,0.03);pointer-events:none;line-height:1;overflow:hidden;max-width:100%;}
   .find-hero-inner{position:relative;z-index:2;max-width:760px;margin:0 auto;text-align:center;overflow:visible;}
   .find-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(230,0,18,0.07);border:1px solid rgba(230,0,18,0.15);padding:6px 15px;border-radius:4px;font-size:10.5px;letter-spacing:2.5px;color:var(--red);text-transform:uppercase;margin-bottom:20px;font-weight:600;}
   .find-tag::before{content:'';width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 2s infinite;}
@@ -138,6 +139,8 @@
   @media(min-width:600px){.cars-grid{grid-template-columns:repeat(3,1fr);}}
   @media(min-width:900px){.cars-grid{grid-template-columns:repeat(4,1fr);}.results-section{padding:48px 40px;}}
   @media(max-width:520px){.search-btn{padding:0 16px;font-size:13px;}.find-hero{padding:40px 16px 48px;}}
+  @media (max-width: 480px) { .cars-grid { gap: 10px; } .car-info { padding: 11px 11px 12px; } .car-model { font-size: 16px; letter-spacing: 0.3px; overflow-wrap: break-word; } .car-foot { flex-wrap: wrap; gap: 2px 8px; padding-top: 9px; } .car-price { font-size: 22px; white-space: nowrap; } }
+  @media (max-width: 360px) { .car-info { padding: 10px 9px 11px; } .car-model { font-size: 14.5px; letter-spacing: 0; } .car-price { font-size: 19px; letter-spacing: 0.5px; } .car-price .cur { font-size: 10px; } .spec { font-size: 10px; } }
 </style>
 
 <script>

@@ -5,6 +5,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <title id="pageTitle">Japanese Import Car for Sale Malaysia — Kansai Group</title>
 <meta id="metaDesc" name="description" content="Premium Japanese recon car available in Kuala Lumpur. Full auction grade sheet, transparent pricing. Contact Kansai Group Malaysia.">
 <meta name="robots" content="index, follow">
@@ -66,7 +67,7 @@
   .breadcrumb a:hover { color: var(--red); }
   .breadcrumb .sep { color: var(--border); }
 
-  .detail { max-width: 1200px; margin: 0 auto; padding: 18px 24px 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; }
+  .detail { max-width: 1200px; margin: 0 auto; padding: 18px 24px 0; display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 32px; }
 
   .gallery-main { position: relative; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #ECEDF0; box-shadow: var(--shadow-md); }
   .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
@@ -110,7 +111,7 @@
   .sec-label { font-size: 10.5px; letter-spacing: 3px; color: var(--red); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 11px; font-weight: 700; }
   .sec-label::before { content: ''; width: 28px; height: 2px; background: var(--red); }
   .sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 1.5px; margin-bottom: 20px; }
-  .specs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .specs-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
   .spec-tile { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 11px; padding: 18px; }
   .spec-tile .st-icon { color: var(--red); margin-bottom: 10px; }
   .spec-tile .st-val { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; }
@@ -118,7 +119,7 @@
   .desc-box { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 16px; font-size: 14px; color: var(--text-muted); line-height: 1.8; }
 
   .similar { max-width: 1200px; margin: 44px auto 0; padding: 0 24px; }
-  .cars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .cars-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
   .car-card { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); transition: transform 0.25s, box-shadow 0.25s; cursor: pointer; }
   .car-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
   .car-img { position: relative; aspect-ratio: 16/11; background: #ECEDF0; overflow: hidden; }
@@ -144,12 +145,14 @@
   .error-screen a { color: var(--red); font-weight: 600; margin-top: 10px; }
 
   @media (max-width: 880px) {
-    .detail { grid-template-columns: 1fr; gap: 22px; }
+    .detail { grid-template-columns: minmax(0,1fr); gap: 22px; }
     .info-panel { position: static; }
-    .specs-grid { grid-template-columns: repeat(2, 1fr); }
-    .cars-grid { grid-template-columns: repeat(2, 1fr); }
+    .specs-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .cars-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
     nav ul { display: none; } .menu-btn { display: block; }
   }
+  @media (max-width: 480px) { .cars-grid { gap: 10px; } .car-info { padding: 11px 11px 12px; } .car-model { font-size: 16px; letter-spacing: 0.3px; overflow-wrap: break-word; } .car-foot { flex-wrap: wrap; gap: 2px 8px; padding-top: 9px; } .car-price { font-size: 22px; white-space: nowrap; } }
+  @media (max-width: 360px) { .car-info { padding: 10px 9px 11px; } .car-model { font-size: 14.5px; letter-spacing: 0; } .car-price { font-size: 19px; letter-spacing: 0.5px; } .car-price .cur { font-size: 10px; } .spec { font-size: 10px; } }
 </style>
 
 <script>

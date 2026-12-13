@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <meta name="theme-color" content="#111827">
 <title>Offer Auction | Kansai Group Malaysia</title>
 <meta name="description" content="Bid over several days on a Japanese recond car inspected by Kansai Group. Full listing, original auction sheet, public questions and answers, no deposit to bid.">
@@ -61,7 +62,7 @@
   .gal .sheet-tile img { object-fit:cover; object-position:top; }
   .gal .st { position:absolute; left:0; right:0; bottom:0; background:var(--gold); color:#fff; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; padding:6px 10px; text-align:center; }
   .gal .more { position:absolute; inset:0; background:rgba(17,24,39,0.6); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; }
-  @media (max-width:700px) { .gal { grid-template-columns:1fr; } .gal .side { grid-template-rows:none; grid-template-columns:repeat(3,1fr); } .gal .side div { aspect-ratio:1/1; } .gal .st { font-size:11px; letter-spacing:.5px; padding:4px; line-height:1.2; } .gal .more { font-size:14px; } }
+  @media (max-width:700px) { .gal { grid-template-columns:minmax(0,1fr); } .gal .side { grid-template-rows:none; grid-template-columns:repeat(3,1fr); } .gal .side div { aspect-ratio:1/1; } .gal .st { font-size:11px; letter-spacing:.5px; padding:4px; line-height:1.2; } .gal .more { font-size:14px; } }
 
   .bar { position:sticky; top:60px; z-index:30; display:flex; align-items:center; gap:28px; flex-wrap:wrap; background:var(--navy); color:#fff; border-radius:0 0 16px 16px; padding:14px 14px 14px 24px; margin:0 0 8px; box-shadow:var(--shadow); border-top:3px solid var(--red); }
   .bar .it { display:flex; flex-direction:column; gap:2px; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#9CA3AF; font-weight:600; }
@@ -83,7 +84,7 @@
 
   .grid { display:grid; grid-template-columns:minmax(0,1fr) 370px; gap:30px; align-items:start; }
   .grid > * { min-width:0; }
-  @media (max-width:980px) { .grid { grid-template-columns:1fr; } .aside { order:-1; } }
+  @media (max-width:980px) { .grid { grid-template-columns:minmax(0,1fr); } .aside { order:-1; } }
   .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:28px 30px; margin-bottom:22px; box-shadow:0 2px 10px rgba(17,24,39,0.04); }
   @media (max-width:600px) { .card { padding:22px 18px; } }
   .card h2 { font-family:'Rajdhani',sans-serif; font-size:26px; font-weight:700; line-height:1.2; margin-bottom:16px; padding-left:14px; border-left:4px solid var(--red); }
@@ -101,7 +102,7 @@
   /* Quick facts table */
   .ftable { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px 26px; margin-bottom:22px; box-shadow:0 2px 10px rgba(17,24,39,0.04); }
   .ftable h2 { font-family:'Rajdhani',sans-serif; font-size:26px; font-weight:700; margin-bottom:14px; padding-left:14px; border-left:4px solid var(--red); }
-  .ftable dl { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .ftable dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
   .ftable dl > div { display:grid; grid-template-columns:42% 58%; border-bottom:1px solid var(--border); }
   .ftable dl > div:nth-child(odd) { border-right:1px solid var(--border); }
   .ftable dl > div:nth-last-child(-n+2):nth-child(odd), .ftable dl > div:last-child { border-bottom:0; }
@@ -109,7 +110,7 @@
   .ftable dd { margin:0; font-size:16px; font-weight:700; color:var(--ink); padding:13px 14px; overflow-wrap:anywhere; }
   @media (max-width:700px) {
     .ftable { padding:20px 16px; }
-    .ftable dl { grid-template-columns:1fr; }
+    .ftable dl { grid-template-columns:minmax(0,1fr); }
     .ftable dl > div:nth-child(odd) { border-right:0; }
     .ftable dl > div:nth-last-child(-n+2):nth-child(odd) { border-bottom:1px solid var(--border); }
     .ftable dl > div:last-child { border-bottom:0; }
@@ -140,10 +141,10 @@
   @media (max-width:600px) { .pane { padding:4px 18px 20px; } .tbar button { font-size:16px; padding:10px 14px; } }
   .blk { padding:24px 0; border-bottom:1px solid var(--border); }
   .pane > .blk:last-child, .pane > .cols2:last-child .blk { border-bottom:0; }
-  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:0 34px; border-bottom:1px solid var(--border); }
+  .cols2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 34px; border-bottom:1px solid var(--border); }
   .cols2 .blk { border-bottom:0; }
   .pane > .cols2:last-child { border-bottom:0; }
-  @media (max-width:700px) { .cols2 { grid-template-columns:1fr; } .cols2 .blk + .blk { border-top:1px solid var(--border); } }
+  @media (max-width:700px) { .cols2 { grid-template-columns:minmax(0,1fr); } .cols2 .blk + .blk { border-top:1px solid var(--border); } }
   .blk h2 { font-family:'Rajdhani',sans-serif; font-size:24px; font-weight:700; line-height:1.2; margin-bottom:14px; display:flex; align-items:center; gap:10px; }
   .blk h2::before { content:''; width:10px; height:10px; border-radius:3px; background:var(--red); flex:none; }
   .blk p, .blk li { font-size:16px; line-height:1.75; color:#374151; }
@@ -160,7 +161,7 @@
   .facts div span { color:var(--muted); font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
   .facts div b { font-weight:600; font-size:17px; overflow-wrap:anywhere; }
   .facts-intro { font-size:17px !important; margin-bottom:12px; font-weight:500; color:var(--ink) !important; }
-  @media (max-width:560px) { .facts { grid-template-columns:1fr 1fr; gap:0 16px; } .facts div b { font-size:15px; } }
+  @media (max-width:560px) { .facts { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 16px; } .facts div b { font-size:15px; } }
   .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
   .thumbs button { position:relative; border:1px solid var(--border); border-radius:10px; overflow:hidden; aspect-ratio:3/4; background:#fff; cursor:zoom-in; padding:0; }
   .thumbs img { width:100%; height:100%; object-fit:cover; }
@@ -214,7 +215,7 @@
   .panel .row b { font-size:16px; }
   .panel .acts { display:grid; gap:10px; margin-top:16px; }
   .panel .acts .btn-r { width:100%; }
-  .panel .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .panel .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
   .feedmini { margin-top:16px; }
   .feedmini h4 { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:1px; text-transform:uppercase; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .feedmini h4 i { width:8px; height:8px; border-radius:50%; background:var(--red); animation:pulse 1.2s infinite; }
@@ -227,7 +228,7 @@
   .won { background:#ECFDF5; border:1px solid #A7F3D0; border-radius:16px; padding:22px; margin-bottom:22px; }
   .won h2 { font-family:'Rajdhani',sans-serif; font-size:26px; color:#065F46; margin-bottom:6px; }
   .won p { font-size:16px; color:#065F46; line-height:1.6; margin-bottom:14px; }
-  .svc { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .svc { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
   .svc button { background:var(--bg-alt); border:1px solid var(--border); border-radius:10px; padding:13px 8px; font-size:14px; font-weight:600; cursor:pointer; min-height:50px; }
   .svc button:hover { border-color:var(--red); color:var(--red); }
   .svc a { grid-column:1/-1; text-align:center; text-decoration:none; background:#16A34A; color:#fff; border-color:#16A34A; }
@@ -926,7 +927,7 @@ function openReq(kind){
   openModal(`${mHead(t('of_req_title_'+kind))}
     ${when ? `<p class="note">${esc(t('of_req_where'))}</p><label class="f" for="rWhen">${esc(t('of_req_when'))}</label><input type="datetime-local" id="rWhen" min="${minDt}">` : ''}
     ${kind==='trade_in' ? `<label class="f" for="rCar">${esc(t('of_req_car'))}</label><input type="text" id="rCar" maxlength="80">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="rYear">${esc(t('of_req_year'))}</label><input type="number" id="rYear" inputmode="numeric" min="1980" max="2030"></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><div><label class="f" for="rYear">${esc(t('of_req_year'))}</label><input type="number" id="rYear" inputmode="numeric" min="1980" max="2030"></div>
       <div><label class="f" for="rKm">${esc(t('of_req_mileage'))}</label><input type="number" id="rKm" inputmode="numeric" min="0"></div></div>` : ''}
     ${kind==='loan_check' ? `<label class="f" for="rDown">${esc(t('of_req_down'))}</label><input type="number" id="rDown" inputmode="numeric" min="0">
       <label class="f" for="rJob">${esc(t('of_req_job'))}</label><select id="rJob"><option value="employed">${esc(t('of_req_job_emp'))}</option><option value="self_employed">${esc(t('of_req_job_self'))}</option><option value="other">${esc(t('of_req_job_other'))}</option></select>` : ''}

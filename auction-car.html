@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <meta name="theme-color" content="#111827">
 <title>Live Auction — Kansai Group</title>
 <meta name="robots" content="index, follow">
@@ -353,7 +354,7 @@
   .modal-field .amt-wrap input { padding:12px 14px 12px 48px; font-size:24px; font-weight:700; height:58px; }
   .modal-field input[aria-invalid] { border-color:var(--red); background:#fff; }
   .modal-hint.bad { color:var(--red); }
-  .field-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .field-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
   .field-err { display:none; font-size:11.5px; color:var(--red); margin-top:5px; }
   .field-err.show { display:block; }
   .deposit-note { margin-top:12px; font-size:12.5px; line-height:1.5; color:#166534; background:rgba(22,163,74,0.06); border:1px solid rgba(22,163,74,0.2); border-radius:9px; padding:9px 12px; }
@@ -391,7 +392,7 @@
   .modal .wa-btn { min-height:52px; font-size:15px; background:#128C4B; }
   .modal .wa-btn:hover { background:#0E7A40; }
   .modal .wa-btn.ghost { background:#fff; color:#128C4B; border:1.5px solid #128C4B; }
-  @media (max-width:420px) { .field-pair { grid-template-columns:1fr; gap:0; } }
+  @media (max-width:420px) { .field-pair { grid-template-columns:minmax(0,1fr); gap:0; } }
   .dp-tag { display:inline-block; margin-top:10px; background:rgba(22,163,74,0.1); border:1px solid rgba(22,163,74,0.25); color:#166534; font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:6px; letter-spacing:0.3px; }
   /* ── Phone-first bidding ── */
   .push-btns.three { grid-template-columns:repeat(3,1fr) !important; }
@@ -432,7 +433,7 @@
     #timerZone .timer.last .timer-num { font-size:30px; } #timerZone .timer.last .timer-num small { font-size:18px; }
     body.has-bidbar .c-t .bid-btn { display:none; }
     .board .board-head { margin-bottom:0; }
-    .sticky-bar.bidbar { display:grid; grid-template-columns:1fr; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); }
+    .sticky-bar.bidbar { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); }
     .bb-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:rgba(255,255,255,0.7); }
     .bb-pr strong { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1px; color:#fff; margin-left:4px; }
     .bb-inc { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
