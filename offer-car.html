@@ -17,7 +17,7 @@
 <script src="auction-i18n.js"></script>
 <script src="auction-account.js"></script>
 <style>
-  :root { --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C; --gold-soft:#FBF4E2; --navy:#111827; --navy2:#1F2937; --bg-alt:#EEF0F3; --ink:#111827; --muted:#5B6472; --border:#E3E6EA; --green:#16A34A; --shadow:0 10px 30px rgba(17,24,39,0.08); }
+  :root { --red:#E60012; --red-dark:#B3000E; --gold:#111827; --gold-soft:#F4F5F7; --navy:#111827; --navy2:#1F2937; --bg-alt:#EEF0F3; --ink:#111827; --muted:#5B6472; --border:#E3E6EA; --green:#16A34A; --shadow:0 10px 30px rgba(17,24,39,0.08); }
   * { margin:0; padding:0; box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body { font-family:'Inter',sans-serif; background:var(--bg-alt); color:var(--ink); -webkit-font-smoothing:antialiased; overflow-x:hidden; font-size:16px; }
@@ -34,7 +34,7 @@
   .hero { background:linear-gradient(135deg,#0B1220 0%,#1F2937 60%,#3A1014 100%); color:#fff; padding:28px 0 0; }
   .hero-in { max-width:1200px; margin:0 auto; padding:0 20px; }
   .wrap { max-width:1200px; margin:0 auto; padding:0 20px 120px; }
-  .badge { display:inline-flex; align-items:center; gap:8px; background:var(--gold); color:#1F1503; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:7px 14px; border-radius:6px; font-family:'Rajdhani',sans-serif; }
+  .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.35); color:#fff; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:7px 14px; border-radius:6px; font-family:'Rajdhani',sans-serif; }
   .badge i { width:7px; height:7px; border-radius:50%; background:#1F1503; animation:pulse 1.4s infinite; }
   @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
   .badge.closed { background:#374151; color:#E5E7EB; } .badge.closed i { display:none; }
@@ -46,7 +46,7 @@
   .btn-o:hover { border-color:var(--ink); }
   .btn-o.on { background:var(--navy); color:#fff; border-color:var(--navy); }
   .hero .btn-o { background:rgba(255,255,255,0.08); color:#fff; border-color:rgba(255,255,255,0.25); }
-  .hero .btn-o.on { background:var(--gold); color:#1F1503; border-color:var(--gold); }
+  .hero .btn-o.on { background:#fff; color:var(--navy); border-color:#fff; }
   .btn-r { display:inline-flex; justify-content:center; align-items:center; background:var(--red); color:#fff; border:0; border-radius:10px; padding:13px 26px; font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; min-height:50px; text-decoration:none; box-shadow:0 8px 20px rgba(230,0,18,0.3); }
   .btn-r:hover { background:var(--red-dark); }
   .btn-r[disabled] { background:#9CA3AF; cursor:not-allowed; box-shadow:none; }
@@ -59,7 +59,7 @@
   .gal img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .gal .sheet-tile { background:#fff !important; }
   .gal .sheet-tile img { object-fit:cover; object-position:top; }
-  .gal .st { position:absolute; left:0; right:0; bottom:0; background:var(--gold); color:#1F1503; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; padding:6px 10px; text-align:center; }
+  .gal .st { position:absolute; left:0; right:0; bottom:0; background:var(--gold); color:#fff; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; padding:6px 10px; text-align:center; }
   .gal .more { position:absolute; inset:0; background:rgba(17,24,39,0.6); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; }
   @media (max-width:700px) { .gal { grid-template-columns:1fr; } .gal .side { grid-template-rows:none; grid-template-columns:repeat(3,1fr); } .gal .side div { aspect-ratio:1/1; } .gal .st { font-size:11px; letter-spacing:.5px; padding:4px; line-height:1.2; } .gal .more { font-size:14px; } }
 
@@ -68,7 +68,7 @@
   .bar .it b { color:#fff; font-family:'JetBrains Mono',monospace; font-size:22px; letter-spacing:0; text-transform:none; }
   .bar .it b.soon { color:#FCA5A5; }
   .bar .sp { flex:1; }
-  .rz { display:inline-block; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:5px 10px; border-radius:6px; background:#F59E0B; color:#1F1503; }
+  .rz { display:inline-block; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:5px 10px; border-radius:6px; background:#F59E0B; color:#fff; }
   .rz.met, .rz.none { background:#16A34A; color:#fff; }
   .ends-line { font-size:14px; color:var(--muted); margin:10px 0 24px; }
   .mbar { display:none; }
@@ -122,7 +122,7 @@
   .tbar button { flex:1 0 auto; border:0; background:transparent; color:#D1D5DB; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:18px; letter-spacing:.5px; padding:12px 18px; border-radius:10px; cursor:pointer; white-space:nowrap; }
   .tbar button.on { background:#fff; color:var(--navy); box-shadow:inset 0 -3px 0 var(--red); }
   .tbar button:hover { background:var(--red) !important; color:#fff !important; }
-  .tn { display:inline-block; min-width:22px; padding:0 6px; border-radius:11px; background:var(--gold); color:#1F1503; font-size:13px; line-height:20px; margin-left:4px; }
+  .tn { display:inline-block; min-width:22px; padding:0 6px; border-radius:11px; background:var(--gold); color:#fff; font-size:13px; line-height:20px; margin-left:4px; }
   .pane { padding:6px 30px 26px; }
   .acc-h { display:none; }
   @media (max-width:700px) {
@@ -163,7 +163,7 @@
   .facts-intro { font-size:17px !important; margin-bottom:12px; font-weight:500; color:var(--ink) !important; }
   @media (max-width:560px) { .facts { grid-template-columns:1fr 1fr; gap:0 16px; } .facts div b { font-size:15px; } }
   .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
-  .thumbs button { position:relative; border:1px solid #EAD9A8; border-radius:10px; overflow:hidden; aspect-ratio:3/4; background:#fff; cursor:zoom-in; padding:0; }
+  .thumbs button { position:relative; border:1px solid var(--border); border-radius:10px; overflow:hidden; aspect-ratio:3/4; background:#fff; cursor:zoom-in; padding:0; }
   .thumbs img { width:100%; height:100%; object-fit:cover; }
   .docs a { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 0; border-bottom:1px solid var(--border); font-size:16px; text-decoration:none; }
   .docs a span:last-child { color:var(--red); font-weight:700; white-space:nowrap; }
@@ -185,7 +185,7 @@
   .steps { list-style:none; counter-reset:st; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; padding:0; }
   .steps li { counter-increment:st; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px 16px 16px 60px; position:relative; font-size:15px; line-height:1.6; color:#E5E7EB; }
   .steps li::before { content:counter(st); position:absolute; left:14px; top:14px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; display:grid; place-items:center; }
-  .steps li:nth-child(3n+2)::before { background:var(--gold); color:#1F1503; }
+  .steps li:nth-child(3n+2)::before { background:var(--gold); color:#fff; }
   .how .note { color:#9CA3AF; margin-top:16px; } .how a { color:#FCA5A5; }
   @media (max-width:600px) { .how { padding:24px 18px; } .how h2 { font-size:32px; } }
   .res a { display:flex; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); font-size:16px; text-decoration:none; }
@@ -195,6 +195,17 @@
   /* Desktop: the bid box always stays fully in view and nothing slides over it. Whole column sticks when it fits; otherwise just the bid box, and the cards below pass behind it. */
   @media (min-width:981px) { .aside.stick { position:sticky; top:74px; } .aside.stickp .panel { position:sticky; top:74px; z-index:3; } .aside.stickp > .card { position:relative; z-index:1; } }
   .panel .top { background:linear-gradient(135deg,var(--navy),#3A1014); color:#fff; padding:20px 22px; }
+  .mkt { margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.14); }
+  .mkt-tag { display:inline-block; background:var(--red); color:#fff; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:17px; letter-spacing:.5px; text-transform:uppercase; padding:7px 12px; border-radius:7px; }
+  .mkt-avg { margin-top:8px; font-size:13px; color:rgba(255,255,255,0.7); } .mkt-avg s { color:rgba(255,255,255,0.85); }
+  .mkt-src { margin-top:4px; font-size:11px; color:rgba(255,255,255,0.5); line-height:1.4; }
+  .bar .mkt-it s { opacity:.7; } .bar .mkt-it .mkt-tag { font-size:13px; padding:4px 8px; border-radius:5px; margin-left:6px; vertical-align:2px; }
+  .trust { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-bottom:1px solid var(--border); }
+  .trust > * { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:14px 6px 12px; text-align:center; font-size:12px; font-weight:600; line-height:1.25; color:var(--ink); background:none; border:0; font-family:'Inter',sans-serif; }
+  .trust > * + * { border-left:1px solid var(--border); }
+  .trust button { cursor:pointer; } .trust button:hover { background:var(--bg-alt); }
+  .trust svg { display:block; margin:0 auto 6px; width:24px; height:24px; stroke:var(--red); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .trust small { display:block; font-weight:500; color:var(--muted); font-size:11px; margin-top:2px; }
   .panel .lbl { font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#9CA3AF; font-family:'Rajdhani',sans-serif; }
   .panel .price { font-family:'Bebas Neue',sans-serif; font-size:54px; letter-spacing:1px; line-height:1.05; }
   .panel .price small { font-size:22px; color:#9CA3AF; }
@@ -241,7 +252,7 @@
   .feed .meta b { font-weight:700; color:var(--ink); }
   .feed .meta .t { color:var(--muted); }
   .feed .tagk { background:var(--red); color:#fff; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 6px; border-radius:4px; }
-  .tagy { background:var(--gold); color:#1F1503; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 6px; border-radius:4px; }
+  .tagy { background:var(--gold); color:#fff; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 6px; border-radius:4px; }
   .feed .body { font-size:16px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; color:#374151; }
   .feed .bidrow { display:inline-flex; align-items:center; gap:10px; background:var(--navy); color:#fff; border-radius:8px; padding:7px 14px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:16px; }
   .feed .quote { font-size:13px; color:var(--muted); border-left:3px solid var(--border); padding-left:8px; margin-bottom:6px; }
@@ -258,7 +269,7 @@
   .lc .im { position:relative; aspect-ratio:16/10; background:#E5E7EB; }
   .lc .im img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .lc .tg { position:absolute; top:10px; left:10px; padding:4px 10px; border-radius:5px; font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#fff; background:var(--red); }
-  .lc .tg.of { background:var(--gold); color:#1F1503; } .lc .tg.end { background:#6B7280; }
+  .lc .tg.of { background:var(--gold); color:#fff; } .lc .tg.end { background:#6B7280; }
   .lc .bd { padding:14px 16px 16px; }
   .lc .nm { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; line-height:1.15; }
   .lc .rw { display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px; }
@@ -332,6 +343,23 @@ function $(id){ return document.getElementById(id); }
 function toast(m, ms){ const el=$('toast'); el.textContent=m; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none', ms||4000); }
 function lines(v){ if(Array.isArray(v)) return v.map(String).map(s=>s.trim()).filter(Boolean); return String(v||'').split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean); }
 function L(){ return (auction && auction.listing) || {}; }
+// Market price check, entered per car by staff: listing.market = {avg, count, checked}.
+function market(){ const m = L().market || {}; const avg = Number(m.avg) || 0; return avg > 0 ? {avg, count:Number(m.count)||0, checked:m.checked||''} : null; }
+function saving(){ const m = market(); if(!m || isClosed()) return 0; const s = m.avg - currentPrice(); return s > 0 ? s : 0; }
+function mktDate(d){ const x = d ? new Date(d + 'T00:00:00') : null; return x && Number.isFinite(x.getTime()) ? x.toLocaleDateString(({bm:'ms-MY', zh:'zh-CN'})[window.KGI18N && KGI18N.lang && KGI18N.lang()] || 'en-GB', {day:'numeric', month:'short', year:'numeric'}) : ''; }
+function marketHTML(){
+  const m = market(), s = saving(); if(!m || !s) return '';
+  const when = mktDate(m.checked);
+  return `<div class="mkt"><span class="mkt-tag">${esc(t('mk_less', rm(s)))}</span><div class="mkt-avg">${esc(t('mk_avg'))} <s>RM ${rm(m.avg)}</s></div>${m.count ? `<div class="mkt-src">${esc(t('mk_src', m.count, when))}</div>` : ''}</div>`;
+}
+function trustHTML(){
+  const l = L(), sheet = (l.auction_sheet||[]).filter(Boolean), grade = l.facts && l.facts.grade, tiles = [];
+  const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  if(sheet.length) tiles.push(`<button type="button" onclick="openLb(${JSON.stringify(sheet).replace(/"/g,'&quot;')},0)">${ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>')}${esc(t('tr_sheet'))}<small>${esc(grade ? t('tr_sheet_g', grade) : t('tr_sheet_o'))}</small></button>`);
+  if(l.promise_mileage) tiles.push(`<div>${ic('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')}${esc(t('tr_mil'))}<small>${esc(t('tr_mil_s'))}</small></div>`);
+  if(l.promise_match && market()) tiles.push(`<div>${ic('<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>')}${esc(t('tr_match'))}<small>${esc(t('tr_match_s'))}</small></div>`);
+  return tiles.length ? `<div class="trust">${tiles.join('')}</div>` : '';
+}
 function carTitle(){ return [auction.year, auction.car_name].filter(Boolean).join(' '); }
 function pageUrl(){ return location.origin + KGURL.auction(auction); }
 function waHref(text){ return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
@@ -452,6 +480,7 @@ function barHTML(){
   return `<div class="bar" id="bar">
     <div class="it">${esc(up ? t('of_opens_in') : closed ? t('of_ended') : t('of_time_left'))} <b id="cd" class="${cd.soon&&!closed?'soon':''}">${closed ? esc(fmtWhen(auction.deadline)) : esc(cd.t)}</b></div>
     <div class="it">${esc(bids.length ? t('of_high_bid') : t('of_start_bid'))} <b id="barPrice">RM ${rm(currentPrice())}</b></div>
+    ${saving() ? `<div class="it mkt-it">${esc(t('mk_avg'))} <b><s>RM ${rm(market().avg)}</s><span class="mkt-tag">${esc(t('mk_less_short', rm(Math.round(saving()/1000))))}</span></b></div>` : ''}
     <div class="it">${esc(t('of_bids'))} <b id="barBids">${bids.length}</b></div>
     <div class="it">${esc(t('of_reserve'))} <span id="barRz">${reserveTag()}</span></div>
     <div class="sp"></div>
@@ -641,7 +670,7 @@ function panelHTML(){
   return `<div class="panel" id="panel"><div class="top">
     <div class="lbl">${esc(!bids.length ? t('of_start_bid') : closed ? t('of_high_bid') : t('of_current_bid'))}</div>
     <div class="price" id="pPrice"><small>RM</small> ${rm(currentPrice())}</div>
-    <div class="who" id="pWho">${lead ? esc(t('of_leader')) + ': <b>' + esc(lead.bidder_label||'') + '</b>' + (isMine(lead)?' <span class="tagy">'+esc(t('of_you'))+'</span>':'') : ''}</div></div><div class="bd">
+    <div class="who" id="pWho">${lead ? esc(t('of_leader')) + ': <b>' + esc(lead.bidder_label||'') + '</b>' + (isMine(lead)?' <span class="tagy">'+esc(t('of_you'))+'</span>':'') : ''}</div>${marketHTML()}</div>${trustHTML()}<div class="bd">
     <div class="row"><span>${esc(up ? t('of_opens_in') : closed ? t('of_ended') : t('of_time_left'))}</span><b id="pCd">${closed ? esc(fmtWhen(auction.deadline)) : target ? esc(countdown(target).t) : '—'}</b></div>
     <div class="row"><span>${esc(t('of_bids'))}</span><b id="pBids">${bids.length}</b></div>
     <div class="row"><span>${esc(t('of_reserve'))}</span><span id="pRz">${reserveTag()}</span></div>
