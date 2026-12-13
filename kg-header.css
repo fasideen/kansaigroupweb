@@ -1,0 +1,72 @@
+/* Kansai Group: one header for every page (kg-header.js adds the menu and language button).
+   Same look on every phone and computer. Change it here, never in a page. */
+nav.kgh{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;height:60px;min-height:60px;margin:0;padding:0 16px;
+  background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #E5E7EB;box-sizing:border-box;
+  font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;justify-content:flex-start;width:100%;max-width:none}
+nav.kgh *{box-sizing:border-box}
+nav.kgh a{text-decoration:none}
+nav.kgh .kgh-logo{display:flex;align-items:center;gap:10px;color:#111827;flex:none}
+nav.kgh .kgh-mark{width:38px;height:38px;background:#E60012;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;
+  color:#fff;font:700 15px/1 'Bebas Neue',Inter,Arial,sans-serif;letter-spacing:1px}
+nav.kgh .kgh-name{font:700 15px/1 Inter,Arial,sans-serif;letter-spacing:2.5px;color:#111827;white-space:nowrap}
+nav.kgh .kgh-links{display:flex;align-items:center;gap:24px;margin:0 0 0 auto;padding:0 8px;list-style:none}
+nav.kgh .kgh-links a{font:600 12px/1 Inter,Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#6B7280;white-space:nowrap;padding:10px 0}
+nav.kgh .kgh-links a:hover,nav.kgh .kgh-links a[aria-current]{color:#E60012}
+nav.kgh .kgh-links a.kgh-live{color:#E60012;display:inline-flex;align-items:center;gap:6px}
+nav.kgh .kgh-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#E60012}
+nav.kgh .kgh-r{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+nav.kgh .kgh-links+.kgh-r{margin-left:16px}
+nav.kgh .kgh-cta{order:2;height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 13px;border-radius:8px;background:#E60012;color:#fff;
+  font:700 13px/1 Inter,Arial,sans-serif;white-space:nowrap}
+nav.kgh .kgh-cta:hover{background:#C2000F}
+nav.kgh .kgh-cta svg{flex:none}
+nav.kgh .kgh-menu{width:36px;height:36px;display:none;place-items:center;border:1px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer;padding:0;order:9;color:#111827}
+nav.kgh .kgh-hide{display:none!important}
+
+/* Language button (same on every page) */
+nav.kgh .lang-switch{display:none!important}
+nav.kgh .lang-dd,nav.kgh .kgh-langdd{display:block!important;position:relative;order:1}
+nav.kgh #acctNav{order:2;margin-left:0!important}
+nav.kgh .lang-dd-btn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;color:#111827;
+  font:600 13px Inter,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+nav.kgh .lang-dd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;z-index:120}
+nav.kgh .lang-dd.open .lang-dd-menu{display:block}
+nav.kgh .lang-dd-menu a,nav.kgh .lang-dd-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;
+  background:none;font:500 14px Inter,Arial,sans-serif;color:#374151;text-align:left;cursor:pointer}
+nav.kgh .lang-dd-menu b{display:inline-block;min-width:30px;font-weight:700;color:#111827}
+nav.kgh .lang-dd-menu .on{background:#FEF2F2;color:#E60012}
+nav.kgh .lang-dd-menu .on b{color:#E60012}
+nav.kgh #acctNav button{height:36px;min-height:36px}
+
+/* Menu */
+.kgh-drawer{position:fixed;left:0;right:0;top:60px;bottom:0;z-index:9000;background:rgba(17,24,39,.45);display:none}
+.kgh-drawer.open{display:block}
+.kgh-drawer .kgh-panel{background:#fff;max-height:100%;overflow:auto;padding:6px 16px 16px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.kgh-drawer a{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 4px;border-bottom:1px solid #F3F4F6;
+  font:600 15px Inter,Arial,sans-serif;color:#111827;text-decoration:none}
+.kgh-drawer a::after{content:"\203A";color:#9CA3AF;font-size:20px}
+.kgh-drawer a.kgh-live{color:#E60012}
+.kgh-drawer a.kgh-wa{margin-top:12px;justify-content:center;gap:8px;border:0;border-radius:10px;background:#25D366;color:#fff}
+.kgh-drawer a.kgh-wa::after{content:none}
+.kgh-drawer a:empty{display:none}
+body.kgh-locked{overflow:hidden}
+body.kgh-locked nav.kgh{z-index:9001}
+
+@media (max-width:1100px){
+  nav.kgh .kgh-links{display:none}
+  nav.kgh .kgh-menu{display:grid}
+  nav.kgh .kgh-links+.kgh-r{margin-left:auto}
+}
+@media (max-width:600px){
+  nav.kgh{padding:0 14px!important;gap:8px}
+  nav.kgh .kgh-name{display:none}
+  nav.kgh .kgh-cta{padding:0 11px}
+}
+@media (max-width:340px){
+  nav.kgh{padding:0 10px!important}
+  nav.kgh .kgh-r{gap:6px}
+  nav.kgh .kgh-cta{padding:0 10px}
+  nav.kgh .lang-dd-btn{padding:0 8px}
+}
+@media print{nav.kgh,.kgh-drawer{display:none!important}}

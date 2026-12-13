@@ -176,6 +176,8 @@ function page({ lang, pathFor, title, desc, h1, label, bc, body, ld, robots }) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
+<link rel="stylesheet" href="/kg-header.css">
+<script src="/kg-header.js" defer></script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="${robots || 'index, follow, max-image-preview:large'}">
@@ -193,12 +195,8 @@ ${alternates(pathFor)}
 <style>${CSS}</style>
 </head>
 <body>
-<nav>
-  <a href="/" class="logo"><span class="mark">KG</span><span class="lt">KANSAI GROUP</span></a>
-  <div class="nl"><a href="/#stock">${esc(S('nav_stock'))}</a><a href="/auctions.html">${esc(tx(lang, 'nav_auction'))}</a><a href="${KGURL.pre(lang)}/recond">${esc(S('nav_models'))}</a><a href="/duty-calculator.html">${esc(S('nav_duty'))}</a></div>
-  <div class="langs">${langLinks(pathFor, lang)}</div>
-  <a class="cta-n" href="https://wa.me/${WA}">WhatsApp</a>
-</nav>
+<nav class="kgh" data-langs="links" aria-label="Main"><a href="/" class="kgh-logo" aria-label="Kansai Group home"><span class="kgh-mark">KG</span><span class="kgh-name">KANSAI GROUP</span></a><div class="kgh-links"><a href="/#stock" data-kgh="stock">Stock</a><a href="/auctions.html" class="kgh-live" data-kgh="live">Live Auctions</a><a href="/find.html" data-kgh="find">Find My Car</a><a href="/verify.html" data-kgh="verify_s">Verify</a><a href="/duty-calculator.html" data-kgh="duty_s">Duty Calc</a></div><div class="kgh-r"><div class="kgh-langslot"></div><a class="kgh-cta" href="https://wa.me/601151177026" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg><span class="kgh-cta-t">WhatsApp</span></a><button type="button" class="kgh-menu" aria-label="Menu" aria-expanded="false" aria-controls="kghDrawer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div><div id="langLinks" hidden>${langLinks(pathFor, lang)}</div></nav>
+<div class="kgh-drawer" id="kghDrawer"><div class="kgh-panel"><a href="/" data-kgh="home">Home</a><a href="/#stock" data-kgh="stock">Stock</a><a href="/auctions.html" class="kgh-live" data-kgh="live">Live Auctions</a><a href="/find.html" data-kgh="find">Find My Car</a><a href="/verify.html" data-kgh="verify">Verify Auction Sheet</a><a href="/duty-calculator.html" data-kgh="duty">Duty Calculator</a><a href="${KGURL.pre(lang)}/recond" data-kgh="models">Makes &amp; Models</a><a class="kgh-wa" href="https://wa.me/601151177026" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg><span data-kgh="wa">WhatsApp us</span></a></div></div>
 <main class="wrap">
   <div class="bc">${bc.map((b, i) => i < bc.length - 1 ? `<a href="${esc(b[1])}">${esc(b[0])}</a><span>/</span>` : `<b>${esc(b[0])}</b>`).join('')}</div>
   <header class="hero"><div class="lbl">${esc(label)}</div><h1>${esc(h1)}</h1>${body.lead}</header>
