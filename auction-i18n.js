@@ -835,12 +835,32 @@
     renderSwitch();
     if (typeof window.onLangChange === 'function') window.onLangChange(l);
   }
+  var LANG_NAMES = { en: 'English', bm: 'Bahasa Melayu', zh: '中文' };
   function renderSwitch() {
     var el = document.getElementById('langSwitch'); if (!el) return;
     el.innerHTML = LANGS.map(function (p) {
       return '<button type="button" lang="' + (p[0] === 'bm' ? 'ms' : p[0] === 'zh' ? 'zh-Hans' : 'en') + '" class="' + (p[0] === lang ? 'on' : '') + '" aria-pressed="' + (p[0] === lang) + '" onclick="KGI18N.setLang(\'' + p[0] + '\')">' + p[1] + '</button>';
     }).join('');
+    // Phone version: one small button that opens a short list.
+    var dd = document.getElementById('langDd');
+    if (!dd) { dd = document.createElement('div'); dd.id = 'langDd'; dd.className = 'lang-dd'; el.parentNode.insertBefore(dd, el.nextSibling); }
+    var cur = LANGS.filter(function (p) { return p[0] === lang; })[0] || LANGS[0];
+    dd.innerHTML = '<button type="button" class="lang-dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language" onclick="KGI18N.toggleDd(event)">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>' +
+      '<span>' + cur[1] + '</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<div class="lang-dd-menu" role="menu">' + LANGS.map(function (p) {
+        return '<button type="button" role="menuitemradio" aria-checked="' + (p[0] === lang) + '" class="' + (p[0] === lang ? 'on' : '') + '" onclick="KGI18N.setLang(\'' + p[0] + '\')"><b>' + p[1] + '</b>' + LANG_NAMES[p[0]] + '</button>';
+      }).join('') + '</div>';
   }
+  function toggleDd(e) {
+    if (e) e.stopPropagation();
+    var dd = document.getElementById('langDd'); if (!dd) return;
+    var open = !dd.classList.contains('open');
+    dd.classList.toggle('open', open);
+    dd.querySelector('.lang-dd-btn').setAttribute('aria-expanded', open);
+  }
+  document.addEventListener('click', function () { var dd = document.getElementById('langDd'); if (dd && dd.classList.contains('open')) toggleDd(); });
+  document.addEventListener('keydown', function (e) { var dd = document.getElementById('langDd'); if (e.key === 'Escape' && dd && dd.classList.contains('open')) toggleDd(); });
   // Switch styles shared by both pages
   var st = document.createElement('style');
   st.textContent = '.lang-switch{display:inline-flex;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;background:#fff}' +
@@ -848,11 +868,22 @@
     '.lang-switch button.on{background:#111827;color:#fff}' +
     '.nav-r{display:flex;align-items:center;gap:12px}' +
     '.lang-switch button,.nav-back{white-space:nowrap}' +
-    '@media (max-width:480px){.logo-t{display:none}.nav-r{gap:10px}.lang-switch button{padding:6px 9px}}';
+    '.lang-dd{display:none;position:relative}'+
+    '.lang-dd-btn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;color:#111827;font:600 13px Inter,sans-serif;cursor:pointer}'+
+    '.lang-dd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:180px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;z-index:60}'+
+    '.lang-dd.open .lang-dd-menu{display:block}'+
+    '.lang-dd-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;font:500 14px Inter,sans-serif;color:#374151;text-align:left;cursor:pointer}'+
+    '.lang-dd-menu button b{display:inline-block;min-width:30px;font-weight:700;color:#111827}'+
+    '.lang-dd-menu button.on{background:#FEF2F2;color:#E60012}.lang-dd-menu button.on b{color:#E60012}'+
+    '@media (max-width:600px){nav{padding:0 14px!important;gap:8px}.logo-t{display:none}'+
+    '.nav-r{display:contents}.lang-switch{display:none!important}.lang-dd{display:block;order:3}#acctNav{order:2;margin-left:auto}'+
+    '.nav-back{order:-1;font-size:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border:1px solid #E5E7EB;border-radius:8px;background:#fff}'+
+    '.nav-back::before{content:"\\2190";font-size:18px;line-height:1;color:#111827}'+
+    '#acctNav button{min-height:36px}}';
   document.head.appendChild(st);
   document.documentElement.lang = lang === 'bm' ? 'ms' : (lang === 'zh' ? 'zh-Hans' : 'en');
   document.addEventListener('DOMContentLoaded', renderSwitch);
 
-  window.KGI18N = { t: t, setLang: setLang, lang: function () { return lang; }, renderSwitch: renderSwitch };
+  window.KGI18N = { t: t, setLang: setLang, toggleDd: toggleDd, lang: function () { return lang; }, renderSwitch: renderSwitch };
   window.tr = t;
 })();

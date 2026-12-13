@@ -280,6 +280,26 @@
     .stat:nth-child(2) { border-right: none; }
     .footer-grid { grid-template-columns: 1fr 1fr; }
   }
+  @media (max-width: 720px) {
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hero-actions a { width: 100%; min-height: 50px; height: auto; padding: 8px 10px; font-size: 13px; letter-spacing: 1px; line-height: 1.2; text-align: center; white-space: normal; margin: 0; }
+    .hero-actions a:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 400px) {
+    .why-grid, .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .why-card { padding: 24px 12px; }
+    .sec-head { gap: 12px; }
+    .sec-head > div { min-width: 0; }
+    .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .form-group input, .form-group select, .form-group textarea { min-width: 0; width: 100%; }
+    .trust-item { min-width: 0; overflow-wrap: anywhere; }
+    h1.hero-title { font-size: 52px; }
+    nav { padding: 0 14px; }
+    .logo { gap: 8px; }
+    .logo-text .top { font-size: 17px; letter-spacing: 2px; }
+    .logo-text .btm { letter-spacing: 1.5px; }
+    .nav-cta { padding: 8px 12px; font-size: 12px; letter-spacing: 1px; }
+  }
   @media (max-width: 440px) { .footer-grid { grid-template-columns: 1fr; } .footer-bottom { flex-direction: column; text-align: center; } }
 </style>
 
