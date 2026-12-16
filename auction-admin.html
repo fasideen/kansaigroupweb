@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="kg-countries.js"></script>
 <style>
   :root { --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C; --navy:#111827; --bg:#FFFFFF; --bg-alt:#F4F5F7; --ink:#111827; --muted:#6B7280; --border:#E5E7EB; --green:#16A34A; }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -117,6 +118,21 @@
   .stat-box b { display:block; font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1px; line-height:1.1; }
   .stat-box span { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
   .bidder-row { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+  .duty-card > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; min-height:36px; }
+  .duty-card > summary::-webkit-details-marker { display:none; }
+  .duty-chev { font-size:16px; color:var(--muted); transition:transform .2s; }
+  .duty-card[open] .duty-chev { transform:rotate(180deg); }
+  .duty-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+  .duty-kpis .stat-box small { display:block; font-size:11px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .duty-chips { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; margin-bottom:10px; }
+  .duty-chips .tab { white-space:nowrap; flex:none; text-transform:none; font-family:'Inter',sans-serif; font-weight:600; letter-spacing:0; }
+  .duty-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto; gap:12px; align-items:center; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:8px; }
+  .duty-row .ph { font-family:'JetBrains Mono',monospace; font-size:13px; white-space:nowrap; }
+  .duty-row .fl { font-size:17px; margin-right:6px; vertical-align:-2px; }
+  .duty-row .car { font-size:13px; min-width:0; } .duty-row .car small { display:block; color:var(--muted); font-size:12px; }
+  .duty-new { background:rgba(230,0,18,0.1); color:var(--red); font-size:10.5px; font-weight:700; border-radius:5px; padding:2px 6px; margin-left:6px; }
+  .src-duty { background:#E0F2FE; color:#075985; }
+  @media (max-width:600px) { .duty-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .duty-row { grid-template-columns:minmax(0,1fr) auto; } .duty-row .car { grid-column:1 / -1; grid-row:2; } }
   .entries { margin-top:14px; border-top:1px dashed var(--border); padding-top:12px; }
   .entries-head { font-size:13px; font-weight:600; margin-bottom:8px; }
   .refund-note { font-size:12.5px; background:rgba(200,162,60,0.12); color:#7A5D12; border-radius:8px; padding:8px 12px; margin-bottom:8px; }
@@ -295,6 +311,16 @@
     <div class="hint" style="margin-bottom:6px">Viewings, test drives, trade-ins and loan checks from Offer Auction pages.</div>
     <div id="reqList"><div class="bids-empty">Loading…</div></div>
   </div>
+
+  <details class="card duty-card" id="dutyCard" ontoggle="dutyToggled(this.open)">
+    <summary><h3 style="margin:0;">Duty calculator sign-ups <span id="dutyBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3><span class="duty-chev" aria-hidden="true">▾</span></summary>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 6px;"><button class="btn btn-ghost btn-sm" onclick="exportDuty()">Export CSV</button><button class="btn btn-ghost btn-sm" onclick="loadDuty(true)">Refresh</button></div>
+    <div class="hint" style="margin-bottom:10px">People who signed up on the duty calculator after their 2 free checks, with the cars they checked. The country comes from the number's country code.</div>
+    <div class="duty-kpis" id="dutyKpis"></div>
+    <div class="duty-chips" id="dutyChips"></div>
+    <div class="field" style="margin-bottom:12px;"><input type="text" id="dutySearch" placeholder="Search name, number or car" oninput="renderDuty()"></div>
+    <div id="dutyList"><div class="bids-empty">Loading…</div></div>
+  </details>
 
   <div class="card" id="biddersCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
@@ -808,6 +834,86 @@ async function loadBidders(){
   bidders = data || [];
   renderBidders(); renderPendingTop(); renderRegAlert();
 }
+// ── Duty calculator sign-ups ──
+let dutyChecks = null, dutyCountry = 'all', dutyLoadedAt = 0, dutyError = '';
+function phoneLabel(p){ const s = window.KGCountries && KGCountries.split(p); return (s ? KGCountries.flag(s.iso)+' ' : '') + (window.KGCountries ? KGCountries.format(p) : '+'+p); }
+function countryOf(p){ const s = window.KGCountries && KGCountries.split(p); return s ? s.iso : ''; }
+// The box is closed by default. Its count comes from the accounts already loaded; the cars
+// checked are read only while it is open.
+function dutyToggled(open){ if(open) loadDuty(true); }
+async function loadDuty(force){
+  const card = document.getElementById('dutyCard');
+  if(card && !card.open){ renderDutyBadge(); return; }
+  if(!force && Date.now() - dutyLoadedAt < 60000) return;
+  dutyLoadedAt = Date.now();
+  try {
+    dutyChecks = await readAll(()=>sb.from('duty_checks').select('id,bidder_id,car,duty_rm,checked_at').order('checked_at',{ascending:false}).order('id',{ascending:false}));
+    dutyError = '';
+  } catch(error){
+    console.error(error);
+    dutyError = /duty_checks/.test(error.message||'') ? 'The duty sign-ups table is not in the database yet. Apply the 20261216090000_duty_signups migration.' : 'Could not load the cars checked. Previous data is kept.';
+  }
+  renderDuty();
+}
+function dutyPeople(){
+  const by = {};
+  (dutyChecks||[]).forEach(c=>{ (by[c.bidder_id] = by[c.bidder_id] || []).push(c); });
+  return bidders.filter(b=>b.source==='duty' || by[b.id]).map(b=>{
+    const checks = by[b.id] || [];
+    return { b, checks, iso: countryOf(b.phone), last: checks[0] };
+  });
+}
+function renderDutyBadge(){
+  const n = bidders.filter(b=>b.source==='duty').length, badge = document.getElementById('dutyBadge');
+  if(badge){ badge.style.display = n ? '' : 'none'; badge.textContent = n + ' sign-up' + (n===1?'':'s'); }
+}
+function setDutyCountry(c){ dutyCountry = c; renderDuty(); }
+function renderDuty(){
+  const box = document.getElementById('dutyList'); if(!box) return;
+  const all = dutyPeople();
+  const badge = document.getElementById('dutyBadge');
+  if(badge){ badge.style.display = all.length ? '' : 'none'; badge.textContent = all.length + ' sign-up' + (all.length===1?'':'s'); }
+  const week = Date.now() - 7*864e5;
+  const counts = {}; all.forEach(p=>{ counts[p.iso||'?'] = (counts[p.iso||'?']||0) + 1; });
+  const top = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  const nChecks = all.reduce((n,p)=>n+p.checks.length,0);
+  const my = counts.MY||0, other = all.length - my;
+  const cname = iso => iso && iso!=='?' ? KGCountries.name(iso,'en') : 'Unknown';
+  const cflag = iso => iso && iso!=='?' ? KGCountries.flag(iso)+' ' : '';
+  document.getElementById('dutyKpis').innerHTML =
+    `<div class="stat-box"><b>${all.length}</b><span>Sign-ups</span><small>+${all.filter(p=>new Date(p.b.created_at)>week).length} this week</small></div>`+
+    `<div class="stat-box"><b>${nChecks}</b><span>Cars checked</span><small>${all.length?(nChecks/all.length).toFixed(1):0} per person</small></div>`+
+    `<div class="stat-box"><b>${my}</b><span>🇲🇾 Malaysia</span><small>${all.length?Math.round(my*100/all.length):0}% of sign-ups</small></div>`+
+    `<div class="stat-box"><b>${other}</b><span>Other countries</span><small>${top.filter(c=>c!=='MY').slice(0,3).map(c=>cflag(c)+counts[c]).join(' · ')||'–'}</small></div>`;
+  document.getElementById('dutyChips').innerHTML = [['all','All · '+all.length]].concat(top.map(c=>[c,cflag(c)+cname(c)+' · '+counts[c]]))
+    .map(([k,l])=>`<button class="tab ${dutyCountry===k?'active':''}" onclick="setDutyCountry('${k}')">${esc(l)}</button>`).join('');
+  if(dutyError && !dutyChecks){ box.innerHTML = `<div class="bids-empty">${esc(dutyError)}</div>`; return; }
+  const q = ((document.getElementById('dutySearch')||{}).value||'').trim().toLowerCase(), dig = q.replace(/\D/g,'');
+  let list = all.filter(p=>dutyCountry==='all' || (p.iso||'?')===dutyCountry);
+  if(q) list = list.filter(p=>(p.b.name||'').toLowerCase().includes(q) || (dig && (p.b.phone||'').includes(dig)) || p.checks.some(c=>(c.car||'').toLowerCase().includes(q)));
+  list.sort((a,b)=>new Date(b.b.created_at)-new Date(a.b.created_at));
+  if(!list.length){ box.innerHTML = `<div class="bids-empty">${all.length?'No sign-ups in this list.':'No one has signed up on the duty calculator yet.'}</div>`; return; }
+  const day = Date.now() - 864e5;
+  box.innerHTML = (dutyError?`<div class="bids-empty">${esc(dutyError)}</div>`:'') + list.map(p=>{
+    const b = p.b, when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const msg = `Hi ${b.name}, this is Kansai Group. Thanks for using our duty calculator`+(p.last?` for the ${p.last.car}`:'')+`. Can we help you import it?`;
+    return `<div class="duty-row">
+      <div style="min-width:0"><div style="font-weight:600">${esc(b.name)}${new Date(b.created_at)>day?'<span class="duty-new">NEW</span>':''}</div>
+        <div class="ph"><span class="fl">${cflag(p.iso)}</span>${esc(KGCountries.format(b.phone))}</div>
+        <div class="auction-meta" style="margin:2px 0 0">${esc(cname(p.iso))} · signed up ${when}</div></div>
+      <div class="car">${p.last?`Last checked: <b>${esc(p.last.car)}</b><small>${p.last.duty_rm!=null?'Duty RM '+rm(p.last.duty_rm)+' · ':''}${p.checks.length} car${p.checks.length===1?'':'s'} checked</small>`:'<small>No cars saved yet</small>'}</div>
+      <a class="btn btn-sm" style="background:#25D366;border-color:#25D366;color:#fff" href="${waLink(b.phone,msg)}" target="_blank" rel="noopener">WhatsApp</a>
+    </div>`;
+  }).join('');
+}
+function exportDuty(){
+  const rows = [['Name','WhatsApp','Country','Signed up','Cars checked','Last car','Last duty (RM)']];
+  dutyPeople().forEach(p=>rows.push([p.b.name, '+'+p.b.phone, p.iso?KGCountries.name(p.iso,'en'):'', new Date(p.b.created_at).toISOString(), p.checks.length, p.last?p.last.car:'', p.last&&p.last.duty_rm!=null?p.last.duty_rm:'']));
+  // A cell starting with = + - @ would run as a formula in Excel; numbers like +60… are fine.
+  const cell = v=>{ v = String(v==null?'':v); if(/^[=+\-@]/.test(v) && !/^\+\d+$/.test(v)) v = "'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  const csv = rows.map(r=>r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download = 'duty-signups-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+}
 function setBidderFilter(f){ bidderFilter = f; renderBidders(); }
 function renderBidders(){
   const box = document.getElementById('bidderList'); if(!box) return;
@@ -831,8 +937,8 @@ function renderBidders(){
       : `<button class="btn btn-ghost btn-sm" onclick="if(confirm('Block ${esc(b.name).replace(/'/g,'')}? They will not be able to join or bid.'))setBidder('${b.id}',{status:'blocked'},'Blocked')" ${busy}>Block</button>`;
     btns += `<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="removeBidder('${b.id}')" ${busy}>Remove account</button>`;
     return `<div class="bidder-row"><div>
-        <div style="font-weight:600">${esc(b.name)} ${b.status==='blocked'?'<span class="badge closed">blocked</span>':''} ${b.pin_hash?'':'<span class="badge unv" title="Registered before PINs. They set a PIN by registering again with this number.">no PIN yet</span>'}</div>
-        <div class="auction-meta"><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">+${esc(b.phone)}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</div>
+        <div style="font-weight:600">${esc(b.name)} ${b.source==='duty'?'<span class="badge src-duty" title="Signed up on the duty calculator">duty calculator</span>':''} ${b.status==='blocked'?'<span class="badge closed">blocked</span>':''} ${b.pin_hash?'':'<span class="badge unv" title="Registered before PINs. They set a PIN by registering again with this number.">no PIN yet</span>'}</div>
+        <div class="auction-meta"><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">${esc(phoneLabel(b.phone))}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</div>
         ${cars?`<div class="offer-list">${cars}</div>`:''}
       </div><div class="auction-actions" style="margin:0">${btns}</div></div>`;
   }).join('');
@@ -915,7 +1021,7 @@ function entriesHTML(a, closed, winnerId){
     else if(e.status==='confirmed' && isWinner) btns = `<button class="btn btn-sm" onclick="settleWinner('${e.id}','applied')">Applied to car</button><button class="btn btn-ghost btn-sm" onclick="settleWinner('${e.id}','forfeited')">Forfeited</button>`;
     else if(e.status==='confirmed') btns = `<button class="btn btn-sm" onclick="refundDeposit('${e.id}')">Mark refunded</button>`;
     const badge = `<span class="badge ${e.status==='confirmed'||e.status==='applied'?'live':e.status==='pending'?'unv':'closed'}">${esc(ENTRY_LABEL[e.status]||e.status)}</span>`;
-    return `<tr><td>${esc(b.name)}${isWinner?' <strong>(winner)</strong>':''}</td><td><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">+${esc(b.phone)}</a></td><td>${badge}</td><td style="color:var(--muted);font-size:12px">${new Date(e.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="entry-btns">${btns}</td></tr>`;
+    return `<tr><td>${esc(b.name)}${isWinner?' <strong>(winner)</strong>':''}</td><td><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">${esc(phoneLabel(b.phone))}</a></td><td>${badge}</td><td style="color:var(--muted);font-size:12px">${new Date(e.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="entry-btns">${btns}</td></tr>`;
   };
   const toRefund = closed ? list.filter(x=>x.e.status==='confirmed' && x.b.id!==winnerId) : [];
   return `<div class="entries" id="entries-${a.id}">
@@ -1183,7 +1289,7 @@ function blockFromComment(bidderId){ if(confirm('Block this account? They will n
 async function loadAuctions(silent){
   if(refreshing) return;
   refreshing = true;
-  try { if(!bidders.length) await loadBidders(); await loadAuctionsInner(silent===true); await loadBidders(); renderRequests(); announceEntries(); renderBidders(); renderPendingTop(); renderRegAlert(); await loadStats(); setLive(true); return true; }
+  try { if(!bidders.length) await loadBidders(); await loadAuctionsInner(silent===true); await loadBidders(); renderRequests(); announceEntries(); loadDuty(); renderBidders(); renderPendingTop(); renderRegAlert(); await loadStats(); setLive(true); return true; }
   catch(error){ console.error(error); setLive(false); if(!silent) toast('Could not refresh. Previous data is kept. Please try again.',6000); return false; }
   finally { refreshing=false; }
 }
