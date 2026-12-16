@@ -101,6 +101,13 @@ button{background:none;border:0;cursor:pointer;padding:0}
 .row.on{background:rgba(220,38,38,.07);box-shadow:inset 3px 0 0 var(--red)}
 .cbx{width:22px;height:22px;border:1.5px solid #C5CAD8;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:rgba(255,255,255,.85)}
 .cbx.on{background:var(--red);border-color:var(--red)}
+.cmptag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--redsoft);color:var(--red2);font-size:10.5px;font-weight:700}
+.cmpgo{margin:8px 14px 0;width:calc(100% - 28px);min-height:46px;border-radius:12px;border:1.5px solid var(--red);background:#fff;color:var(--red2);font-weight:800;font-size:14px}
+.cmpgo:hover{background:var(--redsoft)}
+.cmpmore{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:1.5px dashed rgba(220,38,38,.5);color:var(--red2);font-weight:700;font-size:13.5px}
+@media print{.cmpgo{display:none!important}}
+.row .go{flex:none;font-size:20px;line-height:1;color:var(--soft);margin-left:-2px}
+.row:hover .go,.row.on .go{color:var(--red)}
 .rm{flex:1;min-width:0}
 .rm .m{font-size:13.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .rm .s{font-size:11.5px;color:var(--mid);margin-top:1px;overflow-wrap:anywhere}
@@ -338,7 +345,7 @@ en:{ageQ:'How old is the car?',ageHint:'The Customs value of a car depends on it
   ['Can I override the FOB value?',"Yes. After selecting a vehicle, use the 'Override FOB' field if you have a different invoice value to calculate against."],
   ["I can't find my vehicle model. What should I do?","Try searching with just the brand name, or a shorter keyword from the model. If it's still not listed, contact our team directly for a manual estimate."]],
  foot:'Estimates only, for reference. Exchange rates and duty may differ from the official assessment by the Royal Malaysian Customs Department. Official rates:',
- cmpBar:n=>`${n} cars ticked`,cmpGo:'Compare',cmpClear:'Clear',cmpT:'Compare duty',cmpClose:'Close',cmpRm:'Remove',cmpMax:'You can compare up to 3 cars.',rowsC:['Car','Engine','FOB','Duty rate','Duty','Car value + duty'],
+ cmpBar:n=>`${n} ${n===1?'car':'cars'} to compare`,cmpOn:'In compare',cmpStart:'Compare with another car',cmpPickN:n=>`Now pick another car from the list to compare with ${n}.`,cmpWaitB:'Pick another car to compare',cmpView:n=>`View comparison (${n} cars)`,cmpMore:'+ Add another car',cmpCancel:'Cancel',cmpGo:'Compare',cmpClear:'Clear',cmpT:'Compare duty',cmpClose:'Close',cmpRm:'Remove',cmpMax:'You can compare up to 3 cars.',rowsC:['Car','Engine','FOB','Duty rate','Duty','Car value + duty'],
  printTitle:'Kansai Group: import duty estimate',printSub:d=>`Generated ${d} · For reference only, subject to official Customs assessment`,rate:'rate'},
 bm:{ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umurnya, jadi pilih yang betul.',ageChip:'Umur kereta',ageNone:'pilih',pickAge:'Pilih umur kereta di atas untuk melihat duti.',cmpNeedAge:'Pilih umur kereta untuk membanding duti.',brandsH:'Jenama',modelsH:'Model',clearIn:'Kosongkan',addCost:'+ Tambah kos lain',costName:'Nama kos',costRm:'Buang',ageStep:'Langkah 3',ban:'Sedia untuk import?',banA:'Lihat stok kami di KL →',banW:'WhatsApp kami →',h1:'Kalkulator duti import',lead:'Cari dalam panduan harga Kastam, pilih kereta, dan lihat duti importnya.',
  vl:'Senarai kenderaan',total:n=>n.toLocaleString()+' jumlah',found:n=>n.toLocaleString()+' dijumpai',brand:'Jenama',model:'Model / kata kunci',bph:'cth. Toyota',mph:'cth. Alphard',
@@ -362,7 +369,7 @@ bm:{ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umur
   ['Bolehkah saya menggantikan nilai FOB?',"Boleh. Selepas memilih kenderaan, gunakan ruangan 'Ganti FOB' jika anda mempunyai nilai invois berbeza untuk dikira."],
   ['Saya tidak jumpa model kenderaan saya. Apa perlu saya buat?','Cuba cari dengan nama jenama sahaja, atau kata kunci lebih pendek daripada model. Jika masih tidak disenaraikan, hubungi pasukan kami terus untuk anggaran manual.']],
  foot:'Anggaran sahaja, untuk rujukan. Kadar tukaran dan duti mungkin berbeza daripada penilaian rasmi Jabatan Kastam Diraja Malaysia. Kadar rasmi:',
- cmpBar:n=>`${n} kereta ditanda`,cmpGo:'Banding',cmpClear:'Kosong',cmpT:'Banding duti',cmpClose:'Tutup',cmpRm:'Buang',cmpMax:'Anda boleh banding sehingga 3 kereta.',rowsC:['Kereta','Enjin','FOB','Kadar duti','Duti','Nilai kereta + duti'],
+ cmpBar:n=>`${n} kereta untuk dibanding`,cmpOn:'Dalam bandingan',cmpStart:'Banding dengan kereta lain',cmpPickN:n=>`Sekarang pilih kereta lain dari senarai untuk dibanding dengan ${n}.`,cmpWaitB:'Pilih kereta lain untuk dibanding',cmpView:n=>`Lihat bandingan (${n} kereta)`,cmpMore:'+ Tambah kereta lain',cmpCancel:'Batal',cmpGo:'Banding',cmpClear:'Kosong',cmpT:'Banding duti',cmpClose:'Tutup',cmpRm:'Buang',cmpMax:'Anda boleh banding sehingga 3 kereta.',rowsC:['Kereta','Enjin','FOB','Kadar duti','Duti','Nilai kereta + duti'],
  printTitle:'Kansai Group: anggaran duti import',printSub:d=>`Dijana ${d} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi Kastam`,rate:'kadar'},
 zh:{ageQ:'车龄多久？',ageHint:'海关估值取决于车龄，请选择正确的车龄。',ageChip:'车龄',ageNone:'请选择',pickAge:'请在上方选择车龄以查看税额。',cmpNeedAge:'请选择车龄以对比税额。',brandsH:'品牌',modelsH:'车型',clearIn:'清除',addCost:'+ 添加其他费用',costName:'费用名称',costRm:'移除',ageStep:'第 3 步',ban:'准备进口？',banA:'查看我们在吉隆坡的现车 →',banW:'WhatsApp 联系我们 →',h1:'进口税计算器',lead:'在海关价格指南中搜索，选择车型，即可查看进口税。',
  vl:'车辆列表',total:n=>'共 '+n.toLocaleString()+' 辆',found:n=>'找到 '+n.toLocaleString()+' 辆',brand:'品牌',model:'型号 / 关键词',bph:'例如 Toyota',mph:'例如 Alphard',
@@ -386,7 +393,7 @@ zh:{ageQ:'车龄多久？',ageHint:'海关估值取决于车龄，请选择正�
   ['可以自定义 FOB 吗？','可以。选择车辆后，如您有不同的发票价格，可在“自定义 FOB”栏中输入并重新计算。'],
   ['找不到我的车型怎么办？','请尝试只输入品牌名称，或使用型号中更短的关键词。如果仍然找不到，请直接联系我们的团队获取人工估算。']],
  foot:'仅供参考的估算。汇率和税额可能与马来西亚皇家关税局的正式核定有所不同。官方汇率：',
- cmpBar:n=>`已勾选 ${n} 辆`,cmpGo:'对比',cmpClear:'清除',cmpT:'税额对比',cmpClose:'关闭',cmpRm:'移除',cmpMax:'最多可对比 3 辆车。',rowsC:['车型','引擎','FOB','税率','税额','车价 + 税额'],
+ cmpBar:n=>`${n} 辆待对比`,cmpOn:'已加入对比',cmpStart:'与其他车型对比',cmpPickN:n=>`请从列表中再选一辆车，与 ${n} 对比。`,cmpWaitB:'请再选一辆车进行对比',cmpView:n=>`查看对比（${n} 辆）`,cmpMore:'+ 再加一辆车',cmpCancel:'取消',cmpGo:'对比',cmpClear:'清除',cmpT:'税额对比',cmpClose:'关闭',cmpRm:'移除',cmpMax:'最多可对比 3 辆车。',rowsC:['车型','引擎','FOB','税率','税额','车价 + 税额'],
  printTitle:'Kansai Group：进口税估算',printSub:d=>`生成于 ${d} · 仅供参考，以海关正式核定为准`,rate:'汇率'}
 };
 let LANG = window.KG_LANG || 'en';
@@ -418,7 +425,7 @@ const logo = (b, cls = '') => `<span class="bd ${cls}" aria-hidden="true">${LG[b
 
 // ═══ STATE ═══
 let DB = [];
-const S = { b:'', m:'', fam:'', dd:null, howOpen:null, age:null, cur:'', cc:0, sort:0, lim:8, view:'grp', open:{}, glim:{}, sel:null, ov:'', cmp:[], cmpOpen:false, ratesOpen:false };
+const S = { b:'', m:'', fam:'', dd:null, howOpen:null, age:null, cur:'', cc:0, sort:0, lim:8, view:'grp', open:{}, glim:{}, sel:null, ov:'', cmp:[], cmpOpen:false, cmpWait:false, ratesOpen:false };
 const R = { JPY:0, GBP:0, AUD:0, SHIP:1200 };
 let RATE_STATE = 'loading', RATE_DATE = null;   // loading | customs | bnm | fail | own | shared
 const AP_STD = 25000, AP_QUOTA = 35000;
@@ -456,9 +463,8 @@ const rangeTxt = cs => { const ds = cs.map(c => dutyOf(c).E), lo = Math.min(...d
 function rowHTML(c, withLogo) {
   const d = dutyOf(c), on = S.cmp.includes(c[0]);
   return `<div class="row ${S.sel && S.sel[0] === c[0] ? 'on' : ''}" onclick="pick(${c[0]})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')pick(${c[0]})">
-  <button class="cbx ${on ? 'on' : ''}" onclick="event.stopPropagation();tick(${c[0]})" aria-pressed="${on}" aria-label="${esc(t.cmpGo)}">${on ? '✓' : ''}</button>
-  ${withLogo ? logo(c[1], 'lg-s') : ''}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${withLogo ? esc(c[1]) + ' · ' : ''}${ccTxt(c[3])} · ${S.age == null ? c[4] : 'FOB ' + sym[c[4]] + fmt(c[5 + S.age])}</div></div>
-  ${S.age == null ? '' : `<div class="rd"><b>RM ${fmt(d.E / 1000, 1)}k</b><small>${t.dutyS}</small></div>`}</div>`;
+  ${withLogo ? logo(c[1], 'lg-s') : ''}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${withLogo ? esc(c[1]) + ' · ' : ''}${ccTxt(c[3])} · ${S.age == null ? c[4] : 'FOB ' + sym[c[4]] + fmt(c[5 + S.age])}</div>${on ? `<span class="cmptag">✓ ${t.cmpOn}</span>` : ''}</div>
+  ${S.age == null ? '' : `<div class="rd"><b>RM ${fmt(d.E / 1000, 1)}k</b><small>${t.dutyS}</small></div>`}<span class="go" aria-hidden="true">›</span></div>`;
 }
 function rowsHTML(cs, key, withLogo) {
   const lim = S.glim[key] || 6;
@@ -621,18 +627,30 @@ function renderList() {
 }
 function tick(no) {
   const i = S.cmp.indexOf(no);
-  if (i >= 0) S.cmp.splice(i, 1);
+  if (i >= 0) { S.cmp.splice(i, 1); if (S.cmp.length < 2) S.cmpOpen = false; renderCalc(); }
   else if (S.cmp.length >= 3) { alertCmp(); return; }
   else { if (!dutyAllow(no)) return; S.cmp.push(no); dutyRecord(no, false); }
   renderList(); renderCmp();
 }
+// Compare starts from a car's result: keep it, pick another car, and the comparison opens.
+function startCmp() {
+  const c = S.sel; if (!c) return;
+  if (!S.cmp.includes(c[0])) { if (S.cmp.length >= 3) { alertCmp(); return; } S.cmp.push(c[0]); }
+  S.cmpWait = true; S.cmpOpen = false; S.browsing = true; S.dd = null;
+  render();
+  setTimeout(() => { $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+}
+function cancelCmp() { S.cmpWait = false; if (S.cmp.length < 2) S.cmp = []; render(); }
 function alertCmp() { const b = document.querySelector('.cmpbar .t'); if (b) { b.textContent = t.cmpMax; setTimeout(renderCmp, 1800); } }
 function pick(no) {
   const c = DB.find(x => x[0] === no); if (!c) return;
   if (!dutyAllow(no)) return;
   if (!S.sel || S.sel[0] !== no) { S.ov = ''; resetS2(); }
-  S.sel = c; S.browsing = false; render();
+  S.sel = c; S.browsing = false;
+  if (S.cmpWait && !S.cmp.includes(no) && S.cmp.length < 3) { S.cmp.push(no); S.cmpWait = false; S.cmpOpen = true; }
+  render();
   dutyRecord(no, true);
+  if (S.cmpOpen) return;
   if (innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
 window.clickRow = pick;   // duty-signup.js opens the car the visitor was blocked on, after sign-up
@@ -705,6 +723,7 @@ function renderCalc() {
    <div class="dpanel"><div class="bar"><div style="width:${w(d.A)};background:rgba(255,255,255,.55)"></div><div style="width:${w(d.C)};background:#FDE68A"></div><div style="width:${w(d.E)};background:#fff"></div></div>
    <div class="leg"><i style="background:rgba(255,255,255,.55)"></i><span>${t.carV}</span><b>${rm(d.A)}</b><i style="background:#FDE68A"></i><span>${t.shipIns}</span><b>${rm(d.C)}</b><i style="background:#fff"></i><span>${t.duty}</span><b>${rm(d.E)}</b><span></span><span class="tt">${t.tot}</span><b class="tt">${rm(tot)}</b></div></div></div>
   <button class="cta" onclick="sendWhatsApp()">${ico.wa} ${t.wa}</button>
+  ${S.cmp.includes(c[0]) && S.cmp.length >= 2 ? `<button type="button" class="cmpgo" onclick="S.cmpOpen=true;renderCmp()">⇄ ${t.cmpView(S.cmp.length)}</button>` : S.cmp.length >= 3 ? '' : `<button type="button" class="cmpgo" onclick="startCmp()">⇄ ${t.cmpStart}</button>`}
   <div class="acts"><button onclick="window.print()">${ico.pr}${t.print}</button><button id="copyBtn" onclick="copyResult()">${ico.cp}<span>${t.copy}</span></button><button id="shareBtn" onclick="copyShareLink()">${ico.sh}<span>${t.share}</span></button><button onclick="clearSel()">${ico.cl}${t.clear}</button></div>
   ${S2.open ? step2HTML(c, d) : `<button class="landed" onclick="S2.open=true;renderCalc();setTimeout(()=>$('s2').scrollIntoView({behavior:'smooth',block:'nearest'}),30)">${t.landed}</button>`}
   <div class="sec ovr"><div class="g2"><div><span class="fl">${t.fdb} (${c[4]})</span><div class="ro">${sym[c[4]]} ${fmt(d.fob)}</div></div><div><label class="fl" for="ov">${t.ovr}</label><div class="rin"><input id="ov" placeholder="${t.ovph}" value="${esc(S.ov)}" inputmode="decimal"></div></div></div></div>
@@ -801,10 +820,14 @@ function renderCmp() {
     <tr><th>${t.rowsC[2]}</th>${cs.map(c => `<td>${sym[c[4]]}${fmt(c[5 + S.age])}</td>`).join('')}</tr>
     <tr><th>${t.rowsC[3]}</th>${ds.map(d => `<td>${d.P}</td>`).join('')}</tr>
     <tr><th>${t.rowsC[4]}</th>${ds.map(d => `<td class="${d.E === lo ? 'best' : ''}">${rm(d.E)}</td>`).join('')}</tr>
-    <tr><th>${t.rowsC[5]}</th>${ds.map(d => `<td>${rm(d.D + d.E)}</td>`).join('')}</tr></table></div>`;
+    <tr><th>${t.rowsC[5]}</th>${ds.map(d => `<td>${rm(d.D + d.E)}</td>`).join('')}</tr></table>${cs.length < 3 ? `<button type="button" class="cmpmore" onclick="S.cmpWait=true;S.cmpOpen=false;S.browsing=true;render();setTimeout(()=>$('list').scrollIntoView({behavior:'smooth',block:'start'}),40)">${t.cmpMore}</button>` : ''}</div>`;
+  } else if (S.cmpWait) {
+    S.cmpOpen = false;
+    const last = cs[cs.length - 1];
+    el.innerHTML = `<div class="cmpbar fade"><div class="t"><b>${t.cmpWaitB}</b>${esc(t.cmpPickN(last[2]))}</div><button class="x" onclick="cancelCmp()">${t.cmpCancel}</button>${cs.length >= 2 ? `<button onclick="S.cmpWait=false;S.cmpOpen=true;renderCmp()">${t.cmpGo}</button>` : ''}</div>`;
   } else {
     S.cmpOpen = false;
-    el.innerHTML = `<div class="cmpbar fade"><div class="t"><b>${t.cmpBar(cs.length)}</b>${S.age == null ? t.ageChip + ': ' + t.ageNone : `RM ${fmt(Math.min(...ds.map(d => d.E)) / 1000, 1)}k${cs.length > 1 ? ' – ' + fmt(Math.max(...ds.map(d => d.E)) / 1000, 1) + 'k' : ''}`}</div><button class="x" onclick="S.cmp=[];renderList();renderCmp()">${t.cmpClear}</button>${cs.length >= 2 ? `<button onclick="S.cmpOpen=true;renderCmp()">${t.cmpGo}</button>` : ''}</div>`;
+    el.innerHTML = `<div class="cmpbar fade"><div class="t"><b>${t.cmpBar(cs.length)}</b>${S.age == null ? t.ageChip + ': ' + t.ageNone : `RM ${fmt(Math.min(...ds.map(d => d.E)) / 1000, 1)}k${cs.length > 1 ? ' – ' + fmt(Math.max(...ds.map(d => d.E)) / 1000, 1) + 'k' : ''}`}</div><button class="x" onclick="S.cmp=[];S.cmpWait=false;render()">${t.cmpClear}</button>${cs.length >= 2 ? `<button onclick="S.cmpOpen=true;renderCmp()">${t.cmpGo}</button>` : ''}</div>`;
   }
 }
 
