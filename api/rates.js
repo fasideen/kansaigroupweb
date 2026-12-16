@@ -34,7 +34,10 @@ async function fromBNM() {
 // Customs: an old CGI page whose layout isn't documented. Read each currency's line and take the
 // first number on it, divided by 100 when the line says the rate is per 100 units.
 function parseCustoms(html) {
-  const text = html.replace(/<\/(tr|p|div|li)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+  // Each table row's cells sit on separate source lines, so flatten all whitespace first and then
+  // start a new line at each row end.
+  const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/\s+/g, ' ')
+    .replace(/<\/(tr|p|div|li)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
   const lines = text.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const out = {};
   for (const c of CODES) {
@@ -52,9 +55,27 @@ function parseCustoms(html) {
   return { ...out, date: d ? (d[2] ? d[1] + ' – ' + d[2] : d[1]) : null };
 }
 
+// The page opens on the newest week it has, which is often next week's (Customs posts it early).
+// Pick the week in force today in Malaysia and ask for that one; the page's form posts FileName.
+function weekInForce(html, now = new Date()) {
+  const today = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+  const weeks = [...html.matchAll(/value='(KCFEX_(\d{8})_IMPORT)'/g)].map(m => ({ file: m[1], day: m[2] }))
+    .filter(w => w.day <= today).sort((a, b) => a.day < b.day ? -1 : 1);
+  return weeks.length ? weeks[weeks.length - 1].file : null;
+}
+
 async function fromCustoms() {
-  const r = await get(CUSTOMS);
-  return parseCustoms(await r.text());
+  const html = await (await get(CUSTOMS)).text();
+  const file = weekInForce(html);
+  const shown = (html.match(/EFFECTIVE\s*DATE\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i) || []).slice(1);
+  if (file && !(shown.length && file.includes(shown[2] + shown[1] + shown[0]))) {
+    try {
+      const r = await get(CUSTOMS, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'FileName=' + file });
+      const week = parseCustoms(await r.text());
+      if (week.JPY) return week;
+    } catch (e) { /* fall back to the page as first shown */ }
+  }
+  return parseCustoms(html);
 }
 
 // A Customs figure is trusted only when it is within 10% of Bank Negara's (or plausible on its own
@@ -97,4 +118,5 @@ module.exports = async (req, res) => {
   res.end(JSON.stringify(out));
 };
 module.exports.parseCustoms = parseCustoms;
+module.exports.weekInForce = weekInForce;
 module.exports.rates = rates;
