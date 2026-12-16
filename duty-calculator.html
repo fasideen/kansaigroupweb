@@ -676,7 +676,12 @@ const i18n = {
     dutyCalculator: 'Duty Calculator',
     exchangeRates: 'Exchange Rates (RM per unit)',
     shipLabel: 'Ship (RM)',
-    officialRates: 'Official rates updated every 2 weeks by Customs:',
+    officialRates: 'Official rates, updated weekly by Customs:',
+    rateLoading: 'Loading today\'s exchange rates…',
+    rateCustoms: (d) => `Today's Customs exchange rates${d ? ' (' + d + ')' : ''}, filled in for you. You can change them.`,
+    rateBnm: (d) => `Bank Negara selling rates${d ? ' for ' + d : ''}, filled in for you. Customs may use a slightly different rate:`,
+    rateFail: 'Could not load today\'s rates. Please check and enter the official rates:',
+    rateShared: 'Rates from the shared link. Official rates:',
     dutyBracket: 'Duty Bracket (by engine size)',
     aboveLabel: '& above',
     emptyCalc: 'Click any vehicle in the table to calculate its import duty.',
@@ -705,7 +710,7 @@ const i18n = {
     faqItems: [
       ['Is this an official calculation?', 'No. This tool gives an estimate based on the formula used by Malaysian Customs. The final duty amount is determined by the Royal Malaysian Customs Department (JKDM) upon inspection.'],
       ['Where do the FOB values come from?', 'FOB (Free On Board) values are based on the official price guide issued by Customs for Japanese, UK, and Australian used vehicles.'],
-      ['What exchange rate should I use?', 'Use the official rate published by Customs (linked above), updated every 2 weeks. This calculator remembers your last entered rates for convenience.'],
+      ['What exchange rate should I use?', 'This calculator fills in the latest Customs rate for you each time you open it. You can still type a different rate if you need to.'],
       ['Can I override the FOB value?', "Yes — after selecting a vehicle, use the 'Override FOB' field if you have a different invoice value to calculate against."],
       ["I can't find my vehicle model — what should I do?", "Try searching with just the brand name, or a shorter keyword from the model. If it's still not listed, contact our team directly for a manual estimate."],
     ],
@@ -746,7 +751,12 @@ const i18n = {
     dutyCalculator: 'Kalkulator Duti',
     exchangeRates: 'Kadar Tukaran (RM setiap unit)',
     shipLabel: 'Penghantaran (RM)',
-    officialRates: 'Kadar rasmi dikemas kini setiap 2 minggu oleh Kastam:',
+    officialRates: 'Kadar rasmi, dikemas kini setiap minggu oleh Kastam:',
+    rateLoading: 'Memuatkan kadar tukaran hari ini…',
+    rateCustoms: (d) => `Kadar tukaran Kastam hari ini${d ? ' (' + d + ')' : ''}, telah diisi untuk anda. Anda boleh mengubahnya.`,
+    rateBnm: (d) => `Kadar jualan Bank Negara${d ? ' bagi ' + d : ''}, telah diisi untuk anda. Kastam mungkin menggunakan kadar yang sedikit berbeza:`,
+    rateFail: 'Kadar hari ini tidak dapat dimuatkan. Sila semak dan masukkan kadar rasmi:',
+    rateShared: 'Kadar daripada pautan yang dikongsi. Kadar rasmi:',
     dutyBracket: 'Kategori Duti (mengikut saiz enjin)',
     aboveLabel: '& ke atas',
     emptyCalc: 'Klik mana-mana kenderaan dalam jadual untuk mengira duti import.',
@@ -775,7 +785,7 @@ const i18n = {
     faqItems: [
       ['Adakah ini pengiraan rasmi?', 'Tidak. Alat ini memberikan anggaran berdasarkan formula yang digunakan oleh Kastam Malaysia. Jumlah duti muktamad ditentukan oleh Jabatan Kastam Diraja Malaysia (JKDM) semasa pemeriksaan.'],
       ['Dari mana nilai FOB diperoleh?', 'Nilai FOB (Free On Board) adalah berdasarkan garis panduan harga rasmi yang dikeluarkan oleh Kastam untuk kenderaan terpakai dari Jepun, UK, dan Australia.'],
-      ['Kadar tukaran apa yang perlu saya guna?', 'Gunakan kadar rasmi yang diterbitkan oleh Kastam (pautan di atas), dikemas kini setiap 2 minggu. Kalkulator ini akan ingat kadar terakhir anda untuk kemudahan.'],
+      ['Kadar tukaran apa yang perlu saya guna?', 'Kalkulator ini mengisi kadar Kastam terkini untuk anda setiap kali anda membukanya. Anda masih boleh menaip kadar lain jika perlu.'],
       ['Bolehkah saya menggantikan nilai FOB?', "Boleh — selepas memilih kenderaan, gunakan ruangan 'Ganti FOB' jika anda mempunyai nilai invois berbeza untuk dikira."],
       ['Saya tidak jumpa model kenderaan saya — apa yang perlu saya buat?', 'Cuba cari dengan nama jenama sahaja, atau kata kunci lebih pendek daripada model. Jika masih tidak disenaraikan, hubungi pasukan kami terus untuk anggaran manual.'],
     ],
@@ -825,6 +835,7 @@ fetch('cars.json')
     document.getElementById('totalCount').textContent = DB.length.toLocaleString() + ' ' + t('vehicles');
     buildPage();
     applySharedLink();
+    RATES_REQ.then(applyLiveRates);
   })
   .catch(err => {
     document.getElementById('app').innerHTML =
@@ -968,24 +979,22 @@ function buildPage() {
           <div class="rate-row">
             <div>
               <label class="field-label">JPY</label>
-              <input type="number" class="mono" id="rJPY" value="0.0315" step="0.0001" min="0">
+              <input type="number" class="mono" id="rJPY" value="0.0315" step="any" min="0">
             </div>
             <div>
               <label class="field-label">GBP</label>
-              <input type="number" class="mono" id="rGBP" value="5.95" step="0.001" min="0">
+              <input type="number" class="mono" id="rGBP" value="5.95" step="any" min="0">
             </div>
             <div>
               <label class="field-label">AUD</label>
-              <input type="number" class="mono" id="rAUD" value="3.05" step="0.001" min="0">
+              <input type="number" class="mono" id="rAUD" value="3.05" step="any" min="0">
             </div>
             <div>
               <label class="field-label">${t('shipLabel')}</label>
               <input type="number" class="mono" id="rShip" value="1800" step="100" min="0">
             </div>
           </div>
-          <div class="rate-link">${t('officialRates')}
-            <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank">customsgc.gov.my ↗</a>
-          </div>
+          <div class="rate-link" id="rateNote">${rateNote()}</div>
 
           <div class="divider"></div>
 
@@ -1053,9 +1062,9 @@ function initEvents() {
   document.getElementById('sSort').addEventListener('change', doFilter);
   document.getElementById('sAge').addEventListener('change', () => { doFilter(); if (sel) renderCalc(); });
 
-  document.getElementById('rJPY').addEventListener('input', () => { syncBadge(); saveRates(); if (sel) renderCalc(); });
-  document.getElementById('rGBP').addEventListener('input', () => { saveRates(); if (sel) renderCalc(); });
-  document.getElementById('rAUD').addEventListener('input', () => { saveRates(); if (sel) renderCalc(); });
+  document.getElementById('rJPY').addEventListener('input', () => { RATE_STATE = 'own'; updateRateNote(); syncBadge(); saveRates(); if (sel) renderCalc(); });
+  document.getElementById('rGBP').addEventListener('input', () => { RATE_STATE = 'own'; updateRateNote(); saveRates(); if (sel) renderCalc(); });
+  document.getElementById('rAUD').addEventListener('input', () => { RATE_STATE = 'own'; updateRateNote(); saveRates(); if (sel) renderCalc(); });
   document.getElementById('rShip').addEventListener('input', () => { saveRates(); if (sel) renderCalc(); });
 
   document.addEventListener('click', (e) => {
@@ -1217,12 +1226,9 @@ function syncBadge() {
 // ═══════════════════════════════════════
 function saveRates() {
   try {
-    const rates = {
-      rJPY: document.getElementById('rJPY').value,
-      rGBP: document.getElementById('rGBP').value,
-      rAUD: document.getElementById('rAUD').value,
-      rShip: document.getElementById('rShip').value,
-    };
+    // Only shipping is remembered between visits. Exchange rates are fetched fresh on every visit,
+    // so an old rate typed in weeks ago never comes back.
+    const rates = { rShip: document.getElementById('rShip').value };
     localStorage.setItem('kansaiDutyRates', JSON.stringify(rates));
   } catch (e) { /* localStorage unavailable — ignore */ }
 }
@@ -1231,13 +1237,47 @@ function loadRates() {
   try {
     const saved = JSON.parse(localStorage.getItem('kansaiDutyRates'));
     if (!saved) return;
-    ['rJPY','rGBP','rAUD','rShip'].forEach(id => {
+    ['rShip'].forEach(id => {
       if (saved[id] !== undefined && saved[id] !== '') {
         document.getElementById(id).value = saved[id];
       }
     });
     syncBadge();
   } catch (e) { /* ignore */ }
+}
+
+// ═══════════════════════════════════════
+// TODAY'S EXCHANGE RATES (from /api/rates: Customs, or Bank Negara as backup)
+// ═══════════════════════════════════════
+let RATE_STATE = 'loading';   // loading | customs | bnm | fail | own | shared
+let LIVE_RATES = null;
+const RATES_REQ = fetch('/api/rates').then(r => r.ok ? r.json() : null).catch(() => null);
+
+function rateNote() {
+  const link = ' <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank" rel="noopener">customsgc.gov.my ↗</a>';
+  const d = LIVE_RATES && LIVE_RATES.date;
+  if (RATE_STATE === 'loading') return t('rateLoading');
+  if (RATE_STATE === 'customs') return t('rateCustoms')(d);
+  if (RATE_STATE === 'bnm') return t('rateBnm')(d) + link;
+  if (RATE_STATE === 'shared') return t('rateShared') + link;
+  if (RATE_STATE === 'fail') return t('rateFail') + link;
+  return t('officialRates') + link;
+}
+function updateRateNote() {
+  const el = document.getElementById('rateNote');
+  if (el) el.innerHTML = rateNote();
+}
+function applyLiveRates(r) {
+  if (RATE_STATE !== 'loading') return;           // visitor already typed their own, or opened a shared link
+  if (!r || !(r.JPY > 0 && r.GBP > 0 && r.AUD > 0)) { RATE_STATE = 'fail'; updateRateNote(); return; }
+  LIVE_RATES = r;
+  RATE_STATE = r.source === 'customs' ? 'customs' : 'bnm';
+  document.getElementById('rJPY').value = (+r.JPY).toFixed(5);
+  document.getElementById('rGBP').value = (+r.GBP).toFixed(4);
+  document.getElementById('rAUD').value = (+r.AUD).toFixed(4);
+  syncBadge();
+  updateRateNote();
+  if (sel) renderCalc();
 }
 
 // ═══════════════════════════════════════
@@ -1911,6 +1951,7 @@ function applySharedLink() {
   if (params.has('gbp'))  document.getElementById('rGBP').value  = params.get('gbp');
   if (params.has('aud'))  document.getElementById('rAUD').value  = params.get('aud');
   if (params.has('ship')) document.getElementById('rShip').value = params.get('ship');
+  if (params.has('jpy') || params.has('gbp') || params.has('aud')) { RATE_STATE = 'shared'; updateRateNote(); }
   syncBadge();
   saveRates();
 
