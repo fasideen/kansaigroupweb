@@ -36,6 +36,13 @@
 > - Strings: `offer-i18n.js` (load before `auction-i18n.js`, which merges `window.KG_I18N_EXTRA`). Terms gained section 4A (same version number).
 > - Tested on a local Postgres 16 + PostgREST copy with the earlier migrations applied first: SQL checks and browser runs on phone and desktop (register, bid, outbid, comment rules, requests, watch, staff reply, winner, forfeit, runner-up).
 
+> **Update 16 Dec 2026: Duty calculator sign-up** (branch `claude/project-thread-84ko6t`, migration `supabase/migrations/20261216090000_duty_signups.sql`, **not applied yet**).
+> - 2 free duty checks per browser (`localStorage.kansaiDutyFree`), then a free sign-up: name, WhatsApp number with a country-code picker (`kg-countries.js`), 4-digit PIN. Same account as the auctions (`auction-account.js`, now with `KGAccount.init(sb, {app:'duty'})`). Strings for the account screens moved to `kg-account-i18n.js`.
+> - `bidders.source` ('auction' / 'duty'); `duty_checks` (cars checked, read by staff); `duty_log_check`, `account_accept_terms`; `account_register` gets an optional 5th argument `p_source` (old 4-argument calls still work).
+> - A duty account has terms `duty-2026-12-16`: auction pages ask it to accept the Auction Terms once, and a trigger on `bids` / `auction_entries` refuses it until then.
+> - Auction Manager: new "Duty calculator sign-ups" card (country from the number's code, filters, last car, WhatsApp, CSV).
+> - **Order:** apply the migration before deploying the front end (the duty page calls the new functions).
+
 ## 0. Ground rules (from the project owner)
 
 - Work on the **local** branch `feature/instant-offer-flow` in `/Users/rafaysyed/play_ground/kansai`. **It has not been pushed.** Do not push, open a PR or deploy without the owner's explicit go-ahead. If you work from another machine, ask the owner to approve a push first.

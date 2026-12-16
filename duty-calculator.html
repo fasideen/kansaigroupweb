@@ -8,6 +8,11 @@
 <style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <link rel="stylesheet" href="/kg-header.css">
 <script src="/kg-header.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="/kg-countries.js" defer></script>
+<script src="/kg-account-i18n.js" defer></script>
+<script src="/auction-account.js" defer></script>
+<script src="/duty-signup.js" defer></script>
 <title>Malaysia Import Duty Calculator — Japanese & Recon Cars | Kansai Group</title>
 <meta name="description" content="Free Malaysian import duty calculator for Japanese, UK and Australian recon cars. Calculate import duty, insurance and shipping costs instantly. Covers Toyota, Lexus, Nissan, BMW and 2,275 vehicles.">
 <meta name="keywords" content="malaysia import duty calculator, recon car duty malaysia, japanese car import duty, import duty kereta malaysia, duti import kereta, kansai group duty calculator">
@@ -648,6 +653,18 @@ try {
 // LANGUAGE / TRANSLATIONS
 // ═══════════════════════════════════════════════════
 let LANG = (function(){ try { return localStorage.getItem('kansaiLang') || 'en'; } catch(e){ return 'en'; } })();
+// Sign-up screens follow the page language (duty-signup.js, auction-account.js).
+window.KGAccountLang = () => (i18n[LANG] ? LANG : 'en');
+// 2 free checks, then a free sign-up. Works without the account scripts (offline): every car is allowed.
+function dutyAllow(no) {
+  const c = DB.find(x => x[0] === no);
+  return !window.KGDuty || KGDuty.allow(no, c ? c[1] + ' ' + c[2] : '');
+}
+function dutyRecord(no, withDuty) {
+  const c = DB.find(x => x[0] === no); if (!c) return;
+  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: withDuty && sel && sel[0] === no ? calcValues().E : null };
+  if (window.KGDuty) KGDuty.record(v); else (window.__dutyQ = window.__dutyQ || []).push(v);
+}
 
 const i18n = {
   en: {
@@ -811,6 +828,7 @@ function setLang(lang) {
   LANG = lang;
   try { localStorage.setItem('kansaiLang', lang); } catch(e) {}
   rebuild();
+  if (window.KGDuty) KGDuty.lang();
 }
 
 function updateFooter() {
@@ -1369,6 +1387,8 @@ function toggleCompare(no) {
   if (idx >= 0) {
     compareList.splice(idx, 1);
   } else {
+    if (!dutyAllow(no)) return;
+    dutyRecord(no, false);
     if (compareList.length >= 3) {
       compareList.shift(); // drop oldest, keep max 3
     }
@@ -1473,12 +1493,14 @@ function toggleFaq(i) {
 // SELECT & CALCULATE
 // ═══════════════════════════════════════
 function clickRow(bil) {
+  if (!dutyAllow(bil)) return;
   const prev = sel;
   sel = DB.find(c => c[0] === bil) || null;
   if (!prev || !sel || prev[0] !== sel[0]) resetCarInputs();
   renderTable();
   if (sel) {
     renderCalc();
+    dutyRecord(sel[0], true);
     setTimeout(() => {
       document.getElementById('calcBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
@@ -1516,6 +1538,7 @@ function renderCalc() {
   const ageLbl = t('ageLabels')[parseInt(document.getElementById('sAge').value)];
 
   document.getElementById('calcBody').innerHTML = `
+    <div id="dutyAcct" class="duty-acct"></div>
     <div class="sel-info">
       <div class="sel-brand">${escapeHtml(brand)}</div>
       <div class="sel-model">${escapeHtml(model)}</div>
@@ -1543,6 +1566,7 @@ function renderCalc() {
   // so the box itself keeps focus (fixes the one-digit-at-a-time bug).
   document.getElementById('ovFOB').addEventListener('input', renderDyn);
   renderDyn();
+  if (window.KGDuty) KGDuty.paint();
 }
 
 // Results area: A-E steps, result, share buttons and Step 2.
@@ -1967,6 +1991,7 @@ function applySharedLink() {
   sel = car;
   renderTable();
   renderCalc();
+  dutyRecord(car[0], true);
   if (parseFloat(params.get('fob')) > 0) {
     document.getElementById('ovFOB').value = params.get('fob');
     renderDyn();
