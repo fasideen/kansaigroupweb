@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
+<link rel="stylesheet" href="/kg-header.css">
+<script src="/kg-header.js" defer></script>
+<title>Malaysia Import Duty Calculator — Japanese & Recon Cars | Kansai Group</title>
+<meta name="description" content="Free Malaysian import duty calculator for Japanese, UK and Australian recon cars. Calculate import duty, insurance and shipping costs instantly. Covers Toyota, Lexus, Nissan, BMW and 2,275 vehicles.">
+<meta name="keywords" content="malaysia import duty calculator, recon car duty malaysia, japanese car import duty, import duty kereta malaysia, duti import kereta, kansai group duty calculator">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://www.kansaigroup.my/duty-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Malaysia Import Duty Calculator — Japanese & Recon Cars">
+<meta property="og:description" content="Free Malaysian import duty calculator for Japanese, UK and Australian recon cars. 2,275 vehicles in database. Calculate instantly.">
+<meta property="og:url" content="https://www.kansaigroup.my/duty-calculator.html">
+<meta property="og:site_name" content="Kansai Group Malaysia">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Malaysia Import Duty Calculator — Kansai Group">
+<meta name="twitter:description" content="Free import duty calculator for Japanese recon cars in Malaysia. 2,275 vehicles in database.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Malaysia Import Duty Calculator",
+  "description": "Free Malaysian import duty calculator for Japanese, UK and Australian recon cars. Calculate import duty, insurance and shipping costs instantly.",
+  "url": "https://www.kansaigroup.my/duty-calculator.html",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "MYR"
+  },
+  "provider": {
+    "@type": "AutoDealer",
+    "name": "Kansai Group Malaysia",
+    "url": "https://www.kansaigroup.my"
+  }
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ── 2-colour core: navy + red, on cool neutrals ── */
+  --bg:      #F4F5F8;
+  --surface: #FFFFFF;
+  --ink:     #14182A;   /* near-black navy — primary text/headers */
+  --ink-mid: #58607A;
+  --ink-soft:#9AA2B8;
+  --border:  #E6E8F0;
+  --red:     #DC2626;   /* Kansai red — accent / actions / selection */
+  --red-light: #FDECEC;
+  --red-dark:  #B91C1C;
+  --gold:    #D4AF37;   /* brand accent — used sparingly */
+  /* result green is semantic, not part of the core 2 */
+  --green:      #16A34A;
+  --green-bg:   #E9FBF1;
+  --green-text: #0F7A38;
+  --shadow: 0 1px 2px rgba(20,24,42,0.04), 0 4px 16px rgba(20,24,42,0.04);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display { font-family: 'Space Grotesk', sans-serif; }
+.brand-font { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #1B2038 0%, var(--ink) 60%);
+  padding: 0 24px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 3px solid var(--red);
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.logo-mark {
+  width: 42px; height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.kg-hex { fill: var(--red); }
+.kg-text { fill: #fff; }
+.header-title { font-weight: 700; font-size: 19px; color: #fff; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px; font-family: 'Inter', sans-serif; text-transform: none; letter-spacing: 0; }
+.header-right { display: flex; align-items: center; gap: 14px; }
+.rate-pill {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #fff;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rate-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.header-count { font-size: 12px; color: rgba(255,255,255,0.55); font-weight: 500; font-family: 'Inter', sans-serif; text-transform: none; letter-spacing: 0; }
+.lang-toggle {
+  display: flex; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; overflow: hidden;
+}
+.lang-toggle button {
+  background: transparent; color: rgba(255,255,255,0.6); border: none; cursor: pointer;
+  font-size: 11px; font-weight: 700; padding: 6px 10px; font-family: 'Inter', sans-serif;
+  letter-spacing: 0.05em; transition: all 0.15s;
+}
+.lang-toggle button.active { background: var(--red); color: #fff; }
+.lang-toggle button:not(.active):hover { color: #fff; }
+
+/* ── LAYOUT ── */
+.layout {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header h2 { font-size: 16px; font-weight: 600; color: var(--ink); font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+.card-header .count {
+  font-size: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--ink-mid);
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.card-body { padding: 18px 20px; }
+
+/* ── SEARCH BAR ── */
+.search-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin-bottom: 10px; }
+.search-row-4 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+
+label.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input::placeholder { color: var(--ink-soft); }
+input:focus, select:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(224,48,61,0.10);
+}
+select { cursor: pointer; }
+input.mono, .mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ── AUTOCOMPLETE ── */
+.ac-wrap { position: relative; }
+.ac-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0; right: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(28,32,48,.10);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 300;
+  list-style: none;
+  padding: 6px;
+  display: none;
+}
+.ac-list.open { display: block; }
+.ac-item { padding: 8px 10px; font-size: 13px; cursor: pointer; border-radius: 7px; }
+.ac-item:hover, .ac-item.hl { background: var(--red-light); color: var(--red-dark); }
+.ac-empty { padding: 10px 12px; font-size: 12px; color: var(--ink-soft); }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { position: sticky; top: 0; background: var(--bg); }
+th {
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tbody tr { cursor: pointer; transition: background 0.1s; }
+tbody tr:nth-child(even) { background: #FAFBFC; }
+tbody tr:hover { background: var(--bg); }
+tbody tr.active-row { background: var(--red-light) !important; }
+tbody tr.active-row td { border-bottom-color: #FBD5D5; }
+.td-brand { font-weight: 700; font-size: 13px; white-space: nowrap; color: var(--ink); display: flex; align-items: center; gap: 9px; }
+.brand-badge {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.td-model { color: var(--ink-mid); font-size: 12px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-cc { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-mid); }
+.td-cur {
+  display: inline-block; background: var(--bg); border: 1px solid var(--border);
+  color: var(--ink-mid); font-size: 11px; padding: 2px 7px; border-radius: 5px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.td-fob { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--ink); }
+.no-results { text-align: center; padding: 48px 24px; color: var(--ink-soft); font-size: 13px; line-height: 1.7; }
+
+/* ── PAGINATION ── */
+.pagination {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pag-btns { display: flex; gap: 4px; }
+.pag-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.1s;
+}
+.pag-btn:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.pag-btn.cur { background: var(--red); border-color: var(--red); color: #fff; }
+.pag-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── CALCULATOR CARD ── */
+.rate-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.rate-row .field-label { font-size: 10px; }
+.rate-link { font-size: 11px; color: var(--ink-soft); margin-top: 10px; line-height: 1.6; }
+.rate-link a { color: var(--red); text-decoration: none; font-weight: 600; }
+.rate-link a:hover { text-decoration: underline; }
+
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ── DUTY GAUGE ── */
+.gauge-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.duty-gauge {
+  display: flex;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+.gauge-seg {
+  flex: 1;
+  background: var(--bg);
+  padding: 10px 4px;
+  text-align: center;
+  border-right: 1.5px solid var(--border);
+  transition: all 0.15s;
+}
+.gauge-seg:last-child { border-right: none; }
+.gauge-seg .g-cc { font-size: 10px; color: var(--ink-mid); font-weight: 600; line-height: 1.3; }
+.gauge-seg .g-pct { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.gauge-seg.active { background: var(--red); border-right-color: var(--red); }
+.gauge-seg.active .g-cc { color: rgba(255,255,255,.75); }
+.gauge-seg.active .g-pct { color: #fff; }
+
+/* ── CALC PANEL ── */
+.sel-info { margin-bottom: 14px; }
+.sel-brand { font-weight: 700; font-size: 19px; color: var(--ink); font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+.sel-model { font-size: 12px; color: var(--ink-mid); margin-top: 3px; line-height: 1.4; }
+.sel-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--ink-mid);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.tag.red { background: var(--red); border-color: var(--red); color: #fff; }
+
+.fob-display {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 6px;
+}
+
+.calc-steps { margin-top: 14px; }
+.step {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+.step:last-child { border-bottom: none; }
+.step-left { flex: 1; }
+.step-letter {
+  display: inline-block;
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 20px;
+  margin-right: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.step-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+.step-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; margin-left: 28px; }
+.step-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  text-align: right;
+}
+.step-val.big { font-size: 15px; color: var(--red); }
+
+/* ── COST BREAKDOWN ── */
+.breakdown { margin-top: 18px; }
+.breakdown-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin-bottom: 9px; font-family: 'Oswald', sans-serif; }
+.breakdown-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; }
+.breakdown-seg { transition: flex-basis 0.3s ease; }
+.breakdown-seg.fob  { background: var(--ink); }
+.breakdown-seg.fees { background: var(--ink-soft); }
+.breakdown-seg.duty { background: var(--red); }
+.breakdown-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11px; color: var(--ink-mid); }
+.breakdown-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.breakdown-legend .dot.fob  { background: var(--ink); }
+.breakdown-legend .dot.fees { background: var(--ink-soft); }
+.breakdown-legend .dot.duty { background: var(--red); }
+
+/* ── RESULT BOX ── */
+.result-box {
+  background: var(--green-bg);
+  border: 1.5px solid #BBF0CF;
+  border-top: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 22px;
+  text-align: center;
+  margin-top: 16px;
+}
+.result-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--green-text); margin-bottom: 6px; font-family: 'Oswald', sans-serif; }
+.result-value { font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; color: var(--green); letter-spacing: -0.01em; }
+.result-sub { font-size: 12px; color: var(--green-text); margin-top: 6px; font-weight: 500; }
+
+/* ── FADE-IN ── */
+@keyframes calcFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#calcBody > * { animation: calcFadeIn 0.35s ease-out; }
+
+/* ── ACTIONS ── */
+.action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.action-row .btn { flex: 1 1 30%; min-width: 110px; }
+.btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: 9px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--red); color: #fff; border-color: var(--red); box-shadow: 0 2px 8px rgba(220,38,38,0.25); }
+.btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(220,38,38,0.3); }
+.btn-ghost { background: var(--surface); color: var(--ink-mid); border-color: var(--border); }
+.btn-ghost:hover { border-color: var(--ink-soft); color: var(--ink); transform: translateY(-1px); }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 36px 16px; color: var(--ink-soft); }
+.empty .icon { width: 44px; height: 44px; margin: 0 auto 12px; color: var(--ink-soft); opacity: 0.4; }
+.empty p { font-size: 13px; line-height: 1.6; }
+
+/* ── COMPARE ── */
+.td-check { width: 36px; text-align: center; }
+.td-check input { width: 16px; height: 16px; cursor: pointer; accent-color: var(--red); }
+.compare-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  background: var(--red-light); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 10px 20px; font-size: 12px; font-weight: 600; color: var(--red-dark);
+}
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th, .compare-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.compare-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+.compare-table td.metric-label { font-weight: 600; color: var(--ink-mid); white-space: nowrap; }
+.compare-table .compare-model { font-weight: 700; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.03em; font-size: 13px; }
+.compare-table .compare-sub { font-size: 11px; color: var(--ink-mid); font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 2px; }
+.compare-table .compare-duty { color: var(--red); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.compare-table .compare-total { color: var(--green); font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+.compare-remove { background: none; border: none; color: var(--ink-soft); cursor: pointer; font-size: 11px; text-decoration: underline; padding: 0; margin-top: 4px; }
+.compare-empty { text-align: center; padding: 30px; color: var(--ink-soft); font-size: 13px; }
+
+/* ── FAQ ── */
+.faq-body { padding: 8px 20px; }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-item:last-child { border-bottom: none; }
+.faq-q {
+  width: 100%; background: none; border: none; cursor: pointer; text-align: left;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 0; font-size: 13px; font-weight: 600; color: var(--ink); font-family: 'Inter', sans-serif;
+}
+.faq-icon { font-size: 18px; color: var(--red); font-weight: 700; flex-shrink: 0; transition: transform 0.2s; }
+.faq-a {
+  max-height: 0; overflow: hidden; transition: max-height 0.25s ease, padding 0.25s ease;
+  font-size: 13px; color: var(--ink-mid); line-height: 1.7;
+}
+.faq-a.open { max-height: 400px; padding-bottom: 14px; }
+.faq-icon.open { transform: rotate(45deg); }
+
+
+
+/* ── FOOTER ── */
+.site-footer {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 4px 20px 32px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+/* ── LOADING ── */
+.loading-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* ── STEP 2: TOTAL LANDED COST ── */
+.btn-step2 { width: 100%; margin-top: 14px; padding: 12px; border-radius: 9px; border: 1.5px solid var(--red); background: var(--surface); color: var(--red); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.btn-step2:hover { background: var(--red-light); }
+.step2 { margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 14px; }
+.step2-head { display: flex; align-items: center; gap: 8px; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; font-size: 16px; font-weight: 600; }
+.step2-badge { width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 12px; font-family: 'Inter', sans-serif; }
+.s2-line { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.s2-line span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; white-space: nowrap; }
+.s2-hint { font-size: 11px; color: var(--ink-soft); margin-top: 4px; min-height: 14px; }
+.ap-seg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.ap-btn { border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 9px; padding: 10px 6px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ap-btn small { display: block; font-weight: 400; font-size: 10px; opacity: 0.7; margin-top: 2px; }
+.ap-btn.on { background: var(--red); border-color: var(--red); color: #fff; }
+.s2-detail { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.s2-link { background: none; border: none; color: var(--ink-mid); text-decoration: underline; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 12px; padding: 0; margin-top: 8px; text-align: left; }
+.s2-total { background: var(--ink); color: #fff; border-radius: 12px; padding: 16px; text-align: center; }
+.s2-total-l { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; font-family: 'Oswald', sans-serif; }
+.s2-total-v { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; margin-top: 4px; }
+.s2-warn { font-size: 12px; margin-top: 6px; opacity: 0.85; }
+
+/* ── PRINT ── */
+.print-header { display: none; }
+@media print {
+  .header, .search-row, .search-row-4, .table-wrap, .pagination, .rate-row, .rate-link, .action-row, .btn-step2, .s2-link, .ap-btn:not(.on), .gauge-seg:not(.active), .gauge-label, .compare-bar, #compareCard, .faq-card, .lang-toggle, .td-check { display: none !important; }
+  .layout { max-width: 100%; }
+  body { background: white; }
+  .card { box-shadow: none; border: 1px solid #ddd; }
+  .print-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 0 16px 0;
+    border-bottom: 3px solid var(--red);
+    margin-bottom: 16px;
+  }
+  .print-header .ph-title { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
+  .print-header .ph-sub { font-size: 12px; color: var(--ink-mid); margin-top: 2px; }
+  #calcBody > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+@media (max-width: 980px) {
+  .layout { padding: 14px; }
+  .search-row-4 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .header { padding: 0 14px; }
+}
+@media (max-width: 520px) {
+  .search-row, .search-row-4, .rate-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .duty-gauge { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
+  .gauge-seg { border-right: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); }
+  .gauge-seg:nth-child(3n) { border-right: none; }
+  .gauge-seg:nth-child(n+4) { border-bottom: none; }
+  .gauge-seg.active { border-color: var(--red); }
+  .header-count { display: none; }
+}
+@media (max-width: 380px) {
+  .rate-pill { display: none; }
+  .header-right { gap: 8px; }
+}
+</style>
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TG65256MWL');
+</script>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LKKF936237"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LKKF936237');
+</script>
+</head>
+<body>
+
+
+<nav class="kgh" data-langs="duty" aria-label="Main"><a href="/" class="kgh-logo" aria-label="Kansai Group home"><span class="kgh-mark">KG</span><span class="kgh-name">KANSAI GROUP</span></a><div class="kgh-links"><a href="/#stock" data-kgh="stock">Stock</a><a href="/auctions.html" class="kgh-live" data-kgh="live">Live Auctions</a><a href="/find.html" data-kgh="find">Find My Car</a><a href="/verify.html" data-kgh="verify_s">Verify</a><a href="/duty-calculator.html" data-kgh="duty_s" aria-current="page">Duty Calc</a></div><div class="kgh-r"><div class="kgh-langslot"></div><a class="kgh-cta" href="https://wa.me/601151177026" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg><span class="kgh-cta-t">WhatsApp</span></a><button type="button" class="kgh-menu" aria-label="Menu" aria-expanded="false" aria-controls="kghDrawer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div><span hidden><button id="langEN" type="button"></button><button id="langBM" type="button"></button><span id="totalCount"></span><span id="jpyBadge"></span></span></nav>
+<div class="kgh-drawer" id="kghDrawer"><div class="kgh-panel"><a href="/" data-kgh="home">Home</a><a href="/#stock" data-kgh="stock">Stock</a><a href="/auctions.html" class="kgh-live" data-kgh="live">Live Auctions</a><a href="/find.html" data-kgh="find">Find My Car</a><a href="/verify.html" data-kgh="verify">Verify Auction Sheet</a><a href="/duty-calculator.html" data-kgh="duty">Duty Calculator</a><a href="/recond" data-kgh="models">Makes &amp; Models</a><a class="kgh-wa" href="https://wa.me/601151177026" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg><span data-kgh="wa">WhatsApp us</span></a></div></div>
+<!-- CTA Banner -->
+<div style="background:var(--red);padding:10px 24px;text-align:center;">
+  <span style="color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.5px;">
+    Ready to import? 
+    <a href="https://www.kansaigroup.my" style="color:#fff;font-weight:700;text-decoration:underline;margin-left:8px;">Browse our stock in KL →</a>
+    <a href="https://wa.me/601151177026" style="color:#fff;font-weight:700;text-decoration:underline;margin-left:16px;">WhatsApp Us →</a>
+  </span>
+</div>
+
+<!-- HEADER -->
+
+
+<div id="app">
+  <div class="loading-screen">Loading vehicle database…</div>
+</div>
+
+<div class="site-footer" id="siteFooter">
+  Estimates only, for reference purposes. Exchange rates and duty calculations are based on figures you enter and may differ from the official assessment by the Royal Malaysian Customs Department.
+  Official rates: <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank" style="color:var(--ink-mid)">customsgc.gov.my</a>.
+  © <span id="footYear"></span> Kansai Group.
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+const PER_PAGE = 25;
+document.getElementById('footYear').textContent = new Date().getFullYear();
+let DB = [];          // [no, brand, model, cc, currency, fob12, fob24, fob36, fob48, fob60]
+let filtered = [];
+let pg = 1;
+let sel = null;
+
+// Autocomplete keyboard-nav state
+const acState = {
+  brand: { items: [], idx: -1, onPick: null },
+  model: { items: [], idx: -1, onPick: null },
+};
+
+// Compare feature state
+let compareList = []; // array of car "no"
+
+// Step 2 (total landed cost) state
+const S2 = { open: false, price: '', other: '', detail: false, pekema: '', roadtax: '', transport: '', ap: 10000 };
+try {
+  const a = JSON.parse(localStorage.getItem('kansaiAP'));
+  if (a && (a.amount === 10000 || a.amount === 20000)) S2.ap = a.amount;
+} catch (e) { /* ignore */ }
+
+// ═══════════════════════════════════════════════════
+// LANGUAGE / TRANSLATIONS
+// ═══════════════════════════════════════════════════
+let LANG = (function(){ try { return localStorage.getItem('kansaiLang') || 'en'; } catch(e){ return 'en'; } })();
+
+const i18n = {
+  en: {
+    subtitle: 'Import Duty Calculator',
+    vehicleList: 'Vehicle List',
+    brand: 'Brand',
+    modelKeywords: 'Model / Keywords',
+    brandPlaceholder: 'e.g. Toyota, Honda...',
+    modelPlaceholder: 'e.g. Alphard, Land Cruiser...',
+    vehicleAge: 'Vehicle Age',
+    ageLabels: ['12 – 24 months','24 – 36 months','36 – 48 months','48 – 60 months','60+ months'],
+    currency: 'Currency',
+    all: 'All',
+    ccRange: 'CC Range',
+    allCC: 'All CC',
+    sortFob: 'Sort FOB',
+    default: 'Default',
+    fobLowHigh: 'FOB Low → High',
+    fobHighLow: 'FOB High → Low',
+    thNo: '#', thBrand: 'Brand', thModel: 'Model', thCC: 'CC', thCur: 'Cur', thFob: 'FOB Value', thCompare: 'Compare',
+    prev: '← Prev', next: 'Next →',
+    vehicles: 'vehicles', totalLbl: 'total',
+    startTyping: (n) => `Start typing a Brand or Model above to search the ${n} vehicles in the database.`,
+    noResults: 'No vehicles match your search.',
+    resultsPage: (n,p,t) => `${n} results — Page ${p} of ${t}`,
+    dutyCalculator: 'Duty Calculator',
+    exchangeRates: 'Exchange Rates (RM per unit)',
+    shipLabel: 'Ship (RM)',
+    officialRates: 'Official rates, updated weekly by Customs:',
+    rateLoading: 'Loading today\'s exchange rates…',
+    rateCustoms: (d) => `Customs exchange rates${d ? ' for ' + d : ''}, filled in for you. You can change them.`,
+    rateBnm: (d) => `Bank Negara selling rates${d ? ' for ' + d : ''}, filled in for you. Customs may use a slightly different rate:`,
+    rateFail: 'Could not load today\'s rates. Please check and enter the official rates:',
+    rateShared: 'Rates from the shared link. Official rates:',
+    dutyBracket: 'Duty Bracket (by engine size)',
+    aboveLabel: '& above',
+    emptyCalc: 'Click any vehicle in the table to calculate its import duty.',
+    fobFromDb: 'FOB from database',
+    overrideFob: 'Override FOB (optional)',
+    overridePlaceholder: 'Leave blank to use database value',
+    stepA: 'FOB × Exchange Rate', stepB: 'Insurance (A × 1.5%)', stepC: 'B + Shipping', stepD: 'T/S Value (A + C)',
+    stepE: (pct) => `Duty (D × ${pct})`,
+    breakdownTitle: 'Cost Composition',
+    legendFob: 'Vehicle (FOB)', legendFees: 'Insurance & Shipping', legendDuty: 'Import Duty',
+    resultLabel: 'Estimated Import Duty',
+    printPdf: 'Print / PDF', copyResultBtn: 'Copy Result', copied: 'Copied ✓', clear: 'Clear',
+    shareLink: 'Share Link', linkCopied: 'Link Copied ✓', whatsapp: 'WhatsApp',
+    ev: 'Electric / EV', dutySuffix: 'duty',
+    s2Open: 'Calculate total landed cost →', s2Title: 'Total Landed Cost', s2Duty: 'Import duty',
+    s2Price: 'Car purchase price', s2PricePh: 'What you pay for the car',
+    s2PriceRM: (a, cur) => `≈ ${a} at your ${cur} rate`,
+    s2AP: 'AP (Approved Permit)', s2APStd: 'Standard', s2APQuota: 'Quota finished', s2APShort: 'AP',
+    s2Other: 'Other costs', s2OtherPh: 'PEKEMA, transport, etc. (optional)',
+    s2Breakdown: 'Break down other costs', s2OneBox: 'Use one box instead',
+    s2Pekema: 'PEKEMA fee (RM)', s2Roadtax: 'JPJ registration & road tax (RM), if known', s2Transport: 'Transport (RM)',
+    s2Total: 'Total landed cost', s2Partial: 'Costs so far (without car price)',
+    s2PartialWarn: 'Enter the car price to see the full total', s2NotEntered: 'not entered',
+    s2Back: '← Back to duty only',
+    faqTitle: 'Frequently Asked Questions',
+    faqItems: [
+      ['Is this an official calculation?', 'No. This tool gives an estimate based on the formula used by Malaysian Customs. The final duty amount is determined by the Royal Malaysian Customs Department (JKDM) upon inspection.'],
+      ['Where do the FOB values come from?', 'FOB (Free On Board) values are based on the official price guide issued by Customs for Japanese, UK, and Australian used vehicles.'],
+      ['What exchange rate should I use?', 'This calculator fills in the latest Customs rate for you each time you open it. You can still type a different rate if you need to.'],
+      ['Can I override the FOB value?', "Yes — after selecting a vehicle, use the 'Override FOB' field if you have a different invoice value to calculate against."],
+      ["I can't find my vehicle model — what should I do?", "Try searching with just the brand name, or a shorter keyword from the model. If it's still not listed, contact our team directly for a manual estimate."],
+    ],
+    footerDisclaimer: 'Estimates only, for reference purposes. Exchange rates and duty calculations are based on figures you enter and may differ from the official assessment by the Royal Malaysian Customs Department.',
+    officialRatesLink: 'Official rates:',
+    compareTitle: 'Compare Vehicles',
+    compareEmpty: 'Tick up to 3 vehicles using the checkboxes in the table to compare them side by side.',
+    compareBarText: (n) => `${n} vehicle${n>1?'s':''} selected for comparison`,
+    compareView: 'View Comparison', compareClear: 'Clear', compareRemove: 'Remove',
+    compareLabels: { brand: 'Vehicle', cc: 'Engine', cur: 'Currency', fob: 'FOB', dutyPct: 'Duty Rate', dutyAmt: 'Estimated Duty', totalCost: 'Vehicle Value + Import Duty' },
+    dutyNote: 'Based on the Customs guide FOB value, not your actual invoice price.',
+    printTitle: 'Kansai Group — Import Duty Estimate',
+    printSub: (date) => `Generated ${date} · For reference only, subject to official customs assessment`,
+  },
+  bm: {
+    subtitle: 'Kalkulator Duti Import',
+    vehicleList: 'Senarai Kenderaan',
+    brand: 'Jenama',
+    modelKeywords: 'Model / Kata Kunci',
+    brandPlaceholder: 'cth. Toyota, Honda...',
+    modelPlaceholder: 'cth. Alphard, Land Cruiser...',
+    vehicleAge: 'Usia Kenderaan',
+    ageLabels: ['12 – 24 bulan','24 – 36 bulan','36 – 48 bulan','48 – 60 bulan','60+ bulan'],
+    currency: 'Mata Wang',
+    all: 'Semua',
+    ccRange: 'Julat CC',
+    allCC: 'Semua CC',
+    sortFob: 'Susun FOB',
+    default: 'Lalai',
+    fobLowHigh: 'FOB Rendah → Tinggi',
+    fobHighLow: 'FOB Tinggi → Rendah',
+    thNo: '#', thBrand: 'Jenama', thModel: 'Model', thCC: 'CC', thCur: 'Mata Wang', thFob: 'Nilai FOB', thCompare: 'Banding',
+    prev: '← Sebelum', next: 'Seterus →',
+    vehicles: 'kenderaan', totalLbl: 'jumlah',
+    startTyping: (n) => `Mula menaip Jenama atau Model di atas untuk mencari ${n} kenderaan dalam pangkalan data.`,
+    noResults: 'Tiada kenderaan sepadan dengan carian anda.',
+    resultsPage: (n,p,t) => `${n} keputusan — Halaman ${p} drpd ${t}`,
+    dutyCalculator: 'Kalkulator Duti',
+    exchangeRates: 'Kadar Tukaran (RM setiap unit)',
+    shipLabel: 'Penghantaran (RM)',
+    officialRates: 'Kadar rasmi, dikemas kini setiap minggu oleh Kastam:',
+    rateLoading: 'Memuatkan kadar tukaran hari ini…',
+    rateCustoms: (d) => `Kadar tukaran Kastam${d ? ' bagi ' + d : ''}, telah diisi untuk anda. Anda boleh mengubahnya.`,
+    rateBnm: (d) => `Kadar jualan Bank Negara${d ? ' bagi ' + d : ''}, telah diisi untuk anda. Kastam mungkin menggunakan kadar yang sedikit berbeza:`,
+    rateFail: 'Kadar hari ini tidak dapat dimuatkan. Sila semak dan masukkan kadar rasmi:',
+    rateShared: 'Kadar daripada pautan yang dikongsi. Kadar rasmi:',
+    dutyBracket: 'Kategori Duti (mengikut saiz enjin)',
+    aboveLabel: '& ke atas',
+    emptyCalc: 'Klik mana-mana kenderaan dalam jadual untuk mengira duti import.',
+    fobFromDb: 'FOB daripada pangkalan data',
+    overrideFob: 'Ganti FOB (pilihan)',
+    overridePlaceholder: 'Biarkan kosong untuk guna nilai pangkalan data',
+    stepA: 'FOB × Kadar Tukaran', stepB: 'Insurans (A × 1.5%)', stepC: 'B + Penghantaran', stepD: 'Nilai T/S (A + C)',
+    stepE: (pct) => `Duti (D × ${pct})`,
+    breakdownTitle: 'Komposisi Kos',
+    legendFob: 'Kenderaan (FOB)', legendFees: 'Insurans & Penghantaran', legendDuty: 'Duti Import',
+    resultLabel: 'Anggaran Duti Import',
+    printPdf: 'Cetak / PDF', copyResultBtn: 'Salin Keputusan', copied: 'Disalin ✓', clear: 'Kosongkan',
+    shareLink: 'Kongsi Pautan', linkCopied: 'Pautan Disalin ✓', whatsapp: 'WhatsApp',
+    ev: 'Elektrik / EV', dutySuffix: 'duti',
+    s2Open: 'Kira jumlah kos mendarat →', s2Title: 'Jumlah Kos Mendarat', s2Duty: 'Duti import',
+    s2Price: 'Harga pembelian kereta', s2PricePh: 'Harga yang anda bayar untuk kereta',
+    s2PriceRM: (a, cur) => `≈ ${a} pada kadar ${cur} anda`,
+    s2AP: 'AP (Permit Diluluskan)', s2APStd: 'Standard', s2APQuota: 'Kuota habis', s2APShort: 'AP',
+    s2Other: 'Kos lain', s2OtherPh: 'PEKEMA, pengangkutan, dll. (pilihan)',
+    s2Breakdown: 'Pecahkan kos lain', s2OneBox: 'Guna satu kotak',
+    s2Pekema: 'Yuran PEKEMA (RM)', s2Roadtax: 'Pendaftaran JPJ & cukai jalan (RM), jika diketahui', s2Transport: 'Pengangkutan (RM)',
+    s2Total: 'Jumlah kos mendarat', s2Partial: 'Kos setakat ini (tanpa harga kereta)',
+    s2PartialWarn: 'Masukkan harga kereta untuk jumlah penuh', s2NotEntered: 'belum dimasukkan',
+    s2Back: '← Kembali ke duti sahaja',
+    faqTitle: 'Soalan Lazim',
+    faqItems: [
+      ['Adakah ini pengiraan rasmi?', 'Tidak. Alat ini memberikan anggaran berdasarkan formula yang digunakan oleh Kastam Malaysia. Jumlah duti muktamad ditentukan oleh Jabatan Kastam Diraja Malaysia (JKDM) semasa pemeriksaan.'],
+      ['Dari mana nilai FOB diperoleh?', 'Nilai FOB (Free On Board) adalah berdasarkan garis panduan harga rasmi yang dikeluarkan oleh Kastam untuk kenderaan terpakai dari Jepun, UK, dan Australia.'],
+      ['Kadar tukaran apa yang perlu saya guna?', 'Kalkulator ini mengisi kadar Kastam terkini untuk anda setiap kali anda membukanya. Anda masih boleh menaip kadar lain jika perlu.'],
+      ['Bolehkah saya menggantikan nilai FOB?', "Boleh — selepas memilih kenderaan, gunakan ruangan 'Ganti FOB' jika anda mempunyai nilai invois berbeza untuk dikira."],
+      ['Saya tidak jumpa model kenderaan saya — apa yang perlu saya buat?', 'Cuba cari dengan nama jenama sahaja, atau kata kunci lebih pendek daripada model. Jika masih tidak disenaraikan, hubungi pasukan kami terus untuk anggaran manual.'],
+    ],
+    footerDisclaimer: 'Hanya anggaran, untuk tujuan rujukan. Kadar tukaran dan pengiraan duti adalah berdasarkan nilai yang anda masukkan dan mungkin berbeza daripada penilaian rasmi oleh Jabatan Kastam Diraja Malaysia.',
+    officialRatesLink: 'Kadar rasmi:',
+    compareTitle: 'Banding Kenderaan',
+    compareEmpty: 'Tandakan sehingga 3 kenderaan menggunakan kotak semak dalam jadual untuk membandingkannya.',
+    compareBarText: (n) => `${n} kenderaan dipilih untuk perbandingan`,
+    compareView: 'Lihat Perbandingan', compareClear: 'Kosongkan', compareRemove: 'Buang',
+    compareLabels: { brand: 'Kenderaan', cc: 'Enjin', cur: 'Mata Wang', fob: 'FOB', dutyPct: 'Kadar Duti', dutyAmt: 'Anggaran Duti', totalCost: 'Nilai Kenderaan + Duti Import' },
+    dutyNote: 'Berdasarkan nilai FOB panduan Kastam, bukan harga invois sebenar anda.',
+    printTitle: 'Kansai Group — Anggaran Duti Import',
+    printSub: (date) => `Dijana ${date} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi kastam`,
+  },
+};
+
+function t(key) {
+  const v = (i18n[LANG] && i18n[LANG][key] !== undefined) ? i18n[LANG][key] : i18n.en[key];
+  return v;
+}
+
+function setLang(lang) {
+  LANG = lang;
+  try { localStorage.setItem('kansaiLang', lang); } catch(e) {}
+  rebuild();
+}
+
+function updateFooter() {
+  document.getElementById('siteFooter').innerHTML =
+    `${t('footerDisclaimer')} ${t('officialRatesLink')} <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank" style="color:var(--ink-mid)">customsgc.gov.my</a>. © ${new Date().getFullYear()} Kansai Group.`;
+}
+
+function updateLangButtons() {
+  document.getElementById('langEN').classList.toggle('active', LANG === 'en');
+  document.getElementById('langBM').classList.toggle('active', LANG === 'bm');
+}
+
+// ═══════════════════════════════════════════════════
+// LOAD DATA, THEN BUILD PAGE
+// ═══════════════════════════════════════════════════
+fetch('cars.json')
+  .then(r => r.json())
+  .then(data => {
+    DB = data;
+    const params = new URLSearchParams(location.search);
+    if (params.has('lang') && i18n[params.get('lang')]) LANG = params.get('lang');
+    document.getElementById('totalCount').textContent = DB.length.toLocaleString() + ' ' + t('vehicles');
+    buildPage();
+    applySharedLink();
+    RATES_REQ.then(applyLiveRates);
+  })
+  .catch(err => {
+    document.getElementById('app').innerHTML =
+      '<div class="loading-screen">Could not load cars.json — make sure it is uploaded in the same folder as this page.</div>';
+    console.error(err);
+  });
+
+// ═══════════════════════════════════════════════════
+// BUILD PAGE HTML (after data is ready)
+// ═══════════════════════════════════════════════════
+function buildPage() {
+  const al = t('ageLabels');
+  document.getElementById('app').innerHTML = `
+  <div class="layout">
+
+    <!-- Print-only branded header -->
+    <div class="print-header">
+      <svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" class="kg-hex"/>
+        <text x="50" y="63" text-anchor="middle" class="kg-text" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="34">KG</text>
+      </svg>
+      <div>
+        <div class="ph-title">${t('printTitle')}</div>
+        <div class="ph-sub">${t('printSub')(new Date().toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }))}</div>
+      </div>
+    </div>
+
+    <!-- Vehicle Table -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2>${t('vehicleList')}</h2>
+          <span class="count" id="countBadge">—</span>
+        </div>
+
+        <div class="card-body">
+          <div class="search-row">
+            <div class="ac-wrap">
+              <label class="field-label">${t('brand')}</label>
+              <input type="text" id="sBrand" placeholder="${t('brandPlaceholder')}" autocomplete="off">
+              <ul class="ac-list" id="brandList"></ul>
+            </div>
+            <div class="ac-wrap">
+              <label class="field-label">${t('modelKeywords')}</label>
+              <input type="text" id="sModel" placeholder="${t('modelPlaceholder')}" autocomplete="off">
+              <ul class="ac-list" id="modelList"></ul>
+            </div>
+          </div>
+          <div class="search-row-4">
+            <div>
+              <label class="field-label">${t('vehicleAge')}</label>
+              <select id="sAge">
+                <option value="0">${al[0]}</option>
+                <option value="1">${al[1]}</option>
+                <option value="2">${al[2]}</option>
+                <option value="3">${al[3]}</option>
+                <option value="4">${al[4]}</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">${t('currency')}</label>
+              <select id="sCur">
+                <option value="">${t('all')}</option>
+                <option value="JPY">JPY</option>
+                <option value="GBP">GBP</option>
+                <option value="AUD">AUD</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">${t('ccRange')}</label>
+              <select id="sCC">
+                <option value="">${t('allCC')}</option>
+                <option value="0-1499">0 – 1499</option>
+                <option value="1500-1799">1500 – 1799</option>
+                <option value="1800-1999">1800 – 1999</option>
+                <option value="2000-2499">2000 – 2499</option>
+                <option value="2500+">2500+</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">${t('sortFob')}</label>
+              <select id="sSort">
+                <option value="">${t('default')}</option>
+                <option value="asc">${t('fobLowHigh')}</option>
+                <option value="desc">${t('fobHighLow')}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compare bar -->
+        <div class="compare-bar" id="compareBar" style="display:none">
+          <span id="compareBarText"></span>
+          <div style="display:flex; gap:8px">
+            <button class="pag-btn" onclick="toggleCompareView()" id="compareViewBtn">${t('compareView')}</button>
+            <button class="pag-btn" onclick="clearCompare()">${t('compareClear')}</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>${t('thCompare')}</th>
+                <th>${t('thNo')}</th>
+                <th>${t('thBrand')}</th>
+                <th>${t('thModel')}</th>
+                <th>${t('thCC')}</th>
+                <th>${t('thCur')}</th>
+                <th>${t('thFob')}</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="pgInfo" style="font-size:12px"></span>
+          <div class="pag-btns">
+            <button class="pag-btn" id="prevBtn" onclick="goPage(pg-1)" disabled>${t('prev')}</button>
+            <span id="pgNums" style="display:flex;gap:4px"></span>
+            <button class="pag-btn" id="nextBtn" onclick="goPage(pg+1)">${t('next')}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compare view (hidden until vehicles are selected) -->
+    <div class="card" id="compareCard" style="display:none">
+      <div class="card-header"><h2>${t('compareTitle')}</h2></div>
+      <div class="card-body" id="compareBody"></div>
+    </div>
+
+    <!-- Duty Calculator (full width, below the vehicle list) -->
+    <div class="card">
+        <div class="card-header"><h2>${t('dutyCalculator')}</h2></div>
+        <div class="card-body">
+
+          <!-- Exchange rates -->
+          <label class="field-label">${t('exchangeRates')}</label>
+          <div class="rate-row">
+            <div>
+              <label class="field-label">JPY</label>
+              <input type="number" class="mono" id="rJPY" value="0.0315" step="any" min="0">
+            </div>
+            <div>
+              <label class="field-label">GBP</label>
+              <input type="number" class="mono" id="rGBP" value="5.95" step="any" min="0">
+            </div>
+            <div>
+              <label class="field-label">AUD</label>
+              <input type="number" class="mono" id="rAUD" value="3.05" step="any" min="0">
+            </div>
+            <div>
+              <label class="field-label">${t('shipLabel')}</label>
+              <input type="number" class="mono" id="rShip" value="1200" step="100" min="0">
+            </div>
+          </div>
+          <div class="rate-link" id="rateNote">${rateNote()}</div>
+
+          <div class="divider"></div>
+
+          <!-- Duty gauge -->
+          <div class="gauge-label">${t('dutyBracket')}</div>
+          <div class="duty-gauge">
+            <div class="gauge-seg" id="dr0"><div class="g-cc">0–1,499cc<br>/ EV</div><div class="g-pct">135.95%</div></div>
+            <div class="gauge-seg" id="dr1"><div class="g-cc">1,500–<br>1,799cc</div><div class="g-pct">150.25%</div></div>
+            <div class="gauge-seg" id="dr2"><div class="g-cc">1,800–<br>1,999cc</div><div class="g-pct">157.40%</div></div>
+            <div class="gauge-seg" id="dr3"><div class="g-cc">2,000–<br>2,499cc</div><div class="g-pct">171.70%</div></div>
+            <div class="gauge-seg" id="dr4"><div class="g-cc">2,500cc<br>${t('aboveLabel')}</div><div class="g-pct">193.15%</div></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Dynamic calc body -->
+          <div id="calcBody">
+            <div class="empty">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 12l2-5h14l2 5M5 12h14v6a1 1 0 01-1 1H6a1 1 0 01-1-1v-6z"/>
+                <circle cx="7.5" cy="17" r="0.5" fill="currentColor"/>
+                <circle cx="16.5" cy="17" r="0.5" fill="currentColor"/>
+              </svg>
+              <p>${t('emptyCalc')}</p>
+            </div>
+          </div>
+
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card faq-card">
+      <div class="card-header"><h2>${t('faqTitle')}</h2></div>
+      <div class="card-body faq-body">
+        ${t('faqItems').map((item, i) => `
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(${i})">
+              <span>${escapeHtml(item[0])}</span>
+              <span class="faq-icon" id="faqIcon${i}">+</span>
+            </button>
+            <div class="faq-a" id="faqA${i}">${escapeHtml(item[1])}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>
+  `;
+
+  initEvents();
+  loadRates();
+  showEmptyPrompt();
+  updateLangButtons();
+  updateFooter();
+  refreshCompareBar();
+}
+
+// ═══════════════════════════════════════════════════
+// EVENT BINDING
+// ═══════════════════════════════════════════════════
+function initEvents() {
+  document.getElementById('sBrand').addEventListener('input', () => { onBrandInput(); doFilter(); });
+  document.getElementById('sModel').addEventListener('input', () => { onModelInput(); doFilter(); });
+  document.getElementById('sCur').addEventListener('change', doFilter);
+  document.getElementById('sCC').addEventListener('change', doFilter);
+  document.getElementById('sSort').addEventListener('change', doFilter);
+  document.getElementById('sAge').addEventListener('change', () => { doFilter(); if (sel) renderCalc(); });
+
+  document.getElementById('rJPY').addEventListener('input', () => { RATE_STATE = 'own'; updateRateNote(); syncBadge(); saveRates(); if (sel) renderCalc(); });
+  document.getElementById('rGBP').addEventListener('input', () => { RATE_STATE = 'own'; updateRateNote(); saveRates(); if (sel) renderCalc(); });
+  document.getElementById('rAUD').addEventListener('input', () => { RATE_STATE = 'own'; updateRateNote(); saveRates(); if (sel) renderCalc(); });
+  document.getElementById('rShip').addEventListener('input', () => { saveRates(); if (sel) renderCalc(); });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.ac-wrap')) {
+      document.getElementById('brandList').classList.remove('open');
+      document.getElementById('modelList').classList.remove('open');
+    }
+  });
+
+  document.getElementById('sBrand').addEventListener('focus', onBrandInput);
+  document.getElementById('sModel').addEventListener('focus', onModelInput);
+
+  document.getElementById('sBrand').addEventListener('keydown', (e) => handleAcKey(e, 'brand', 'brandList'));
+  document.getElementById('sModel').addEventListener('keydown', (e) => handleAcKey(e, 'model', 'modelList'));
+}
+
+// ═══════════════════════════════════════════════════
+// AUTOCOMPLETE — KEYBOARD NAVIGATION
+// ═══════════════════════════════════════════════════
+function handleAcKey(e, key, listId) {
+  const state = acState[key];
+  const ul = document.getElementById(listId);
+  if (!ul.classList.contains('open') || !state.items.length) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    state.idx = Math.min(state.idx + 1, state.items.length - 1);
+    updateAcHl(listId, state);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    state.idx = Math.max(state.idx - 1, 0);
+    updateAcHl(listId, state);
+  } else if (e.key === 'Enter') {
+    if (state.idx >= 0 && state.idx < state.items.length) {
+      e.preventDefault();
+      state.onPick(state.items[state.idx]);
+    }
+  } else if (e.key === 'Escape') {
+    ul.classList.remove('open');
+  }
+}
+
+function updateAcHl(listId, state) {
+  const ul = document.getElementById(listId);
+  [...ul.children].forEach((li, i) => li.classList.toggle('hl', i === state.idx));
+  const active = ul.children[state.idx];
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function showEmptyPrompt() {
+  filtered = [];
+  document.getElementById('countBadge').textContent = `${DB.length.toLocaleString()} ${t('totalLbl')}`;
+  document.getElementById('tbody').innerHTML =
+    `<tr><td colspan="7" class="no-results">${t('startTyping')(DB.length.toLocaleString())}</td></tr>`;
+  document.getElementById('pgInfo').textContent = '';
+  document.getElementById('pgNums').innerHTML = '';
+  document.getElementById('prevBtn').disabled = true;
+  document.getElementById('nextBtn').disabled = true;
+}
+
+// ═══════════════════════════════════════════════════
+// AUTOCOMPLETE
+// ═══════════════════════════════════════════════════
+function onBrandInput() {
+  const val = document.getElementById('sBrand').value.toLowerCase().trim();
+  const all = [...new Set(DB.map(c => c[1]))].sort();
+  const matches = val ? all.filter(b => b.toLowerCase().includes(val)) : all;
+  const onPick = (picked) => {
+    document.getElementById('sBrand').value = picked;
+    document.getElementById('sModel').value = '';
+    document.getElementById('brandList').classList.remove('open');
+    doFilter();
+  };
+  renderAcList('brandList', matches, onPick, 'brand');
+}
+
+function onModelInput() {
+  const brandVal = document.getElementById('sBrand').value.toLowerCase().trim();
+  const val = document.getElementById('sModel').value.toLowerCase().trim();
+  let pool = DB;
+  if (brandVal) pool = pool.filter(c => c[1].toLowerCase() === brandVal);
+  const all = [...new Set(pool.map(c => c[2]))].sort();
+  const matches = val ? all.filter(m => m.toLowerCase().includes(val)) : all;
+  const onPick = (picked) => {
+    document.getElementById('sModel').value = picked;
+    document.getElementById('modelList').classList.remove('open');
+    doFilter();
+  };
+  renderAcList('modelList', matches, onPick, 'model');
+}
+
+function renderAcList(listId, items, onPick, key) {
+  const ul = document.getElementById(listId);
+  acState[key].items = items;
+  acState[key].idx = -1;
+  acState[key].onPick = onPick;
+  if (!items.length) {
+    ul.innerHTML = '<li class="ac-empty">No matches</li>';
+  } else {
+    ul.innerHTML = items.slice(0, 100).map(item =>
+      `<li class="ac-item">${escapeHtml(item)}</li>`
+    ).join('');
+    [...ul.children].forEach((li, i) => {
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        onPick(items[i]);
+      });
+    });
+  }
+  ul.classList.add('open');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function getRate(cur) {
+  const m = { JPY: 'rJPY', GBP: 'rGBP', AUD: 'rAUD' };
+  const el = document.getElementById(m[cur] || 'rJPY');
+  return el ? (parseFloat(el.value) || 0) : 0;
+}
+
+function getDuty(cc) {
+  if (cc === 0)    return { pct: 1.3595, lbl: '135.95%', row: 'dr0' }; // EV
+  if (cc <= 1499)  return { pct: 1.3595, lbl: '135.95%', row: 'dr0' };
+  if (cc <= 1799)  return { pct: 1.5025, lbl: '150.25%', row: 'dr1' };
+  if (cc <= 1999)  return { pct: 1.5740, lbl: '157.40%', row: 'dr2' };
+  if (cc <= 2499)  return { pct: 1.7170, lbl: '171.70%', row: 'dr3' };
+  return           { pct: 1.9315, lbl: '193.15%', row: 'dr4' };
+}
+
+function getFOB(car) {
+  const idx = parseInt(document.getElementById('sAge').value);
+  return car[5 + idx];
+}
+
+function getCCBucket(cc) {
+  if (cc === 0 || cc <= 1499) return '0-1499';
+  if (cc <= 1799) return '1500-1799';
+  if (cc <= 1999) return '1800-1999';
+  if (cc <= 2499) return '2000-2499';
+  return '2500+';
+}
+
+function rm(n) {
+  return 'RM ' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function syncBadge() {
+  const v = parseFloat(document.getElementById('rJPY').value) || 0;
+  document.getElementById('jpyBadge').textContent = v.toFixed(4);
+}
+
+// ═══════════════════════════════════════
+// REMEMBER EXCHANGE RATES (localStorage)
+// ═══════════════════════════════════════
+function saveRates() {
+  try {
+    // Only shipping is remembered between visits. Exchange rates are fetched fresh on every visit,
+    // so an old rate typed in weeks ago never comes back.
+    // Stored under a new key since the default changed to RM 1,200, so the old RM 1,800 default
+    // that browsers saved under 'kansaiDutyRates' is never brought back.
+    const rates = { rShip: document.getElementById('rShip').value };
+    localStorage.setItem('kansaiDutyShip', JSON.stringify(rates));
+  } catch (e) { /* localStorage unavailable — ignore */ }
+}
+
+function loadRates() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('kansaiDutyShip'));
+    if (!saved) return;
+    ['rShip'].forEach(id => {
+      if (saved[id] !== undefined && saved[id] !== '') {
+        document.getElementById(id).value = saved[id];
+      }
+    });
+    syncBadge();
+  } catch (e) { /* ignore */ }
+}
+
+// ═══════════════════════════════════════
+// TODAY'S EXCHANGE RATES (from /api/rates: Customs, or Bank Negara as backup)
+// ═══════════════════════════════════════
+let RATE_STATE = 'loading';   // loading | customs | bnm | fail | own | shared
+let LIVE_RATES = null;
+const RATES_REQ = fetch('/api/rates').then(r => r.ok ? r.json() : null).catch(() => null);
+
+function rateNote() {
+  const link = ' <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank" rel="noopener">customsgc.gov.my ↗</a>';
+  const d = LIVE_RATES && LIVE_RATES.date;
+  if (RATE_STATE === 'loading') return t('rateLoading');
+  if (RATE_STATE === 'customs') return t('rateCustoms')(d);
+  if (RATE_STATE === 'bnm') return t('rateBnm')(d) + link;
+  if (RATE_STATE === 'shared') return t('rateShared') + link;
+  if (RATE_STATE === 'fail') return t('rateFail') + link;
+  return t('officialRates') + link;
+}
+function updateRateNote() {
+  const el = document.getElementById('rateNote');
+  if (el) el.innerHTML = rateNote();
+}
+function applyLiveRates(r) {
+  if (RATE_STATE !== 'loading') return;           // visitor already typed their own, or opened a shared link
+  if (!r || !(r.JPY > 0 && r.GBP > 0 && r.AUD > 0)) { RATE_STATE = 'fail'; updateRateNote(); return; }
+  LIVE_RATES = r;
+  RATE_STATE = r.source === 'customs' ? 'customs' : 'bnm';
+  document.getElementById('rJPY').value = (+r.JPY).toFixed(5);
+  document.getElementById('rGBP').value = (+r.GBP).toFixed(4);
+  document.getElementById('rAUD').value = (+r.AUD).toFixed(4);
+  syncBadge();
+  updateRateNote();
+  if (sel) renderCalc();
+}
+
+// ═══════════════════════════════════════
+// FILTER + RENDER TABLE
+// ═══════════════════════════════════════
+function doFilter() {
+  const brand = document.getElementById('sBrand').value.toLowerCase().trim();
+  const model = document.getElementById('sModel').value.toLowerCase().trim();
+  const cur   = document.getElementById('sCur').value;
+  const ccB   = document.getElementById('sCC').value;
+  const sort  = document.getElementById('sSort').value;
+
+  if (!brand && !model) {
+    showEmptyPrompt();
+    return;
+  }
+
+  filtered = DB.filter(c => {
+    if (brand && !c[1].toLowerCase().includes(brand)) return false;
+    if (model && !c[2].toLowerCase().includes(model)) return false;
+    if (cur && c[4] !== cur) return false;
+    if (ccB && getCCBucket(c[3]) !== ccB) return false;
+    return true;
+  });
+
+  if (sort === 'asc')  filtered.sort((a,b) => getFOB(a) - getFOB(b));
+  if (sort === 'desc') filtered.sort((a,b) => getFOB(b) - getFOB(a));
+
+  pg = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tbody');
+  document.getElementById('countBadge').textContent = `${filtered.length.toLocaleString()} ${t('vehicles')}`;
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="no-results">${t('noResults')}</td></tr>`;
+    renderPagination();
+    return;
+  }
+
+  const start = (pg - 1) * PER_PAGE;
+  const slice = filtered.slice(start, start + PER_PAGE);
+
+  tbody.innerHTML = slice.map(c => {
+    const fob = getFOB(c);
+    const isActive = sel && sel[0] === c[0];
+    const isCompared = compareList.includes(c[0]);
+    return `<tr class="${isActive ? 'active-row' : ''}" onclick="clickRow(${c[0]})">
+      <td class="td-check"><input type="checkbox" ${isCompared ? 'checked' : ''} onclick="event.stopPropagation(); toggleCompare(${c[0]})"></td>
+      <td style="color:var(--ink-soft);font-size:11px;width:40px">${c[0]}</td>
+      <td class="td-brand"><span class="brand-badge">${escapeHtml(c[1].slice(0,2))}</span>${escapeHtml(c[1])}</td>
+      <td class="td-model" title="${escapeHtml(c[2])}">${escapeHtml(c[2])}</td>
+      <td class="td-cc">${c[3] === 0 ? 'EV' : c[3].toLocaleString()}</td>
+      <td><span class="td-cur">${c[4]}</span></td>
+      <td class="td-fob">${fob.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length / PER_PAGE) || 1;
+  document.getElementById('pgInfo').textContent = t('resultsPage')(filtered.length.toLocaleString(), pg, total);
+  document.getElementById('prevBtn').disabled = pg <= 1;
+  document.getElementById('nextBtn').disabled = pg >= total;
+
+  let nums = '';
+  const range = 2;
+  for (let i = Math.max(1, pg - range); i <= Math.min(total, pg + range); i++) {
+    nums += `<button class="pag-btn ${i===pg?'cur':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  document.getElementById('pgNums').innerHTML = nums;
+}
+
+function goPage(n) {
+  const total = Math.ceil(filtered.length / PER_PAGE);
+  pg = Math.max(1, Math.min(total, n));
+  renderTable();
+}
+
+// ═══════════════════════════════════════
+// COMPARE VEHICLES
+// ═══════════════════════════════════════
+function toggleCompare(no) {
+  const idx = compareList.indexOf(no);
+  if (idx >= 0) {
+    compareList.splice(idx, 1);
+  } else {
+    if (compareList.length >= 3) {
+      compareList.shift(); // drop oldest, keep max 3
+    }
+    compareList.push(no);
+  }
+  refreshCompareBar();
+  renderTable();
+  if (document.getElementById('compareCard').style.display !== 'none') renderCompare();
+}
+
+function refreshCompareBar() {
+  const bar = document.getElementById('compareBar');
+  if (!bar) return;
+  if (compareList.length === 0) {
+    bar.style.display = 'none';
+    document.getElementById('compareCard').style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  document.getElementById('compareBarText').textContent = t('compareBarText')(compareList.length);
+}
+
+function clearCompare() {
+  compareList = [];
+  document.getElementById('compareCard').style.display = 'none';
+  refreshCompareBar();
+  renderTable();
+}
+
+function toggleCompareView() {
+  const card = document.getElementById('compareCard');
+  if (card.style.display === 'none') {
+    renderCompare();
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+function renderCompare() {
+  const cars = compareList.map(no => DB.find(c => c[0] === no)).filter(Boolean);
+  const body = document.getElementById('compareBody');
+  if (!cars.length) {
+    body.innerHTML = `<div class="compare-empty">${t('compareEmpty')}</div>`;
+    return;
+  }
+
+  const ship = parseFloat(document.getElementById('rShip').value) || 0;
+  const ageIdx = parseInt(document.getElementById('sAge').value);
+  const L = t('compareLabels');
+
+  const rows = cars.map(c => {
+    const [no, brand, model, cc, cur] = c;
+    const fob = getFOB(c);
+    const rate = getRate(cur);
+    const duty = getDuty(cc);
+    const A = fob * rate;
+    const B = A * 0.015;
+    const C = B + ship;
+    const D = A + C;
+    const E = D * duty.pct;
+    return { no, brand, model, cc, cur, fob, duty, E };
+  });
+
+  body.innerHTML = `
+  <div style="overflow-x:auto">
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>${L.brand}</th>
+        ${rows.map(r => `<th>
+            <div class="compare-model">${escapeHtml(r.brand)}</div>
+            <div class="compare-sub">${escapeHtml(r.model)}</div>
+            <button class="compare-remove" onclick="toggleCompare(${r.no})">${t('compareRemove')}</button>
+          </th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="metric-label">${L.cc}</td>${rows.map(r => `<td>${r.cc === 0 ? 'EV' : r.cc.toLocaleString() + ' cc'}</td>`).join('')}</tr>
+      <tr><td class="metric-label">${L.cur}</td>${rows.map(r => `<td>${r.cur}</td>`).join('')}</tr>
+      <tr><td class="metric-label">${L.fob}</td>${rows.map(r => `<td class="mono">${r.fob.toLocaleString()} ${r.cur}</td>`).join('')}</tr>
+      <tr><td class="metric-label">${L.dutyPct}</td>${rows.map(r => `<td>${r.duty.lbl}</td>`).join('')}</tr>
+      <tr><td class="metric-label">${L.dutyAmt}</td>${rows.map(r => `<td class="compare-duty">${rm(r.E)}</td>`).join('')}</tr>
+    </tbody>
+  </table>
+  </div>
+  <div style="font-size:11px; color:var(--ink-soft); margin-top:10px; padding:0 4px;">*${t('dutyNote')}</div>`;
+}
+
+// ═══════════════════════════════════════
+// FAQ ACCORDION
+// ═══════════════════════════════════════
+function toggleFaq(i) {
+  const a = document.getElementById('faqA' + i);
+  const icon = document.getElementById('faqIcon' + i);
+  a.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════
+// SELECT & CALCULATE
+// ═══════════════════════════════════════
+function clickRow(bil) {
+  const prev = sel;
+  sel = DB.find(c => c[0] === bil) || null;
+  if (!prev || !sel || prev[0] !== sel[0]) resetCarInputs();
+  renderTable();
+  if (sel) {
+    renderCalc();
+    setTimeout(() => {
+      document.getElementById('calcBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+}
+
+function calcValues() {
+  const [bil, brand, model, cc, cur] = sel;
+  const fob = getFOB(sel);
+  const rate = getRate(cur);
+  const duty = getDuty(cc);
+  const ship = parseFloat(document.getElementById('rShip').value) || 0;
+  const ovEl = document.getElementById('ovFOB');
+  const ov = ovEl ? parseFloat(ovEl.value) : NaN;
+  const useFOB = (!isNaN(ov) && ov > 0) ? ov : fob;
+  const A = useFOB * rate;
+  const B = A * 0.015;
+  const C = B + ship;
+  const D = A + C;
+  const E = D * duty.pct;
+  return { bil, brand, model, cc, cur, fob, rate, duty, ship, ov, useFOB, A, B, C, D, E };
+}
+
+// Full render: header, FOB/override box and the (re-renderable) results area.
+function renderCalc() {
+  if (!sel) return;
+  const v = calcValues();
+  const { brand, model, cc, cur, fob, duty, ov } = v;
+
+  ['dr0','dr1','dr2','dr3','dr4'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById(duty.row).classList.add('active');
+
+  const ageLbl = t('ageLabels')[parseInt(document.getElementById('sAge').value)];
+
+  document.getElementById('calcBody').innerHTML = `
+    <div class="sel-info">
+      <div class="sel-brand">${escapeHtml(brand)}</div>
+      <div class="sel-model">${escapeHtml(model)}</div>
+      <div class="sel-tags">
+        <span class="tag">${cc === 0 ? t('ev') : cc.toLocaleString() + ' cc'}</span>
+        <span class="tag">${cur}</span>
+        <span class="tag">${ageLbl}</span>
+        <span class="tag red">${duty.lbl} ${t('dutySuffix')}</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <label class="field-label">${t('fobFromDb')} (${cur})</label>
+      <div class="fob-display">${fob.toLocaleString()} ${cur}</div>
+      <label class="field-label" style="margin-top:10px">${t('overrideFob')}</label>
+      <input type="number" class="mono" id="ovFOB" placeholder="${t('overridePlaceholder')}"
+        min="0" step="1" style="margin-top:4px"
+        value="${(!isNaN(ov) && ov > 0) ? ov : ''}">
+    </div>
+
+    <div id="calcDyn"></div>
+  `;
+
+  // Typing in the override box only refreshes the results area below it,
+  // so the box itself keeps focus (fixes the one-digit-at-a-time bug).
+  document.getElementById('ovFOB').addEventListener('input', renderDyn);
+  renderDyn();
+}
+
+// Results area: A-E steps, result, share buttons and Step 2.
+function renderDyn() {
+  if (!sel) return;
+  const v = calcValues();
+  const { bil, brand, cc, cur, rate, duty, ship, useFOB, A, B, C, D, E } = v;
+  const ageLbl = t('ageLabels')[parseInt(document.getElementById('sAge').value)];
+
+  document.getElementById('calcDyn').innerHTML = `
+    <div class="calc-steps">
+      <div class="step">
+        <div class="step-left">
+          <span class="step-letter">A</span>
+          <span class="step-name">${t('stepA')}</span>
+          <div class="step-sub">${useFOB.toLocaleString()} ${cur} × ${rate.toFixed(4)}</div>
+        </div>
+        <div class="step-val">${rm(A)}</div>
+      </div>
+      <div class="step">
+        <div class="step-left">
+          <span class="step-letter">B</span>
+          <span class="step-name">${t('stepB')}</span>
+          <div class="step-sub">${rm(A)} × 1.5%</div>
+        </div>
+        <div class="step-val">${rm(B)}</div>
+      </div>
+      <div class="step">
+        <div class="step-left">
+          <span class="step-letter">C</span>
+          <span class="step-name">${t('stepC')}</span>
+          <div class="step-sub">${rm(B)} + RM ${ship.toLocaleString()}</div>
+        </div>
+        <div class="step-val">${rm(C)}</div>
+      </div>
+      <div class="step">
+        <div class="step-left">
+          <span class="step-letter">D</span>
+          <span class="step-name">${t('stepD')}</span>
+          <div class="step-sub">${rm(A)} + ${rm(C)}</div>
+        </div>
+        <div class="step-val big">${rm(D)}</div>
+      </div>
+      <div class="step">
+        <div class="step-left">
+          <span class="step-letter">E</span>
+          <span class="step-name">${t('stepE')(duty.lbl)}</span>
+          <div class="step-sub">${rm(D)} × ${duty.lbl}</div>
+        </div>
+        <div class="step-val big">${rm(E)}</div>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="result-label">${t('resultLabel')}</div>
+      <div class="result-value">${rm(E)}</div>
+      <div class="result-sub">${escapeHtml(brand)} · ${duty.lbl} · ${ageLbl}</div>
+    </div>
+    <div style="font-size:11px; color:var(--ink-soft); margin-top:8px; line-height:1.6;">*${t('dutyNote')}</div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="window.print()">${t('printPdf')}</button>
+      <button class="btn btn-ghost" id="copyBtn" onclick="copyResult(${bil}, false)">${t('copyResultBtn')}</button>
+      <button class="btn btn-ghost" id="shareBtn" onclick="copyShareLink(${bil}, false)">${t('shareLink')}</button>
+      <button class="btn btn-ghost" onclick="sendWhatsApp(${bil}, false)">${t('whatsapp')}</button>
+      <button class="btn btn-ghost" onclick="clearSel()">${t('clear')}</button>
+    </div>
+
+    ${step2Html(cur)}
+  `;
+
+  if (S2.open) {
+    const bind = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => { S2[key] = el.value; updateStep2(); });
+    };
+    bind('s2Price', 'price');
+    bind('s2Other', 'other');
+    bind('s2Pekema', 'pekema');
+    bind('s2Roadtax', 'roadtax');
+    bind('s2Transport', 'transport');
+    updateStep2();
+  }
+}
+
+// ═══════════════════════════════════════
+// STEP 2 — TOTAL LANDED COST (optional)
+// ═══════════════════════════════════════
+function s2Other() {
+  const n = v => parseFloat(v) || 0;
+  return S2.detail ? n(S2.pekema) + n(S2.roadtax) + n(S2.transport) : n(S2.other);
+}
+
+function s2Totals(v) {
+  const price = parseFloat(S2.price) || 0;
+  const priceRM = price * v.rate;
+  const other = s2Other();
+  return { price, priceRM, other, ap: S2.ap, hasPrice: price > 0, total: priceRM + v.E + S2.ap + other };
+}
+
+function s2TextBlock(v) {
+  const T = s2Totals(v);
+  return `\n\n${t('s2Price')}: ${T.hasPrice ? rm(T.priceRM) : t('s2NotEntered')}` +
+         `\n${t('s2APShort')}: ${rm(T.ap)}` +
+         `\n${t('s2Other')}: ${rm(T.other)}` +
+         `\n${(T.hasPrice ? t('s2Total') : t('s2Partial')).toUpperCase()}: ${rm(T.total)}`;
+}
+
+function step2Html(cur) {
+  if (!S2.open) {
+    return `<button class="btn-step2" onclick="openStep2()">${t('s2Open')}</button>`;
+  }
+  const v = calcValues();
+  const d = S2.detail;
+  const val = k => escapeHtml(S2[k]);
+  return `
+  <div class="step2" id="step2">
+    <div class="step2-head"><span class="step2-badge">2</span>${t('s2Title')}</div>
+
+    <div><div class="s2-line"><span>${t('s2Duty')}</span><span>${rm(v.E)}</span></div></div>
+
+    <div>
+      <label class="field-label">${t('s2Price')} (${cur})</label>
+      <input type="number" class="mono" id="s2Price" min="0" inputmode="decimal" placeholder="${t('s2PricePh')}" value="${val('price')}">
+      <div class="s2-hint" id="s2PriceRM"></div>
+    </div>
+
+    <div>
+      <label class="field-label">${t('s2AP')}</label>
+      <div class="ap-seg">
+        <button class="ap-btn" data-ap="10000" onclick="setAP(10000)">RM 10,000<small>${t('s2APStd')}</small></button>
+        <button class="ap-btn" data-ap="20000" onclick="setAP(20000)">RM 20,000<small>${t('s2APQuota')}</small></button>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">${t('s2Other')} (RM)</label>
+      <input type="number" class="mono" id="s2Other" min="0" inputmode="decimal" placeholder="${t('s2OtherPh')}" value="${val('other')}" ${d ? 'style="display:none"' : ''}>
+      <div class="s2-detail" style="display:${d ? 'flex' : 'none'}">
+        <input type="number" class="mono" id="s2Pekema" min="0" inputmode="decimal" placeholder="${t('s2Pekema')}" value="${val('pekema')}">
+        <input type="number" class="mono" id="s2Roadtax" min="0" inputmode="decimal" placeholder="${t('s2Roadtax')}" value="${val('roadtax')}">
+        <input type="number" class="mono" id="s2Transport" min="0" inputmode="decimal" placeholder="${t('s2Transport')}" value="${val('transport')}">
+      </div>
+      <button class="s2-link" onclick="toggleDetail()">${d ? t('s2OneBox') : t('s2Breakdown')}</button>
+    </div>
+
+    <div class="s2-total">
+      <div class="s2-total-l" id="s2TotLbl"></div>
+      <div class="s2-total-v" id="s2Total"></div>
+      <div class="s2-warn" id="s2Warn"></div>
+    </div>
+
+    <div>
+      <div class="s2-line"><span>${t('s2Price')}</span><span id="s2bPrice"></span></div>
+      <div class="s2-line"><span>${t('s2Duty')}</span><span id="s2bDuty"></span></div>
+      <div class="s2-line"><span>${t('s2APShort')}</span><span id="s2bAP"></span></div>
+      <div class="s2-line"><span>${t('s2Other')}</span><span id="s2bOther"></span></div>
+    </div>
+
+    <div class="action-row s2-actions">
+      <button class="btn btn-primary" onclick="window.print()">${t('printPdf')}</button>
+      <button class="btn btn-ghost" id="copyBtn2" onclick="copyResult(${v.bil}, true)">${t('copyResultBtn')}</button>
+      <button class="btn btn-ghost" id="shareBtn2" onclick="copyShareLink(${v.bil}, true)">${t('shareLink')}</button>
+      <button class="btn btn-ghost" onclick="sendWhatsApp(${v.bil}, true)">${t('whatsapp')}</button>
+    </div>
+    <button class="s2-link s2-back" onclick="closeStep2()">${t('s2Back')}</button>
+  </div>`;
+}
+
+// Updates only the numbers, never rebuilds inputs, so typing keeps focus.
+function updateStep2() {
+  if (!sel || !S2.open) return;
+  const v = calcValues();
+  const T = s2Totals(v);
+  const g = id => document.getElementById(id);
+  g('s2PriceRM').textContent = T.hasPrice ? t('s2PriceRM')(rm(T.priceRM), v.cur) : '';
+  g('s2TotLbl').textContent = T.hasPrice ? t('s2Total') : t('s2Partial');
+  g('s2Total').textContent = rm(T.total);
+  g('s2Warn').textContent = T.hasPrice ? '' : t('s2PartialWarn');
+  g('s2bPrice').textContent = T.hasPrice ? rm(T.priceRM) : t('s2NotEntered');
+  g('s2bDuty').textContent = rm(v.E);
+  g('s2bAP').textContent = rm(T.ap);
+  g('s2bOther').textContent = rm(T.other);
+  document.querySelectorAll('.ap-btn').forEach(b => b.classList.toggle('on', +b.dataset.ap === S2.ap));
+}
+
+function openStep2() {
+  S2.open = true;
+  renderDyn();
+  const el = document.getElementById('step2');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeStep2() {
+  S2.open = false;
+  renderDyn();
+  document.getElementById('calcBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function setAP(n) {
+  S2.ap = n;
+  try { localStorage.setItem('kansaiAP', JSON.stringify({ amount: n })); } catch (e) {}
+  updateStep2();
+}
+function toggleDetail() {
+  S2.detail = !S2.detail;
+  renderDyn();
+}
+// New car selected (or cleared): car-specific inputs start fresh. AP choice is kept.
+function resetCarInputs() {
+  S2.price = ''; S2.other = ''; S2.pekema = ''; S2.roadtax = ''; S2.transport = ''; S2.detail = false;
+  const ov = document.getElementById('ovFOB');
+  if (ov) ov.value = '';
+}
+
+// ═══════════════════════════════════════
+// COPY RESULT TO CLIPBOARD
+// ═══════════════════════════════════════
+// SHARED CALCULATION HELPER
+// ═══════════════════════════════════════
+function computeCalc(car) {
+  const [, brand, model, cc, cur] = car;
+  const fob = getFOB(car);
+  const rate = getRate(cur);
+  const duty = getDuty(cc);
+  const ship = parseFloat(document.getElementById('rShip').value) || 0;
+  const ovEl = document.getElementById('ovFOB');
+  const ov = ovEl ? parseFloat(ovEl.value) : NaN;
+  const useFOB = (!isNaN(ov) && ov > 0) ? ov : fob;
+  const A = useFOB * rate;
+  const B = A * 0.015;
+  const C = B + ship;
+  const D = A + C;
+  const E = D * duty.pct;
+  const total = D + E;
+  return { brand, model, cc, cur, fob, rate, duty, ship, useFOB, A, B, C, D, E, total };
+}
+
+// ═══════════════════════════════════════
+// COPY RESULT TO CLIPBOARD
+// ═══════════════════════════════════════
+function copyResult(bil, full) {
+  const car = DB.find(c => c[0] === bil);
+  if (!car) return;
+  const v = computeCalc(car);
+  const ageLbl = t('ageLabels')[parseInt(document.getElementById('sAge').value)];
+  const evLbl = v.cc === 0 ? t('ev') : v.cc.toLocaleString() + ' cc';
+
+  const text =
+`${t('printTitle')}
+${v.brand} ${v.model}
+${evLbl} · ${v.cur} · ${ageLbl}
+
+FOB: ${v.useFOB.toLocaleString()} ${v.cur} (rate ${v.rate.toFixed(4)})
+${t('stepA')} (A): ${rm(v.A)}
+${t('stepC')} (C): ${rm(v.C)}
+${t('stepD')} (D): ${rm(v.D)}
+${t('dutySuffix')}: ${v.duty.lbl}
+
+${t('resultLabel').toUpperCase()}: ${rm(v.E)}${full ? s2TextBlock(v) : ''}
+*${t('dutyNote')}
+
+${t('printSub')('').split('·')[1]?.trim() || ''}`;
+
+  const btn = document.getElementById(full ? 'copyBtn2' : 'copyBtn');
+  const showCopied = () => {
+    const original = btn.textContent;
+    btn.textContent = t('copied');
+    setTimeout(() => { btn.textContent = original; }, 1800);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+  } else {
+    fallbackCopy(text, showCopied);
+  }
+}
+
+// ═══════════════════════════════════════
+// SHARE LINK
+// ═══════════════════════════════════════
+function copyShareLink(bil, full) {
+  const params = new URLSearchParams();
+  params.set('car', bil);
+  params.set('age', document.getElementById('sAge').value);
+  params.set('jpy', document.getElementById('rJPY').value);
+  params.set('gbp', document.getElementById('rGBP').value);
+  params.set('aud', document.getElementById('rAUD').value);
+  params.set('ship', document.getElementById('rShip').value);
+  params.set('lang', LANG);
+  const ovv = parseFloat((document.getElementById('ovFOB') || {}).value);
+  if (ovv > 0) params.set('fob', ovv);
+  if (full) {
+    params.set('s2', '1');
+    params.set('ap', S2.ap);
+    if (parseFloat(S2.price) > 0) params.set('price', S2.price);
+    const o = s2Other();
+    if (o > 0) params.set('oth', o);
+  }
+  const url = `${location.origin}${location.pathname}?${params.toString()}`;
+
+  const btn = document.getElementById(full ? 'shareBtn2' : 'shareBtn');
+  const showCopied = () => {
+    const original = btn.textContent;
+    btn.textContent = t('linkCopied');
+    setTimeout(() => { btn.textContent = original; }, 1800);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(showCopied).catch(() => fallbackCopy(url, showCopied));
+  } else {
+    fallbackCopy(url, showCopied);
+  }
+}
+
+// ═══════════════════════════════════════
+// WHATSAPP ENQUIRY
+// ═══════════════════════════════════════
+function sendWhatsApp(bil, full) {
+  const car = DB.find(c => c[0] === bil);
+  if (!car) return;
+  const v = computeCalc(car);
+  const ageLbl = t('ageLabels')[parseInt(document.getElementById('sAge').value)];
+  const evLbl = v.cc === 0 ? t('ev') : v.cc.toLocaleString() + ' cc';
+
+  const text =
+`${t('printTitle')}
+${v.brand} ${v.model}
+${evLbl} · ${v.cur} · ${ageLbl}
+${t('resultLabel')}: ${rm(v.E)}${full ? s2TextBlock(v) : ''}
+*${t('dutyNote')}`;
+
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function clearSel() {
+  sel = null;
+  S2.open = false;
+  resetCarInputs();
+  ['dr0','dr1','dr2','dr3','dr4'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('calcBody').innerHTML = `
+    <div class="empty">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 12l2-5h14l2 5M5 12h14v6a1 1 0 01-1 1H6a1 1 0 01-1-1v-6z"/>
+        <circle cx="7.5" cy="17" r="0.5" fill="currentColor"/>
+        <circle cx="16.5" cy="17" r="0.5" fill="currentColor"/>
+      </svg>
+      <p>${t('emptyCalc')}</p>
+    </div>`;
+  renderTable();
+}
+
+// ═══════════════════════════════════════
+// REBUILD (on language switch) — preserves search/selection state
+// ═══════════════════════════════════════
+function rebuild() {
+  const state = {
+    brand: document.getElementById('sBrand')?.value || '',
+    model: document.getElementById('sModel')?.value || '',
+    age: document.getElementById('sAge')?.value,
+    cur: document.getElementById('sCur')?.value,
+    cc: document.getElementById('sCC')?.value,
+    sort: document.getElementById('sSort')?.value,
+    jpy: document.getElementById('rJPY')?.value,
+    gbp: document.getElementById('rGBP')?.value,
+    aud: document.getElementById('rAUD')?.value,
+    ship: document.getElementById('rShip')?.value,
+  };
+  buildPage();
+  document.getElementById('sBrand').value = state.brand;
+  document.getElementById('sModel').value = state.model;
+  if (state.age  !== undefined) document.getElementById('sAge').value  = state.age;
+  if (state.cur  !== undefined) document.getElementById('sCur').value  = state.cur;
+  if (state.cc   !== undefined) document.getElementById('sCC').value   = state.cc;
+  if (state.sort !== undefined) document.getElementById('sSort').value = state.sort;
+  if (state.jpy)  document.getElementById('rJPY').value  = state.jpy;
+  if (state.gbp)  document.getElementById('rGBP').value  = state.gbp;
+  if (state.aud)  document.getElementById('rAUD').value  = state.aud;
+  if (state.ship) document.getElementById('rShip').value = state.ship;
+  syncBadge();
+  if (state.brand || state.model) doFilter();
+  if (sel) renderCalc();
+}
+
+// ═══════════════════════════════════════
+// SHARE LINK — apply params from URL on first load
+// ═══════════════════════════════════════
+function applySharedLink() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('car')) return;
+  const no = parseInt(params.get('car'), 10);
+  const car = DB.find(c => c[0] === no);
+  if (!car) return;
+
+  if (params.has('age'))  document.getElementById('sAge').value  = params.get('age');
+  if (params.has('jpy'))  document.getElementById('rJPY').value  = params.get('jpy');
+  if (params.has('gbp'))  document.getElementById('rGBP').value  = params.get('gbp');
+  if (params.has('aud'))  document.getElementById('rAUD').value  = params.get('aud');
+  if (params.has('ship')) document.getElementById('rShip').value = params.get('ship');
+  if (params.has('jpy') || params.has('gbp') || params.has('aud')) { RATE_STATE = 'shared'; updateRateNote(); }
+  syncBadge();
+  saveRates();
+
+  if (params.get('s2') === '1') {
+    S2.open = true;
+    if (['10000', '20000'].includes(params.get('ap'))) S2.ap = +params.get('ap');
+    if (params.has('price')) S2.price = params.get('price');
+    if (params.has('oth')) { S2.other = params.get('oth'); S2.detail = false; }
+  }
+
+  document.getElementById('sBrand').value = car[1];
+  doFilter();
+  sel = car;
+  renderTable();
+  renderCalc();
+  if (parseFloat(params.get('fob')) > 0) {
+    document.getElementById('ovFOB').value = params.get('fob');
+    renderDyn();
+  }
+  setTimeout(() => {
+    document.getElementById('calcBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+</script>
+</body>
+</html>
