@@ -75,6 +75,16 @@ async function rates() {
 }
 
 module.exports = async (req, res) => {
+  // ?debug=customs shows what the Customs page returned to the server (no caching), to trace read failures.
+  if (/[?&]debug=customs\b/.test(req.url || '')) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const r = await fetch(CUSTOMS, { signal: AbortSignal.timeout(8000) });
+      const body = await r.text();
+      return res.end(JSON.stringify({ status: r.status, type: r.headers.get('content-type'), length: body.length, start: body.slice(0, 1500), jpy: body.slice(Math.max(0, body.indexOf('JPY') - 300), body.indexOf('JPY') + 200) }));
+    } catch (e) { return res.end(JSON.stringify({ error: String(e && e.message || e) })); }
+  }
   let out = null;
   try { out = await rates(); } catch (e) { console.error(e); }
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
