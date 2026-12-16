@@ -118,6 +118,10 @@
   .stat-box b { display:block; font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1px; line-height:1.1; }
   .stat-box span { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
   .bidder-row { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+  .duty-card > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; min-height:36px; }
+  .duty-card > summary::-webkit-details-marker { display:none; }
+  .duty-chev { font-size:16px; color:var(--muted); transition:transform .2s; }
+  .duty-card[open] .duty-chev { transform:rotate(180deg); }
   .duty-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
   .duty-kpis .stat-box small { display:block; font-size:11px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .duty-chips { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; margin-bottom:10px; }
@@ -308,17 +312,15 @@
     <div id="reqList"><div class="bids-empty">Loading…</div></div>
   </div>
 
-  <div class="card" id="dutyCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-      <h3 style="margin:0;">Duty calculator sign-ups <span id="dutyBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
-      <div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" onclick="exportDuty()">Export CSV</button><button class="btn btn-ghost btn-sm" onclick="loadDuty(true)">Refresh</button></div>
-    </div>
+  <details class="card duty-card" id="dutyCard" ontoggle="dutyToggled(this.open)">
+    <summary><h3 style="margin:0;">Duty calculator sign-ups <span id="dutyBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3><span class="duty-chev" aria-hidden="true">▾</span></summary>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 6px;"><button class="btn btn-ghost btn-sm" onclick="exportDuty()">Export CSV</button><button class="btn btn-ghost btn-sm" onclick="loadDuty(true)">Refresh</button></div>
     <div class="hint" style="margin-bottom:10px">People who signed up on the duty calculator after their 2 free checks, with the cars they checked. The country comes from the number's country code.</div>
     <div class="duty-kpis" id="dutyKpis"></div>
     <div class="duty-chips" id="dutyChips"></div>
     <div class="field" style="margin-bottom:12px;"><input type="text" id="dutySearch" placeholder="Search name, number or car" oninput="renderDuty()"></div>
     <div id="dutyList"><div class="bids-empty">Loading…</div></div>
-  </div>
+  </details>
 
   <div class="card" id="biddersCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
@@ -836,7 +838,12 @@ async function loadBidders(){
 let dutyChecks = null, dutyCountry = 'all', dutyLoadedAt = 0, dutyError = '';
 function phoneLabel(p){ const s = window.KGCountries && KGCountries.split(p); return (s ? KGCountries.flag(s.iso)+' ' : '') + (window.KGCountries ? KGCountries.format(p) : '+'+p); }
 function countryOf(p){ const s = window.KGCountries && KGCountries.split(p); return s ? s.iso : ''; }
+// The box is closed by default. Its count comes from the accounts already loaded; the cars
+// checked are read only while it is open.
+function dutyToggled(open){ if(open) loadDuty(true); }
 async function loadDuty(force){
+  const card = document.getElementById('dutyCard');
+  if(card && !card.open){ renderDutyBadge(); return; }
   if(!force && Date.now() - dutyLoadedAt < 60000) return;
   dutyLoadedAt = Date.now();
   try {
@@ -855,6 +862,10 @@ function dutyPeople(){
     const checks = by[b.id] || [];
     return { b, checks, iso: countryOf(b.phone), last: checks[0] };
   });
+}
+function renderDutyBadge(){
+  const n = bidders.filter(b=>b.source==='duty').length, badge = document.getElementById('dutyBadge');
+  if(badge){ badge.style.display = n ? '' : 'none'; badge.textContent = n + ' sign-up' + (n===1?'':'s'); }
 }
 function setDutyCountry(c){ dutyCountry = c; renderDuty(); }
 function renderDuty(){
