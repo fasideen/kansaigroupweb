@@ -8,6 +8,12 @@
 <style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <link rel="stylesheet" href="/kg-header.css">
 <script src="/kg-header.js" defer></script>
+<!-- 2 free checks, then a free sign-up (duty-signup.js). Until those files are on the site, every car is allowed. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="/kg-countries.js" defer></script>
+<script src="/kg-account-i18n.js" defer></script>
+<script src="/auction-account.js" defer></script>
+<script src="/duty-signup.js" defer></script>
 <title>Malaysia Import Duty Calculator (new design, test) | Kansai Group</title>
 <meta name="description" content="Free Malaysian import duty calculator for Japanese, UK and Australian recon cars. Search the Customs price guide, pick a car and see its import duty.">
 <!-- Test page for the new design. Kept out of search results until it replaces duty-calculator.html. -->
@@ -321,8 +327,8 @@ zh:{ban:'准备进口？',banA:'查看我们在吉隆坡的现车 →',banW:'Wha
  cmpBar:n=>`已勾选 ${n} 辆`,cmpGo:'对比',cmpClear:'清除',cmpT:'税额对比',cmpClose:'关闭',cmpRm:'移除',cmpMax:'最多可对比 3 辆车。',rowsC:['车型','引擎','FOB','税率','税额','车价 + 税额'],
  printTitle:'Kansai Group：进口税估算',printSub:d=>`生成于 ${d} · 仅供参考，以海关正式核定为准`,rate:'汇率'}
 };
-const LANG = window.KG_LANG || 'en';
-const t = L[LANG];
+let LANG = window.KG_LANG || 'en';
+let t = L[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt = (n, d = 0) => (+n || 0).toLocaleString('en-MY', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -333,6 +339,18 @@ const ccB = cc => cc <= 1499 ? 1 : cc <= 1799 ? 2 : cc <= 1999 ? 3 : cc <= 2499 
 const brOf = cc => BR[ccB(cc) - 1];
 const ccTxt = cc => cc === 0 ? t.ev : fmt(cc) + ' cc';
 const ico = {pr:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4v-7a2 2 0 012-2h12a2 2 0 012 2v7h-2M6 9V3h12v6"/></svg>',cp:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4V4h11v1"/></svg>',sh:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12v7h16v-7M12 3v12M8 7l4-4 4 4"/></svg>',cl:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/></svg>',wa:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>'};
+// Sign-up screens follow the page language (duty-signup.js, auction-account.js).
+window.KGAccountLang = () => LANG;
+// 2 free checks per browser, then a free sign-up. Without the account scripts every car is allowed.
+function dutyAllow(no) {
+  const c = DB.find(x => x[0] === no);
+  return !window.KGDuty || KGDuty.allow(no, c ? c[1] + ' ' + c[2] : '');
+}
+function dutyRecord(no, withDuty) {
+  const c = DB.find(x => x[0] === no); if (!c) return;
+  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: withDuty && S.sel && S.sel[0] === no ? dutyOf(c, true).E : null };
+  if (window.KGDuty) KGDuty.record(v); else (window.__dutyQ = window.__dutyQ || []).push(v);
+}
 const LG = typeof LOGOS !== 'undefined' ? LOGOS : {};   // from kg-duty-logos.js
 const logo = (b, cls = '') => `<span class="bd ${cls}" aria-hidden="true">${LG[b] ? `<svg viewBox="0 0 24 24"><path d="${LG[b]}"/></svg>` : esc(b.split(/[ -]/).map(w => w[0]).join('').slice(0, 2))}</span>`;
 
@@ -346,7 +364,7 @@ try { const a = JSON.parse(localStorage.getItem('kansaiAP')); if (a && (a.amount
 try { const s = JSON.parse(localStorage.getItem('kansaiDutyShip')); if (s && +s.rShip >= 0 && s.rShip !== '') R.SHIP = +s.rShip; } catch (e) {}
 
 function dutyOf(c, useOv) {
-  const ov = useOv && +S.ov > 0 ? +S.ov : 0;
+  const ovn = parseFloat(String(S.ov).replace(/,/g, '')), ov = useOv && ovn > 0 ? ovn : 0;
   const fob = c[5 + S.age], f = ov || fob, rate = R[c[4]] || 0;
   const A = f * rate, B = A * .015, C = B + R.SHIP, D = A + C, br = brOf(c[3]), E = D * br[0];
   return { fob, f, rate, A, B, C, D, E, p: br[0], P: br[1] };
@@ -468,16 +486,21 @@ function renderList() {
 }
 function tick(no) {
   const i = S.cmp.indexOf(no);
-  if (i >= 0) S.cmp.splice(i, 1); else if (S.cmp.length < 3) S.cmp.push(no); else { alertCmp(); return; }
+  if (i >= 0) S.cmp.splice(i, 1);
+  else if (S.cmp.length >= 3) { alertCmp(); return; }
+  else { if (!dutyAllow(no)) return; S.cmp.push(no); dutyRecord(no, false); }
   renderList(); renderCmp();
 }
 function alertCmp() { const b = document.querySelector('.cmpbar .t'); if (b) { b.textContent = t.cmpMax; setTimeout(renderCmp, 1800); } }
 function pick(no) {
   const c = DB.find(x => x[0] === no); if (!c) return;
+  if (!dutyAllow(no)) return;
   if (!S.sel || S.sel[0] !== no) { S.ov = ''; resetS2(); }
   S.sel = c; S.browsing = false; render();
+  dutyRecord(no, true);
   if (innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
+window.clickRow = pick;   // duty-signup.js opens the car the visitor was blocked on, after sign-up
 function resetS2() { Object.assign(S2, { open:false, price:'', other:'', detail:false, pekema:'', roadtax:'', transport:'' }); }
 
 // ═══ RATES ═══
@@ -513,19 +536,22 @@ function updateRateText() { const a = $('rsum'), b = $('rnote'); if (a) a.innerH
 function applyLiveRates(r) {
   if (RATE_STATE !== 'loading') return;           // visitor already typed their own, or opened a shared link
   if (!r || !(r.JPY > 0 && r.GBP > 0 && r.AUD > 0)) { RATE_STATE = 'fail'; S.ratesOpen = true; renderRates(); return; }
-  R.JPY = +r.JPY; R.GBP = +r.GBP; R.AUD = +r.AUD; RATE_DATE = r.date || null;
+  // Rounded exactly as the current calculator rounds them (JPY 5 decimals, GBP/AUD 4), so every duty matches it to the sen.
+  R.JPY = +(+r.JPY).toFixed(5); R.GBP = +(+r.GBP).toFixed(4); R.AUD = +(+r.AUD).toFixed(4); RATE_DATE = r.date || null;
   RATE_STATE = r.source === 'customs' ? 'customs' : 'bnm';
   renderRates(); render();
 }
 
 // ═══ CALCULATOR ═══
 let lastE = null;
+// Big duty figure: the same RM amount as rm(), split into ringgit and sen (rounded together, so .995 never shows as .00 on the wrong ringgit).
+function splitRM(v) { const p = fmt(v, 2).split('.'); return [p[0], p[1]]; }
 function renderCalc() {
   const el = $('calcBody');
   if (!S.sel) { el.innerHTML = `<div class="empty">${t.pick}</div>`; lastE = null; return; }
   const c = S.sel, d = dutyOf(c, true), tot = d.D + d.E, w = x => (tot > 0 ? x / tot * 100 : 0).toFixed(1) + '%';
   const act = document.activeElement && document.activeElement.id;
-  el.innerHTML = `<div class="selcar fade">${logo(c[1])}<div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:700;color:var(--mid)">${esc(c[1])}</div><div style="font-size:14.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere">${esc(c[2])}</div><div class="tags"><span>${ccTxt(c[3])}</span><span>${c[4]}</span><span>${t.ages[S.age]}</span><span class="r">${d.P}</span></div></div></div>
+  el.innerHTML = `<div id="dutyAcct" class="duty-acct" style="margin:10px 14px 0"></div><div class="selcar fade">${logo(c[1])}<div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:700;color:var(--mid)">${esc(c[1])}</div><div style="font-size:14.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere">${esc(c[2])}</div><div class="tags"><span>${ccTxt(c[3])}</span><span>${c[4]}</span><span>${t.ages[S.age]}</span><span class="r">${d.P}</span></div></div></div>
   <div class="duty">${LG[c[1]] ? `<svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><path d="${LG[c[1]]}"/></svg>` : ''}<div class="k">${t.est}</div><div class="v" id="dv"></div><span class="chipw">${d.P} · ${t.ages[S.age]}</span><div class="s">${t.sub2}</div>
    <div class="dpanel"><div class="bar"><div style="width:${w(d.A)};background:rgba(255,255,255,.55)"></div><div style="width:${w(d.C)};background:#FDE68A"></div><div style="width:${w(d.E)};background:#fff"></div></div>
    <div class="leg"><i style="background:rgba(255,255,255,.55)"></i><span>${t.carV}</span><b>${rm(d.A)}</b><i style="background:#FDE68A"></i><span>${t.shipIns}</span><b>${rm(d.C)}</b><i style="background:#fff"></i><span>${t.duty}</span><b>${rm(d.E)}</b><span></span><span class="tt">${t.tot}</span><b class="tt">${rm(tot)}</b></div></div></div>
@@ -539,10 +565,11 @@ function renderCalc() {
   $('printhd').innerHTML = `<b>${t.printTitle}</b><div>${t.printSub(new Date().toLocaleDateString('en-MY'))}</div>`;
   // Count up to the new duty when a different car is picked; otherwise show it straight away.
   const dv = $('dv'), to = d.E, from = lastE == null || matchMedia('(prefers-reduced-motion: reduce)').matches ? to : lastE; lastE = to;
-  const show = v => dv.innerHTML = `<small>RM</small>${fmt(Math.floor(v))}<em>.${(v % 1).toFixed(2).slice(2)}</em>`;
+  const show = v => { const [i, c] = splitRM(v); dv.innerHTML = `<small>RM</small>${i}<em>.${c}</em>`; };
   if (from === to) show(to); else { const t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / 650), e = 1 - Math.pow(1 - k, 3); show(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0); }
   $('ov').oninput = e => { S.ov = e.target.value; lastE = null; renderCalc(); renderCmp(); };
   if (S2.open) bindS2(c);
+  if (window.KGDuty) KGDuty.paint();
   if (act && $(act) && /^(ov|s2)/.test(act)) { const x = $(act); x.focus(); try { x.setSelectionRange(x.value.length, x.value.length); } catch (e) {} }
 }
 
@@ -588,7 +615,7 @@ function copyResult() { if (S.sel) copyText(quoteText(true), 'copyBtn', t.copied
 function shareURL() {
   const p = new URLSearchParams();
   p.set('car', S.sel[0]); p.set('age', S.age); p.set('jpy', R.JPY); p.set('gbp', R.GBP); p.set('aud', R.AUD); p.set('ship', R.SHIP); p.set('lang', LANG);
-  if (+S.ov > 0) p.set('fob', S.ov);
+  if (parseFloat(String(S.ov).replace(/,/g, '')) > 0) p.set('fob', String(S.ov).replace(/,/g, ''));
   if (S2.open) { p.set('s2', '1'); p.set('ap', S2.ap); if (parseFloat(S2.price) > 0) p.set('price', S2.price); const o = s2Other(); if (o > 0) p.set('oth', o); }
   return location.origin + location.pathname + '?' + p.toString();
 }
@@ -628,11 +655,35 @@ function renderCmp() {
 function render() { renderList(); renderCalc(); renderCmp(); }
 
 // ═══ STATIC TEXT ═══
-$('ban').innerHTML = `${t.ban} <a href="/#stock">${t.banA}</a> <a href="https://wa.me/601151177026" target="_blank" rel="noopener">${t.banW}</a>`;
-$('h1').textContent = t.h1; $('lead').textContent = t.lead;
-$('calcH').innerHTML = `<span class="no">2</span>${t.dc}`;
-$('faq').innerHTML = `<div class="ch"><h2>${t.faq}</h2></div>` + t.faqs.map(([q, a]) => `<button class="q" aria-expanded="false" onclick="this.classList.toggle('op');this.setAttribute('aria-expanded',this.classList.contains('op'))"><span>${esc(q)}</span><span aria-hidden="true">+</span></button><div class="a">${esc(a)}</div>`).join('');
-$('foot').innerHTML = `${t.foot} <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank" rel="noopener">customsgc.gov.my</a>. © ${new Date().getFullYear()} Kansai Group.`;
+function paintStatic() {
+  $('ban').innerHTML = `${t.ban} <a href="/#stock">${t.banA}</a> <a href="https://wa.me/601151177026" target="_blank" rel="noopener">${t.banW}</a>`;
+  $('h1').textContent = t.h1; $('lead').textContent = t.lead;
+  $('calcH').innerHTML = `<span class="no">2</span>${t.dc}`;
+  $('faq').innerHTML = `<div class="ch"><h2>${t.faq}</h2></div>` + t.faqs.map(([q, a]) => `<button class="q" aria-expanded="false" onclick="this.classList.toggle('op');this.setAttribute('aria-expanded',this.classList.contains('op'))"><span>${esc(q)}</span><span aria-hidden="true">+</span></button><div class="a">${esc(a)}</div>`).join('');
+  $('foot').innerHTML = `${t.foot} <a href="http://customsgc.gov.my/cgi-bin/exchange.cgi" target="_blank" rel="noopener">customsgc.gov.my</a>. © ${new Date().getFullYear()} Kansai Group.`;
+}
+// Language change in place: the search, the picked car and the typed numbers all stay.
+function setLang(l) {
+  if (!L[l] || l === LANG) return;
+  LANG = l; t = L[l]; window.KG_LANG = l;
+  try { localStorage.setItem('kansaiLang', l); } catch (e) {}
+  document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l === 'bm' ? 'ms' : 'en';   // the header follows this
+  const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u);
+  document.querySelectorAll('#langLinks a, .lang-dd-menu a').forEach(a => a.classList.toggle('on', (a.getAttribute('href') || '').slice(6) === l));
+  const btn = document.querySelector('.lang-dd-btn span'); if (btn) btn.textContent = { en: 'EN', bm: 'BM', zh: '中文' }[l];
+  paintStatic(); renderRates(); render();
+  if (window.KGDuty) KGDuty.lang();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('.lang-dd-menu a');
+  if (!a) return;
+  const l = (a.getAttribute('href') || '').replace('?lang=', '');
+  if (!L[l]) return;
+  e.preventDefault();
+  const dd = a.closest('.lang-dd'); if (dd) dd.classList.remove('open');
+  setLang(l);
+}, true);
+paintStatic();
 renderRates(); renderCalc();
 
 // ═══ LOAD ═══
@@ -654,6 +705,7 @@ fetch('/cars.json').then(r => r.json()).then(d => {
     }
   } else { if (P.get('b')) S.b = P.get('b'); if (P.get('m')) S.m = P.get('m'); }
   renderRates(); render();
+  if (S.sel) dutyRecord(S.sel[0], true);
   if (S.sel && innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   RATES_REQ.then(applyLiveRates);
 }).catch(() => { $('list').innerHTML = '<div class="empty">Could not load the vehicle list. Please refresh the page.</div>'; });
