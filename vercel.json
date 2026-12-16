@@ -21,6 +21,7 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
   "functions": {
-    "api/page.js": { "includeFiles": "{car.html,offer-car.html,auction-car.html,kg-url.js,kg-site-i18n.js}" }
+    "api/page.js": { "includeFiles": "{car.html,offer-car.html,auction-car.html,kg-url.js,kg-site-i18n.js}" },
+    "api/rates.js": { "regions": ["sin1"] }
   }
 }

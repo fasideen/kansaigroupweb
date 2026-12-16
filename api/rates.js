@@ -10,7 +10,7 @@ const BNM = 'https://api.bnm.gov.my/public/exchange-rate';
 const NAMES = { JPY: /JAPAN|YEN/, GBP: /POUND|STERLING|BRITAIN|UNITED KINGDOM/, AUD: /AUSTRALIA/ };
 
 async function get(url, opts) {
-  const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(6000) });
+  const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(url + ' ' + r.status);
   return r;
 }
@@ -45,7 +45,10 @@ function parseCustoms(html) {
     const nums = (rest.match(/\d+\.\d+/g) || []).map(Number).filter(n => n > 0);
     if (nums.length) out[c] = per100 && nums[0] > 1 ? nums[0] / 100 : nums[0];
   }
-  const d = text.match(/(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})(?:\s*(?:-|–|TO|HINGGA|SEHINGGA)\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}))?/i);
+  // The page reads "Effective Date: 14/12/2026 to 20/12/2026"; the date list above it must not be mistaken for it.
+  const D = '(\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4})';
+  const d = text.match(new RegExp('EFFECTIVE\\s*DATE\\s*:?\\s*' + D + '(?:\\s*(?:-|–|TO)\\s*' + D + ')?', 'i'))
+    || text.match(new RegExp(D + '(?:\\s*(?:-|–|TO|HINGGA|SEHINGGA)\\s*' + D + ')?', 'i'));
   return { ...out, date: d ? (d[2] ? d[1] + ' – ' + d[2] : d[1]) : null };
 }
 
@@ -64,7 +67,10 @@ async function rates() {
   const c = cu.status === 'fulfilled' ? cu.value : {};
   const b = bn.status === 'fulfilled' ? bn.value : {};
   if (CODES.every(k => sane(k, c[k], b[k]))) return { source: 'customs', date: c.date, JPY: c.JPY, GBP: c.GBP, AUD: c.AUD };
-  if (CODES.every(k => sane(k, b[k]))) return { source: 'bnm', date: b.date, JPY: b.JPY, GBP: b.GBP, AUD: b.AUD };
+  // Say why Customs wasn't used, so a failure can be traced from the live site.
+  const why = cu.status === 'rejected' ? String(cu.reason && cu.reason.message || cu.reason).slice(0, 120)
+    : 'customs figures failed the check: ' + JSON.stringify({ JPY: c.JPY, GBP: c.GBP, AUD: c.AUD });
+  if (CODES.every(k => sane(k, b[k]))) return { source: 'bnm', date: b.date, JPY: b.JPY, GBP: b.GBP, AUD: b.AUD, customs_error: why };
   return null;
 }
 
