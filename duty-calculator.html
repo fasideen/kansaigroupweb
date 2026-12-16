@@ -991,7 +991,7 @@ function buildPage() {
             </div>
             <div>
               <label class="field-label">${t('shipLabel')}</label>
-              <input type="number" class="mono" id="rShip" value="1800" step="100" min="0">
+              <input type="number" class="mono" id="rShip" value="1200" step="100" min="0">
             </div>
           </div>
           <div class="rate-link" id="rateNote">${rateNote()}</div>
@@ -1228,14 +1228,16 @@ function saveRates() {
   try {
     // Only shipping is remembered between visits. Exchange rates are fetched fresh on every visit,
     // so an old rate typed in weeks ago never comes back.
+    // Stored under a new key since the default changed to RM 1,200, so the old RM 1,800 default
+    // that browsers saved under 'kansaiDutyRates' is never brought back.
     const rates = { rShip: document.getElementById('rShip').value };
-    localStorage.setItem('kansaiDutyRates', JSON.stringify(rates));
+    localStorage.setItem('kansaiDutyShip', JSON.stringify(rates));
   } catch (e) { /* localStorage unavailable — ignore */ }
 }
 
 function loadRates() {
   try {
-    const saved = JSON.parse(localStorage.getItem('kansaiDutyRates'));
+    const saved = JSON.parse(localStorage.getItem('kansaiDutyShip'));
     if (!saved) return;
     ['rShip'].forEach(id => {
       if (saved[id] !== undefined && saved[id] !== '') {
