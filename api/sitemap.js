@@ -5,7 +5,7 @@ const { KGURL, SITE, LANGS } = require('./_lib.js');
 const { load, group } = require('./recond.js');
 
 const PAGES = [['/', 'daily', '1.0'], ['/auctions.html', 'daily', '0.9'], ['/find.html', 'daily', '0.8'],
-  ['/duty-calculator.html', 'monthly', '0.6'], ['/verify.html', 'monthly', '0.5']];
+  ['/duty-calculator.html', 'weekly', '0.8'], ['/verify.html', 'monthly', '0.5']];
 
 const day = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toISOString().slice(0, 10) : null; };
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
