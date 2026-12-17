@@ -145,14 +145,23 @@
   .offz .qbtn b { background:var(--navy); color:#fff; }
   .qbtn:hover { background:var(--red) !important; color:#fff !important; border-color:var(--red) !important; }
   /* Two lanes: what Live and Make an offer mean, before any car */
-  .lanes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin:0 0 18px; }
-  .lane { text-align:left; border:1px solid var(--border); background:#fff; border-radius:14px; padding:12px; cursor:pointer; display:flex; flex-direction:column; gap:4px; font-family:'Inter',sans-serif; color:var(--ink); min-width:0; }
+  .lanes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin:0 0 8px; }
+  .lane { text-align:left; border:1px solid var(--border); background:#fff; border-radius:12px; padding:9px 10px; min-height:44px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; font-family:'Inter',sans-serif; color:var(--ink); min-width:0; }
   .lane.l { border-color:#FECDD3; background:#FFF5F6; }
   .lane:hover { border-color:var(--red); }
-  .lane-t { display:flex; align-items:center; gap:7px; font:700 15px 'Rajdhani',sans-serif; text-transform:uppercase; letter-spacing:.6px; }
+  .lane-t { display:flex; align-items:center; gap:6px; font:700 13.5px/1.2 'Inter',sans-serif; min-width:0; overflow-wrap:anywhere; }
   .lane-d { width:9px; height:9px; border-radius:50%; background:var(--red); flex:none; }
-  .lane-c { font-size:13px; font-weight:700; }
-  .lane-x { font-size:12px; color:var(--muted); line-height:1.4; }
+  .lane-c { font-size:12px; font-weight:700; background:rgba(17,24,39,.06); border-radius:20px; padding:2px 8px; white-space:nowrap; flex:none; }
+  .lane.o .lane-c { background:rgba(255,255,255,.16); }
+  .ldet { margin:0 0 18px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+  .ldet summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; min-height:44px; box-sizing:border-box; font-size:13px; font-weight:600; color:var(--ink); }
+  .ldet summary::-webkit-details-marker { display:none; }
+  .ldet summary::after { content:''; width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin:-4px 4px 0 0; transition:transform .2s; flex:none; }
+  .ldet[open] summary::after { transform:rotate(-135deg); margin-top:4px; }
+  .ldet ul { list-style:none; margin:0; padding:0 12px 12px; display:grid; gap:8px; }
+  .ldet li { display:flex; gap:8px; font-size:12.5px; line-height:1.45; color:var(--muted); }
+  .ldet li .oz-ic { flex:none; }
+  .ldet li b { color:var(--ink); display:block; font-size:13px; }
   .oz-ic.sm { width:20px; height:20px; border-radius:6px; } .oz-ic.sm svg { width:12px; height:12px; }
   /* Filters */
   .fbar { display:flex; align-items:center; gap:8px; margin:-8px 0 18px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
@@ -197,15 +206,15 @@
   .qoff h2 { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:1px; color:var(--ink); margin:0; display:flex; align-items:center; gap:10px; }
   .qoff .when { font-size:14px; color:#9F1239; margin-top:4px; }
   .qoff a { background:var(--red); color:#fff; font:700 14px 'Inter',sans-serif; padding:12px 16px; border-radius:10px; white-space:nowrap; }
-  /* Rows: photo left, details right */
-  .ql { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr)); gap:10px; }
-  .qr { display:grid; grid-template-columns:38% minmax(0,1fr); background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 3px 12px rgba(17,24,39,.05); transition:box-shadow .2s, transform .2s; }
+  /* Cards: whole photo on top (never cropped), details below */
+  .ql { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:12px; }
+  .qr { display:flex; flex-direction:column; background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 3px 12px rgba(17,24,39,.05); transition:box-shadow .2s, transform .2s; }
   .qr:hover { box-shadow:0 10px 24px rgba(17,24,39,.1); transform:translateY(-2px); }
-  .qr-ph { position:relative; background:#ECEDF0; min-height:150px; }
-  .qr-ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .qr-ph { position:relative; background:#ECEDF0; }
+  .qr-ph img { display:block; width:100%; height:auto; min-height:120px; }
   .qr-save { position:absolute; left:7px; bottom:7px; background:#16A34A; color:#fff; font:700 10.5px 'Rajdhani',sans-serif; letter-spacing:.5px; text-transform:uppercase; padding:3px 7px; border-radius:6px; }
   .qr-new { position:absolute; left:7px; top:7px; background:#16A34A; color:#fff; font:700 10.5px 'Rajdhani',sans-serif; letter-spacing:.6px; text-transform:uppercase; padding:3px 7px; border-radius:6px; }
-  .qr-b { padding:10px 11px 11px; display:flex; flex-direction:column; min-width:0; }
+  .qr-b { padding:12px 13px 13px; flex:1; display:flex; flex-direction:column; min-width:0; }
   .qr-nm { font:700 16px/1.15 'Rajdhani',sans-serif; overflow-wrap:anywhere; }
   .qr-mt { font-size:11.5px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
   .qr-pt { display:flex; justify-content:space-between; align-items:flex-end; gap:6px; flex-wrap:wrap; margin-top:8px; }
@@ -215,10 +224,10 @@
   .qr-tm { display:inline-flex; align-items:center; gap:4px; background:var(--bg-alt); color:var(--ink); border-radius:20px; padding:4px 8px; font:700 12px 'JetBrains Mono',monospace; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .qr-tm.soon { background:#FEE2E2; color:var(--red); }
   .qr-tm svg { width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; flex:none; }
-  .qr-nx { display:flex; align-items:flex-start; gap:5px; font-size:12px; line-height:1.35; color:var(--muted); margin-top:8px; }
+  .qr-nx { display:flex; align-items:flex-start; gap:5px; font-size:12px; line-height:1.35; color:var(--muted); margin:8px 0 10px; }
   .qr-nx.pending { color:#92400E; } .qr-nx.ok { color:#15803D; font-weight:600; }
   .qr-nx svg { width:14px; height:14px; stroke:#16A34A; fill:none; stroke-width:3; flex:none; margin-top:1px; }
-  .qr-btn { margin-top:8px; display:flex; align-items:center; justify-content:center; text-align:center; border-radius:10px; padding:8px 6px; min-height:44px; font:700 14px/1.25 'Inter',sans-serif; background:var(--red); color:#fff; }
+  .qr-btn { margin-top:auto; margin-bottom:0;  display:flex; align-items:center; justify-content:center; text-align:center; border-radius:10px; padding:8px 6px; min-height:44px; font:700 14px/1.25 'Inter',sans-serif; background:var(--red); color:#fff; }
   .qr:hover .qr-btn { background:var(--red-dark); }
   .oz-ic.red { background:var(--red); }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
@@ -226,12 +235,11 @@
   .qr-tm { background:var(--navy); color:#fff; }
   .qr-tm.soon { background:var(--red); color:#fff; }
   .lane.o { background:var(--navy); border-color:var(--navy); color:#fff; }
-  .lane.o .lane-x { color:#CBD5E1; }
   .lane.o:hover { border-color:var(--red); }
   .fbtn { background:var(--navy); border-color:var(--navy); color:#fff; }
   .qhow { border-left:4px solid var(--navy); }
-  @media (max-width:600px){ .qlive { border-radius:16px; padding:14px 10px; } .lanes { gap:8px; } .lane { padding:10px; } }
-  @media (max-width:360px){ .qr { grid-template-columns:34% minmax(0,1fr); } .qr-btn { font-size:13px; } }
+  @media (max-width:600px){ .qlive { border-radius:16px; padding:14px 10px; } }
+  @media (max-width:360px){ .qr-btn { font-size:13px; } }
   /* Make an offer */
   .oz-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .oz-t { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; line-height:1; margin:0; color:var(--ink); }
@@ -283,6 +291,7 @@
   <div id="fBar" class="fbar" role="group"></div>
   <div id="qMsg" class="qmsg" hidden></div>
   <div id="lanes" class="lanes"></div>
+  <details id="laneDet" class="ldet"></details>
   <div id="listConnection" role="status" aria-live="polite" style="display:none;padding:12px;background:#fff3cd;color:#664d03;border-radius:8px;margin-bottom:16px"></div>
   <section class="qlive" id="liveZone" aria-labelledby="liveTitle"></section>
   <section class="offz" id="offerZone" aria-labelledby="offerTitle"></section>
@@ -644,8 +653,10 @@ function render(){
   paintFilterBar();
   // Two lanes: what each way of buying means, with how many cars each has
   const OFFER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
-  document.getElementById('lanes').innerHTML = `<button type="button" class="lane l" onclick="document.getElementById('liveZone').scrollIntoView({behavior:'smooth'})"><span class="lane-t"><span class="lane-d"></span>${tr('al2_live_name')}</span><span class="lane-c">${tr('q_cars', liveRun.length)}</span><span class="lane-x">${tr('q_lane_live')}</span></button>
-    <button type="button" class="lane o" onclick="document.getElementById('offerZone').scrollIntoView({behavior:'smooth'})"><span class="lane-t"><span class="oz-ic sm red">${OFFER_SVG}</span>${tr('al2_offer')}</span><span class="lane-c">${tr('q_cars', offerRun.length)}</span><span class="lane-x">${tr('q_lane_offer')}</span></button>`;
+  document.getElementById('lanes').innerHTML = `<button type="button" class="lane l" onclick="document.getElementById('liveZone').scrollIntoView({behavior:'smooth'})"><span class="lane-t"><span class="lane-d"></span>${tr('al2_live_name')}</span><span class="lane-c">${liveRun.length}</span></button>
+    <button type="button" class="lane o" onclick="document.getElementById('offerZone').scrollIntoView({behavior:'smooth'})"><span class="lane-t"><span class="oz-ic sm red">${OFFER_SVG}</span>${tr('al2_offer')}</span><span class="lane-c">${offerRun.length}</span></button>`;
+  const ld = document.getElementById('laneDet');
+  if (ld) { ld.innerHTML = `<summary>${tr('q_lane_diff')}</summary><ul><li><span class="lane-d" style="margin-top:4px"></span><div><b>${tr('al2_live_name')}</b>${tr('q_lane_live')}</div></li><li><span class="oz-ic sm red">${OFFER_SVG}</span><div><b>${tr('al2_offer')}</b>${tr('q_lane_offer')}</div></li></ul>`; }
   if(liveRun.length){
     lz.className = 'qlive'; lz.hidden = false;
     lz.innerHTML = `<div class="oz-h"><h2 class="oz-t" id="liveTitle"><span class="oz-ic live"><i></i></span>${tr('al2_live_now')}</h2><span class="qcnt">${tr('q_cars', liveRun.length)}</span></div>
