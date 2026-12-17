@@ -47,7 +47,7 @@
   :root { --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C; --navy:#111827; --bg-alt:#F4F5F7; --ink:#111827; --muted:#6B7280; --border:#E5E7EB; --green:#16A34A; --shadow:0 8px 30px rgba(0,0,0,0.08); }
   * { margin:0; padding:0; box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
-  body { font-family:'Inter',sans-serif; background:var(--bg-alt); color:var(--ink); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  body { font-family:'Inter',sans-serif; background:var(--bg-alt); color:var(--ink); -webkit-font-smoothing:antialiased; overflow-x:clip; }
   a { text-decoration:none; color:inherit; }
   img { display:block; max-width:100%; }
   nav { background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; position:sticky; top:0; z-index:40; }
@@ -136,36 +136,102 @@
   .srch button:hover { background:var(--red); color:#fff; }
   .qmsg { margin:-10px 0 20px; font-size:14px; color:var(--muted); }
   .qmsg b { color:var(--ink); }
-  /* Red "Live now" strip */
-  .livez { position:relative; background:linear-gradient(150deg,#E60012,#8E000B); color:#fff; border-radius:18px; padding:20px 0 22px; margin:0 0 30px; overflow:hidden; box-shadow:0 14px 34px rgba(230,0,18,0.22); }
-  .livez::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px); pointer-events:none; }
-  .livez > * { position:relative; z-index:1; }
-  .lz-h { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 22px; flex-wrap:wrap; }
-  .lz-t { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; line-height:1; margin:0; color:#fff; }
   .lz-dot { width:15px; height:15px; border-radius:50%; background:#FFD400; animation:lzp 1.1s infinite; flex:none; }
   .lz-dot.off { background:#9CA3AF; animation:none; }
   @keyframes lzp { 0%{box-shadow:0 0 0 0 rgba(255,212,0,.9);} 70%{box-shadow:0 0 0 13px rgba(255,212,0,0);} 100%{box-shadow:0 0 0 0 rgba(255,212,0,0);} }
-  .lz-s { padding:6px 22px 16px; font-size:14px; color:#FFE4E6; line-height:1.5; }
-  .lz-rail { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(300px,360px); gap:16px; overflow-x:auto; padding:2px 22px 6px; scroll-snap-type:x mandatory; scrollbar-width:none; }
-  .lz-rail::-webkit-scrollbar { display:none; }
-  .lz-rail .card { color:var(--ink); scroll-snap-align:start; border:0; box-shadow:0 12px 28px rgba(0,0,0,0.28); }
-  .lz-rail .card:hover { transform:translateY(-3px); }
-  .lz-rail .lzcd { position:absolute; left:10px; bottom:10px; background:rgba(17,24,39,0.86); color:#FFD400; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:18px; padding:5px 10px; border-radius:8px; }
-  .lz-rail .go { background:var(--red); color:#fff; padding:9px 14px; border-radius:9px; animation:lzb 1.4s ease-in-out infinite; }
-  @keyframes lzb { 50% { background:#FF2B38; box-shadow:0 0 14px rgba(230,0,18,.6); } }
-  .livez.off { padding:16px 22px; border-radius:16px; }
-  .livez.off .lz-h { padding:0; }
-  .livez.off .lz-t { font-size:24px; }
-  .lz-when { font-size:14px; color:#FFE4E6; margin-top:4px; }
-  .lz-nb { background:#fff; color:var(--red); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:.5px; padding:11px 16px; border-radius:10px; white-space:nowrap; }
-  .lz-nb:hover { background:var(--red-dark) !important; color:#fff !important; }
   .qbtn { display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:700; border-radius:20px; padding:7px 12px; cursor:pointer; font-family:'Inter',sans-serif; white-space:nowrap; min-height:36px; }
   .qbtn b { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; font-size:12px; }
-  .livez .qbtn { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.45); }
-  .livez .qbtn b { background:#fff; color:var(--red); }
   .offz .qbtn { background:#fff; color:var(--ink); border:1px solid var(--border); }
   .offz .qbtn b { background:var(--navy); color:#fff; }
   .qbtn:hover { background:var(--red) !important; color:#fff !important; border-color:var(--red) !important; }
+  /* Two lanes: what Live and Make an offer mean, before any car */
+  .lanes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin:0 0 18px; }
+  .lane { text-align:left; border:1px solid var(--border); background:#fff; border-radius:14px; padding:12px; cursor:pointer; display:flex; flex-direction:column; gap:4px; font-family:'Inter',sans-serif; color:var(--ink); min-width:0; }
+  .lane.l { border-color:#FECDD3; background:#FFF5F6; }
+  .lane:hover { border-color:var(--red); }
+  .lane-t { display:flex; align-items:center; gap:7px; font:700 15px 'Rajdhani',sans-serif; text-transform:uppercase; letter-spacing:.6px; }
+  .lane-d { width:9px; height:9px; border-radius:50%; background:var(--red); flex:none; }
+  .lane-c { font-size:13px; font-weight:700; }
+  .lane-x { font-size:12px; color:var(--muted); line-height:1.4; }
+  .oz-ic.sm { width:20px; height:20px; border-radius:6px; } .oz-ic.sm svg { width:12px; height:12px; }
+  /* Filters */
+  .fbar { display:flex; align-items:center; gap:8px; margin:-8px 0 18px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
+  .fbar::-webkit-scrollbar { display:none; }
+  .fbtn, .fsort, .fchip { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:40px; border:1px solid var(--border); background:#fff; color:var(--ink); border-radius:20px; padding:0 14px; font:600 13px 'Inter',sans-serif; cursor:pointer; white-space:nowrap; }
+  .fbtn svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; }
+  .fbtn b { display:inline-grid; place-items:center; min-width:20px; height:20px; border-radius:10px; background:var(--red); color:#fff; font-size:11px; padding:0 5px; }
+  .fsort { appearance:none; -webkit-appearance:none; padding-right:30px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .fchip { background:#FFF1F2; border-color:#FECDD3; color:#9F1239; padding:0 10px 0 12px; }
+  .fchip span { font-size:16px; line-height:1; }
+  .fsh h3 { margin-bottom:6px; }
+  .fg { padding:12px 0; border-top:1px solid var(--border); }
+  .fg h4 { font:700 12px 'Rajdhani',sans-serif; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:9px; }
+  .fopts { display:flex; flex-wrap:wrap; gap:8px; }
+  .fo { min-height:40px; padding:0 14px; border-radius:20px; border:1px solid var(--border); background:#fff; color:var(--ink); font:600 13.5px 'Inter',sans-serif; cursor:pointer; }
+  .fo[aria-pressed="true"] { background:var(--red); border-color:var(--red); color:#fff; }
+  .ffoot { position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom)); background:#fff; display:flex; gap:10px; align-items:center; padding:12px 0 4px; border-top:1px solid var(--border); margin-top:4px; }
+  .fclear { border:0; background:none; color:var(--ink); font:600 14px 'Inter',sans-serif; text-decoration:underline; cursor:pointer; min-height:44px; padding:0 6px; }
+  .fshow { flex:1; min-height:48px; border:0; border-radius:12px; background:var(--red); color:#fff; font:700 15px 'Inter',sans-serif; cursor:pointer; }
+  .fnone { text-align:center; padding:28px 16px; background:#fff; border:1px solid var(--border); border-radius:14px; color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:26px; }
+  .fnone button { margin-top:12px; min-height:44px; border:0; border-radius:10px; background:var(--red); color:#fff; padding:0 18px; font:700 14px 'Inter',sans-serif; cursor:pointer; }
+  /* Live cars: soft pink panel */
+  .qlive { background:linear-gradient(180deg,#FFF1F2 0%,#FFF7F7 100%); border:1px solid #FECDD3; border-radius:20px; padding:16px 14px; box-shadow:0 6px 20px rgba(230,0,18,.06); margin:0 0 34px; }
+  .qlive[hidden] { display:none; }
+  .oz-ic.live { background:var(--red); } .oz-ic.live i { width:10px; height:10px; border-radius:50%; background:#fff; animation:qP 1.4s infinite; }
+  @keyframes qP { 0%{box-shadow:0 0 0 0 rgba(255,255,255,.8);} 70%{box-shadow:0 0 0 8px rgba(255,255,255,0);} 100%{box-shadow:0 0 0 0 rgba(255,255,255,0);} }
+  .qcnt { font-size:13px; font-weight:700; background:#fff; border:1px solid #FECDD3; border-radius:20px; padding:6px 12px; white-space:nowrap; }
+  .qhow { margin:12px 0 14px; font-size:13.5px; line-height:1.5; color:#7F1D1D; background:#fff; border:1px solid #FECDD3; border-radius:12px; padding:10px 12px; }
+  .qhow { padding:0; }
+  .qhow summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; font:700 14px 'Inter',sans-serif; color:var(--ink); }
+  .qhow summary::-webkit-details-marker { display:none; }
+  .qhow summary::before { content:'?'; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:12px; flex:none; }
+  .qhow summary::after { content:''; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--ink); border-bottom:2px solid var(--ink); transform:rotate(45deg); transition:transform .2s; margin-top:-4px; }
+  .qhow[open] summary::after { transform:rotate(-135deg); margin-top:4px; }
+  .qhow ol { list-style:none; margin:0; padding:2px 12px 12px; counter-reset:q; }
+  .qhow li { display:flex; gap:10px; padding:7px 0; border-top:1px solid #FDE2E4; counter-increment:q; }
+  .qhow li::before { content:counter(q); flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'Inter',sans-serif; }
+  .qhow li b { display:block; color:var(--ink); font-size:14px; }
+  .qhow li span { display:block; color:#7F1D1D; font-size:13px; line-height:1.45; }
+  .qlive.off { padding:14px; }
+  .qoff { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .qoff h2 { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:1px; color:var(--ink); margin:0; display:flex; align-items:center; gap:10px; }
+  .qoff .when { font-size:14px; color:#9F1239; margin-top:4px; }
+  .qoff a { background:var(--red); color:#fff; font:700 14px 'Inter',sans-serif; padding:12px 16px; border-radius:10px; white-space:nowrap; }
+  /* Rows: photo left, details right */
+  .ql { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr)); gap:10px; }
+  .qr { display:grid; grid-template-columns:38% minmax(0,1fr); background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 3px 12px rgba(17,24,39,.05); transition:box-shadow .2s, transform .2s; }
+  .qr:hover { box-shadow:0 10px 24px rgba(17,24,39,.1); transform:translateY(-2px); }
+  .qr-ph { position:relative; background:#ECEDF0; min-height:150px; }
+  .qr-ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .qr-save { position:absolute; left:7px; bottom:7px; background:#16A34A; color:#fff; font:700 10.5px 'Rajdhani',sans-serif; letter-spacing:.5px; text-transform:uppercase; padding:3px 7px; border-radius:6px; }
+  .qr-new { position:absolute; left:7px; top:7px; background:#16A34A; color:#fff; font:700 10.5px 'Rajdhani',sans-serif; letter-spacing:.6px; text-transform:uppercase; padding:3px 7px; border-radius:6px; }
+  .qr-b { padding:10px 11px 11px; display:flex; flex-direction:column; min-width:0; }
+  .qr-nm { font:700 16px/1.15 'Rajdhani',sans-serif; overflow-wrap:anywhere; }
+  .qr-mt { font-size:11.5px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+  .qr-pt { display:flex; justify-content:space-between; align-items:flex-end; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .qr-lb { font:700 9.5px 'Rajdhani',sans-serif; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); }
+  .qr-pr { font-family:'Bebas Neue',sans-serif; font-size:24px; line-height:1.05; white-space:nowrap; }
+  .qr-pr small { font-size:13px; color:var(--muted); }
+  .qr-tm { display:inline-flex; align-items:center; gap:4px; background:var(--bg-alt); color:var(--ink); border-radius:20px; padding:4px 8px; font:700 12px 'JetBrains Mono',monospace; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .qr-tm.soon { background:#FEE2E2; color:var(--red); }
+  .qr-tm svg { width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; flex:none; }
+  .qr-nx { display:flex; align-items:flex-start; gap:5px; font-size:12px; line-height:1.35; color:var(--muted); margin-top:8px; }
+  .qr-nx.pending { color:#92400E; } .qr-nx.ok { color:#15803D; font-weight:600; }
+  .qr-nx svg { width:14px; height:14px; stroke:#16A34A; fill:none; stroke-width:3; flex:none; margin-top:1px; }
+  .qr-btn { margin-top:8px; display:flex; align-items:center; justify-content:center; text-align:center; border-radius:10px; padding:8px 6px; min-height:44px; font:700 14px/1.25 'Inter',sans-serif; background:var(--red); color:#fff; }
+  .qr:hover .qr-btn { background:var(--red-dark); }
+  .oz-ic.red { background:var(--red); }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  /* Three tones: white (most of the page), red (actions and live), dark navy (about a fifth: time, offer lane, filters) */
+  .qr-tm { background:var(--navy); color:#fff; }
+  .qr-tm.soon { background:var(--red); color:#fff; }
+  .lane.o { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .lane.o .lane-x { color:#CBD5E1; }
+  .lane.o:hover { border-color:var(--red); }
+  .fbtn { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .qhow { border-left:4px solid var(--navy); }
+  @media (max-width:600px){ .qlive { border-radius:16px; padding:14px 10px; } .lanes { gap:8px; } .lane { padding:10px; } }
+  @media (max-width:360px){ .qr { grid-template-columns:34% minmax(0,1fr); } .qr-btn { font-size:13px; } }
   /* Make an offer */
   .oz-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .oz-t { display:flex; align-items:center; gap:12px; font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; line-height:1; margin:0; color:var(--ink); }
@@ -197,10 +263,6 @@
   .sh-ok { display:block; width:100%; margin-top:16px; background:var(--navy); color:#fff; border:0; border-radius:12px; padding:14px; font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; cursor:pointer; }
   .sh-ok:hover { background:var(--red); }
   @media (max-width:600px) {
-    .livez { border-radius:0; margin:0 -14px 26px; }
-    .livez.off { border-radius:0; padding:14px; }
-    .lz-h, .lz-s { padding-left:14px; padding-right:14px; } .lz-rail { padding-left:14px; padding-right:14px; grid-auto-columns:82%; }
-    .lz-t, .oz-t { font-size:28px; } .livez.off .lz-t { font-size:21px; }
     .qbtn { font-size:12px; padding:6px 10px; }
     .sc { padding:12px; } .sc dd { font-size:13px; }
   }
@@ -218,11 +280,14 @@
   <p class="sub" id="alSub">Bid on Japanese recond and used cars online. Create your account once, join the cars you want, pay a RM 500 refundable deposit for each on WhatsApp, then push the price up when bidding opens.</p>
 
   <div class="srch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" autocomplete="off" oninput="onSearch()" aria-label="Search"><button type="button" id="qClear" onclick="clearSearch()" hidden aria-label="Clear">×</button></div>
+  <div id="fBar" class="fbar" role="group"></div>
   <div id="qMsg" class="qmsg" hidden></div>
+  <div id="lanes" class="lanes"></div>
   <div id="listConnection" role="status" aria-live="polite" style="display:none;padding:12px;background:#fff3cd;color:#664d03;border-radius:8px;margin-bottom:16px"></div>
-  <section class="livez" id="liveZone" aria-labelledby="liveTitle"></section>
+  <section class="qlive" id="liveZone" aria-labelledby="liveTitle"></section>
   <section class="offz" id="offerZone" aria-labelledby="offerTitle"></section>
 
+  <div id="fSheet" class="sheet-wrap" hidden onclick="if(event.target===this)closeFilters()"><div class="sheet fsh" role="dialog" aria-modal="true" aria-labelledby="fTitle"></div></div>
   <div id="diffSheet" class="sheet-wrap" hidden onclick="if(event.target===this)closeDiff()"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="diffTitle"></div></div>
   <div id="endedWrap" style="display:none;">
     <h2 id="alEnded">Recently Ended</h2>
@@ -427,6 +492,122 @@ function card(a, inRail){
   </a>`;
 }
 
+// ── Filters: make, price, year, grade and sort. Applied to the live and Make an offer lists.
+const FILTERS = { make:[], price:'', year:'', grade:'', sort:'end' };
+const PRICE_BANDS = { u100:[0,1e5], '100':[1e5,15e4], '150':[15e4,2e5], o200:[2e5,Infinity] };
+function makeOf(a){ const w = String(a.car_name||'').trim().split(/\s+/)[0]||''; return w ? w.charAt(0).toUpperCase()+w.slice(1).toLowerCase() : ''; }
+function gradeOf(a){
+  const s = String(a.specs||'');
+  const m = s.match(/grade\s*([0-9](?:\.[0-9])?)/i) || s.match(/^\s*([0-9](?:\.[0-9])?)\s*$/);
+  return m ? parseFloat(m[1]) : null;
+}
+function filtersOn(){ return FILTERS.make.length + (FILTERS.price?1:0) + (FILTERS.year?1:0) + (FILTERS.grade?1:0); }
+function passFilters(a){
+  if(FILTERS.make.length && !FILTERS.make.includes(makeOf(a))) return false;
+  if(FILTERS.price){ const p = priceOf(a), b = PRICE_BANDS[FILTERS.price]; if(!(p >= b[0] && p < b[1])) return false; }
+  if(FILTERS.year){ const y = Number(a.year)||0; if(FILTERS.year==='2022' ? y < 2022 : FILTERS.year==='2020' ? (y < 2020 || y > 2021) : y > 2019) return false; }
+  if(FILTERS.grade){ const g = gradeOf(a); if(g == null || g < Number(FILTERS.grade)) return false; }
+  return true;
+}
+function sorter(){
+  const end = a => a.deadline ? new Date(a.deadline).getTime() : Infinity;
+  if(FILTERS.sort==='low') return (a,b)=>priceOf(a)-priceOf(b);
+  if(FILTERS.sort==='high') return (a,b)=>priceOf(b)-priceOf(a);
+  if(FILTERS.sort==='new') return (a,b)=>new Date(b.created_at)-new Date(a.created_at);
+  return (a,b)=>end(a)-end(b);
+}
+function openCars(){ return auctions.filter(a=>!isClosed(a)); }
+function paintFilterBar(){
+  const n = filtersOn(), fb = document.getElementById('fBar');
+  const label = { u100:tr('f_p_u100'), '100':tr('f_p_100'), '150':tr('f_p_150'), o200:tr('f_p_o200'), y2022:tr('f_y_2022'), y2020:tr('f_y_2020'), y2019:tr('f_y_2019'), g4:tr('f_g', '4'), 'g4.5':tr('f_g', '4.5') };
+  const chips = FILTERS.make.map(m=>['make',m,m]).concat(FILTERS.price?[['price','',label[FILTERS.price]]]:[], FILTERS.year?[['year','',label['y'+FILTERS.year]]]:[], FILTERS.grade?[['grade','',label['g'+FILTERS.grade]]]:[]);
+  fb.setAttribute('aria-label', tr('f_title'));
+  fb.innerHTML = `<button type="button" class="fbtn" onclick="openFilters()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${tr('f_btn')}${n?`<b>${n}</b>`:''}</button>
+    <select class="fsort" aria-label="${esc(tr('f_sort'))}" onchange="FILTERS.sort=this.value;render()">${['end','low','high','new'].map(k=>`<option value="${k}"${FILTERS.sort===k?' selected':''}>${tr('f_s_'+k)}</option>`).join('')}</select>
+    ${chips.map(c=>`<button type="button" class="fchip" onclick="dropFilter('${c[0]}','${esc(c[1])}')" aria-label="${esc(tr('f_remove', c[2]))}">${esc(c[2])}<span aria-hidden="true">×</span></button>`).join('')}`;
+}
+function dropFilter(k, v){ if(k==='make') FILTERS.make = FILTERS.make.filter(m=>m!==v); else FILTERS[k]=''; render(); }
+function clearFilters(){ FILTERS.make=[]; FILTERS.price=''; FILTERS.year=''; FILTERS.grade=''; render(); if(!document.getElementById('fSheet').hidden) paintFilters(); }
+function setFilter(k, v){
+  if(k==='make'){ FILTERS.make = FILTERS.make.includes(v) ? FILTERS.make.filter(m=>m!==v) : FILTERS.make.concat(v); }
+  else FILTERS[k] = FILTERS[k]===v ? '' : v;
+  render(); paintFilters();
+}
+function paintFilters(){
+  const sh = document.querySelector('#fSheet .sheet');
+  const counts = {}; openCars().forEach(a=>{ const m = makeOf(a); if(m) counts[m]=(counts[m]||0)+1; });
+  const makes = Object.keys(counts).sort((x,y)=>counts[y]-counts[x]||x.localeCompare(y));
+  const opt = (k, v, text) => `<button type="button" class="fo" aria-pressed="${k==='make'?FILTERS.make.includes(v):FILTERS[k]===v}" onclick="setFilter('${k}','${esc(v)}')">${text}</button>`;
+  const n = openCars().filter(matches).filter(passFilters).length;
+  const scrollTop = sh.scrollTop;
+  sh.innerHTML = `<div class="sh-grab"></div><h3 id="fTitle">${tr('f_title')}</h3>
+    ${makes.length?`<div class="fg"><h4>${tr('f_make')}</h4><div class="fopts">${makes.map(m=>opt('make', m, esc(m))).join('')}</div></div>`:''}
+    <div class="fg"><h4>${tr('f_price')}</h4><div class="fopts">${opt('price','u100',tr('f_p_u100'))}${opt('price','100',tr('f_p_100'))}${opt('price','150',tr('f_p_150'))}${opt('price','o200',tr('f_p_o200'))}</div></div>
+    <div class="fg"><h4>${tr('f_year')}</h4><div class="fopts">${opt('year','2022',tr('f_y_2022'))}${opt('year','2020',tr('f_y_2020'))}${opt('year','2019',tr('f_y_2019'))}</div></div>
+    <div class="fg"><h4>${tr('f_grade')}</h4><div class="fopts">${opt('grade','4.5',tr('f_g','4.5'))}${opt('grade','4',tr('f_g','4'))}</div></div>
+    <div class="ffoot"><button type="button" class="fclear" onclick="clearFilters()">${tr('f_clear')}</button><button type="button" class="fshow" onclick="closeFilters(true)">${tr('f_show', n)}</button></div>`;
+  sh.scrollTop = scrollTop;
+}
+let filtersOpener = null;
+function openFilters(){ filtersOpener = document.activeElement; paintFilters(); document.getElementById('fSheet').hidden = false; document.querySelector('#fSheet .fo, #fSheet .fshow').focus(); try { kgTrack('filters_open'); } catch(e){} }
+function closeFilters(go){ document.getElementById('fSheet').hidden = true; if(filtersOpener && filtersOpener.isConnected) filtersOpener.focus(); if(go){ const el = document.getElementById('lanes'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); } }
+document.addEventListener('keydown', e => { if(e.key==='Escape' && !document.getElementById('fSheet').hidden) closeFilters(); });
+
+// ── Countdown with hundredths of a second on every listing (once a second if the phone asks for less motion).
+function fmtFast(dl){
+  const ms = new Date(dl).getTime() - serverNow();
+  if(!(ms > 0)) return tr('cd_ended');
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60, c = Math.floor(ms/10)%100;
+  const p = n => String(n).padStart(2,'0');
+  return (d ? d + tr('d') + ' ' : '') + p(h) + ':' + p(m) + ':' + p(s) + (CALM ? '' : '.' + p(c));
+}
+const CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fastRun = false;
+function tickFast(){
+  if(document.hidden){ fastRun = false; return; }
+  document.querySelectorAll('.qt[data-dl]').forEach(el=>{ el.textContent = fmtFast(el.dataset.dl); });
+  if(CALM) { fastRun = false; return; }
+  requestAnimationFrame(tickFast);
+}
+function startFast(){ if(!fastRun){ fastRun = true; requestAnimationFrame(tickFast); } }
+if(CALM) setInterval(()=>{ document.querySelectorAll('.qt[data-dl]').forEach(el=>{ el.textContent = fmtFast(el.dataset.dl); }); }, 1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) startFast(); });
+
+// ── One row per car: photo left; name, price, time left, what to do next and one button on the right.
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+function row(a){
+  const offer = modeOf(a)==='offer', n = bidCount[a.id]||0;
+  const photos = (a.photos||[]).map(p=>p&&p.url).filter(Boolean);
+  const cover = photos[0] || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600';
+  const notOpen = !offer && a.starts_at && new Date(a.starts_at).getTime() > serverNow();
+  const target = notOpen ? a.starts_at : a.deadline;
+  const left = target ? new Date(target).getTime() - serverNow() : Infinity;
+  const soon = !notOpen && left < (offer ? 864e5 : 36e5);
+  const g = gradeOf(a);
+  const meta = [a.year, g!=null ? tr('mk_grade', g) : '', tr('al_n_offers', n)].filter(Boolean).join(' · ');
+  const mk = offer ? marketOf(a) : null, save = mk ? mk.avg - priceOf(a) : 0;
+  const isNew = a.created_at && serverNow() - new Date(a.created_at).getTime() < 3*864e5;
+  let next;
+  if(offer){
+    const os = offerStats[a.id];
+    const rz = os ? (!os.has_reserve ? tr('of_no_reserve') : os.reserve_met ? tr('of_reserve_met') : '') : '';
+    next = `<div class="qr-nx">${tr('q_offer_next')}${rz?' · '+esc(rz):''}</div>`;
+  } else {
+    const me = window.KGAccount && KGAccount.me(), st = me && me.entries ? me.entries[a.id] : null;
+    next = notOpen ? `<div class="qr-nx">${tr('q_opens')}</div>`
+      : st==='confirmed' ? `<div class="qr-nx ok">${TICK}${tr('q_can_bid')}</div>`
+      : st==='pending' ? `<div class="qr-nx pending">${tr('q_checking')}</div>`
+      : `<div class="qr-nx">${tr('q_need_dep')}</div>`;
+  }
+  return `<a data-listing-id="${esc(a.id)}" data-closed="false" class="qr${offer?' offer':' live'}" href="${esc(KGURL.auction(a, window.KGI18N && KGI18N.lang()))}">
+    <div class="qr-ph"><img src="${esc(cover)}" alt="${esc(a.car_name)}" loading="lazy">${isNew?`<span class="qr-new">${tr('al2_new')}</span>`:''}${save>0?`<span class="qr-save">${tr('mk_less_short', Math.round(save/1000))}</span>`:''}</div>
+    <div class="qr-b"><div class="qr-nm">${esc(a.car_name)}</div><div class="qr-mt">${esc(meta)}</div>
+      <div class="qr-pt"><div><div class="qr-lb">${n?tr('al_highest'):tr('al_start')}</div><div class="qr-pr"><small>RM</small> ${rm(priceOf(a))}</div></div>
+        <span class="qr-tm${soon?' soon':''}" title="${esc(tr(notOpen?'al_soon':'ends_in'))}">${CLOCK}<span class="sr-only">${tr(notOpen?'al_soon':'ends_in')} </span><span class="qt" data-dl="${esc(target||'')}" aria-hidden="true">${target?fmtFast(target):tr('cd_open')}</span><span class="sr-only">${target?countdown(target).t:''}</span></span></div>
+      ${next}<span class="qr-btn">${offer?tr('al2_offer'):tr('q_place_bid')}</span></div></a>`;
+}
+
 function nextLiveStart(){
   const up = auctions.filter(a=>modeOf(a)==='live' && !isClosed(a) && a.starts_at).map(a=>new Date(a.starts_at)).sort((x,y)=>x-y)[0];
   return up || null;
@@ -451,32 +632,38 @@ function onSearch(){
 }
 function clearSearch(){ const i = document.getElementById('q'); i.value = ''; onSearch(); i.focus(); }
 function render(){
-  const byEnd = (a,b)=>(a.deadline?new Date(a.deadline):Infinity)-(b.deadline?new Date(b.deadline):Infinity);
-  const shown = auctions.filter(matches);
-  const liveRun = shown.filter(a=>modeOf(a)==='live' && !isClosed(a)).sort(byEnd);
-  const offerRun = shown.filter(a=>modeOf(a)==='offer' && !isClosed(a)).sort(byEnd);
+  const shown = auctions.filter(matches).filter(passFilters);
+  const liveRun = shown.filter(a=>modeOf(a)==='live' && !isClosed(a)).sort(sorter());
+  const offerRun = shown.filter(a=>modeOf(a)==='offer' && !isClosed(a)).sort(sorter());
   const qm = document.getElementById('qMsg');
   qm.hidden = !query;
   if(query) qm.innerHTML = (liveRun.length + offerRun.length) ? tr('al2_q_found', liveRun.length + offerRun.length, esc(query)) : tr('al2_q_none', esc(query));
-  const ended = shown.filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
+  const ended = auctions.filter(matches).filter(isClosed).sort((a,b)=>new Date(b.deadline||b.created_at)-new Date(a.deadline||a.created_at)).slice(0,6);
   const lz = document.getElementById('liveZone'), oz = document.getElementById('offerZone');
-  const diffBtn = short => `<button type="button" class="qbtn" onclick="openDiff()">${QSVG}${tr(short?'al2_diff_short':'al2_diff')}</button>`;
+  const narrowed = !!query || filtersOn() > 0;
+  paintFilterBar();
+  // Two lanes: what each way of buying means, with how many cars each has
+  const OFFER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
+  document.getElementById('lanes').innerHTML = `<button type="button" class="lane l" onclick="document.getElementById('liveZone').scrollIntoView({behavior:'smooth'})"><span class="lane-t"><span class="lane-d"></span>${tr('al2_live_name')}</span><span class="lane-c">${tr('q_cars', liveRun.length)}</span><span class="lane-x">${tr('q_lane_live')}</span></button>
+    <button type="button" class="lane o" onclick="document.getElementById('offerZone').scrollIntoView({behavior:'smooth'})"><span class="lane-t"><span class="oz-ic sm red">${OFFER_SVG}</span>${tr('al2_offer')}</span><span class="lane-c">${tr('q_cars', offerRun.length)}</span><span class="lane-x">${tr('q_lane_offer')}</span></button>`;
   if(liveRun.length){
-    const openNow = liveRun.some(a=>!(a.starts_at && new Date(a.starts_at).getTime() > serverNow()));
-    lz.className = 'livez'; lz.hidden = false;
-    lz.innerHTML = `<div class="lz-h"><h2 class="lz-t" id="liveTitle"><span class="lz-dot"></span>${tr(openNow?'al2_live_now':'al2_live_soon')}</h2>${diffBtn(false)}</div>
-      <p class="lz-s">${tr('al2_live_sub')}</p><div class="lz-rail">${liveRun.map(a=>card(a,true)).join('')}</div>`;
-  } else if(query){
-    lz.className = 'livez'; lz.hidden = true; lz.innerHTML = '';
+    lz.className = 'qlive'; lz.hidden = false;
+    lz.innerHTML = `<div class="oz-h"><h2 class="oz-t" id="liveTitle"><span class="oz-ic live"><i></i></span>${tr('al2_live_now')}</h2><span class="qcnt">${tr('q_cars', liveRun.length)}</span></div>
+      <details class="qhow"><summary>${tr('q_how')}</summary><ol>${[1,2,3].map(i=>`<li><div><b>${tr('q_s'+i)}</b><span>${tr('q_s'+i+'d')}</span></div></li>`).join('')}</ol></details><div class="ql">${liveRun.map(row).join('')}</div>`;
+  } else if(narrowed){
+    lz.className = 'qlive'; lz.hidden = true; lz.innerHTML = '';
   } else {
     const nx = nextLiveStart();
     const wa = `https://wa.me/${WA}?text=${encodeURIComponent("I'd like to be notified when the next live auction opens.")}`;
-    lz.className = 'livez off'; lz.hidden = false;
-    lz.innerHTML = `<div class="lz-h"><div><h2 class="lz-t" id="liveTitle"><span class="lz-dot off"></span>${tr(nx?'al2_next_live':'al2_no_live')}</h2><div class="lz-when">${nx?esc(fmtWhen(nx)):tr('al2_no_live_sub')}</div></div><a class="lz-nb" href="${wa}" target="_blank" rel="noopener">${tr('al2_notify')}</a></div>`;
+    lz.className = 'qlive off'; lz.hidden = false;
+    lz.innerHTML = `<div class="qoff"><div><h2 id="liveTitle"><span class="lz-dot off"></span>${tr(nx?'al2_next_live':'al2_no_live')}</h2><div class="when">${nx?esc(fmtWhen(nx)):tr('al2_no_live_sub')}</div></div><a href="${wa}" target="_blank" rel="noopener">${tr('al2_notify')}</a></div>`;
   }
-  oz.innerHTML = `<div class="oz-h"><h2 class="oz-t" id="offerTitle"><span class="oz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>${tr('al2_offer')}</h2>${diffBtn(true)}</div>
+  const none = narrowed && !liveRun.length && !offerRun.length;
+  oz.innerHTML = none ? `<div class="fnone">${tr('f_none')}${filtersOn()?`<br><button type="button" onclick="clearFilters()">${tr('f_clear')}</button>`:''}</div>`
+    : `<div class="oz-h"><h2 class="oz-t" id="offerTitle"><span class="oz-ic red">${OFFER_SVG}</span>${tr('al2_offer')}</h2><button type="button" class="qbtn" onclick="openDiff()">${QSVG}${tr('al2_diff_short')}</button></div>
     <div class="chips"><span>${tr('al2_chip1')}</span><span>${tr('al2_chip2')}</span><span>${tr('al2_chip3')}</span></div>
-    ${offerRun.length ? `<div class="grid">${offerRun.map(a=>card(a,false)).join('')}</div>` : query ? '' : `<div class="msg">${tr('al_offer_empty')}</div>`}`;
+    ${offerRun.length ? `<div class="ql">${offerRun.map(row).join('')}</div>` : narrowed ? '' : `<div class="msg">${tr('al_offer_empty')}</div>`}`;
+  startFast();
   document.getElementById('endedGrid').innerHTML = ended.map(a=>card(a,false)).join('');
   document.getElementById('endedWrap').style.display = ended.length ? '' : 'none';
   updateLD(auctions.filter(a=>!isClosed(a)));

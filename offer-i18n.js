@@ -287,3 +287,61 @@ window.KG_I18N_EXTRA.push({
     tr_mil: '里程', tr_mil_s: '保证属实，否则退款', tr_match: '价格匹配', tr_match_s: '找到更便宜？我们匹配'
   }
 });
+
+// Auctions list, Dec 2026 layout: two lanes, step-by-step rows, filters.
+window.KG_I18N_EXTRA.push({
+  en: {
+    q_cars: function (n) { return n + (n === 1 ? ' car' : ' cars'); },
+    q_lane_live: 'Ends within a day · RM 500 refundable deposit · Bid against others live',
+    q_lane_offer: '3 to 7 days · No deposit · Offer any time',
+    q_how: 'How live bidding works',
+    q_s1: 'Join', q_s1d: 'Tap Place a bid on a car and sign up once.',
+    q_s2: 'Pay the deposit', q_s2d: 'RM 500 on WhatsApp. Refunded if you don\'t win.',
+    q_s3: 'Bid', q_s3d: 'Bid until the timer ends. The highest bid wins.',
+    q_need_dep: 'RM 500 refundable deposit to bid', q_checking: 'We\'re checking your deposit on WhatsApp',
+    q_can_bid: 'You can bid now', q_opens: 'Bidding opens when the timer ends. Join now.',
+    q_place_bid: 'Place a bid', q_offer_next: 'No deposit. Offer any time before it ends',
+    f_btn: 'Filters', f_title: 'Filters', f_sort: 'Sort', f_make: 'Make', f_price: 'Price', f_year: 'Year', f_grade: 'Auction grade',
+    f_p_u100: 'Under RM 100k', f_p_100: 'RM 100k – 150k', f_p_150: 'RM 150k – 200k', f_p_o200: 'RM 200k and above',
+    f_y_2022: '2022 and newer', f_y_2020: '2020 – 2021', f_y_2019: '2019 and older', f_g: function (g) { return 'Grade ' + g + ' and above'; },
+    f_s_end: 'Ending soonest', f_s_low: 'Lowest price', f_s_high: 'Highest price', f_s_new: 'Newest',
+    f_clear: 'Clear filters', f_show: function (n) { return 'Show ' + n + (n === 1 ? ' car' : ' cars'); },
+    f_remove: function (x) { return 'Remove filter: ' + x; }, f_none: 'No cars match these filters.'
+  },
+  bm: {
+    q_cars: function (n) { return n + ' kereta'; },
+    q_lane_live: 'Tamat dalam sehari · Deposit RM 500 dipulangkan · Bida dengan orang lain secara langsung',
+    q_lane_offer: '3 hingga 7 hari · Tiada deposit · Tawar bila-bila masa',
+    q_how: 'Cara bidaan langsung',
+    q_s1: 'Sertai', q_s1d: 'Tekan Buat bidaan pada kereta dan daftar sekali sahaja.',
+    q_s2: 'Bayar deposit', q_s2d: 'RM 500 melalui WhatsApp. Dipulangkan jika anda tidak menang.',
+    q_s3: 'Bida', q_s3d: 'Bida sehingga masa tamat. Bidaan tertinggi menang.',
+    q_need_dep: 'Deposit RM 500 (dipulangkan) untuk membida', q_checking: 'Kami sedang menyemak deposit anda di WhatsApp',
+    q_can_bid: 'Anda boleh membida sekarang', q_opens: 'Bidaan dibuka apabila masa tamat. Sertai sekarang.',
+    q_place_bid: 'Buat bidaan', q_offer_next: 'Tiada deposit. Tawar bila-bila masa sebelum tamat',
+    f_btn: 'Penapis', f_title: 'Penapis', f_sort: 'Susun', f_make: 'Jenama', f_price: 'Harga', f_year: 'Tahun', f_grade: 'Gred lelongan',
+    f_p_u100: 'Bawah RM 100k', f_p_100: 'RM 100k – 150k', f_p_150: 'RM 150k – 200k', f_p_o200: 'RM 200k ke atas',
+    f_y_2022: '2022 dan lebih baharu', f_y_2020: '2020 – 2021', f_y_2019: '2019 dan lebih lama', f_g: function (g) { return 'Gred ' + g + ' ke atas'; },
+    f_s_end: 'Tamat paling awal', f_s_low: 'Harga terendah', f_s_high: 'Harga tertinggi', f_s_new: 'Terbaharu',
+    f_clear: 'Kosongkan penapis', f_show: function (n) { return 'Tunjuk ' + n + ' kereta'; },
+    f_remove: function (x) { return 'Buang penapis: ' + x; }, f_none: 'Tiada kereta sepadan dengan penapis ini.'
+  },
+  zh: {
+    q_cars: function (n) { return n + ' 辆车'; },
+    q_lane_live: '一天内结束 · RM 500 可退押金 · 与他人实时竞价',
+    q_lane_offer: '3 至 7 天 · 无需押金 · 随时出价',
+    q_how: '现场竞拍怎么进行',
+    q_s1: '报名', q_s1d: '点击车辆的「立即出价」，只需注册一次。',
+    q_s2: '支付押金', q_s2d: '在 WhatsApp 支付 RM 500，未中标全额退还。',
+    q_s3: '出价', q_s3d: '计时结束前出价，最高出价者得标。',
+    q_need_dep: '需 RM 500 可退押金才能出价', q_checking: '我们正在 WhatsApp 上确认您的押金',
+    q_can_bid: '您现在可以出价', q_opens: '计时结束后开放出价，现在就报名。',
+    q_place_bid: '立即出价', q_offer_next: '无需押金，结束前随时出价',
+    f_btn: '筛选', f_title: '筛选', f_sort: '排序', f_make: '品牌', f_price: '价格', f_year: '年份', f_grade: '拍卖评级',
+    f_p_u100: 'RM 10 万以下', f_p_100: 'RM 10 万 – 15 万', f_p_150: 'RM 15 万 – 20 万', f_p_o200: 'RM 20 万以上',
+    f_y_2022: '2022 年及以后', f_y_2020: '2020 – 2021 年', f_y_2019: '2019 年及以前', f_g: function (g) { return g + ' 分及以上'; },
+    f_s_end: '最快结束', f_s_low: '价格最低', f_s_high: '价格最高', f_s_new: '最新上架',
+    f_clear: '清除筛选', f_show: function (n) { return '显示 ' + n + ' 辆车'; },
+    f_remove: function (x) { return '移除筛选：' + x; }, f_none: '没有符合这些筛选条件的车辆。'
+  }
+});
