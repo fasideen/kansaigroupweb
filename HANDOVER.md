@@ -36,6 +36,13 @@
 > - Strings: `offer-i18n.js` (load before `auction-i18n.js`, which merges `window.KG_I18N_EXTRA`). Terms gained section 4A (same version number).
 > - Tested on a local Postgres 16 + PostgREST copy with the earlier migrations applied first: SQL checks and browser runs on phone and desktop (register, bid, outbid, comment rules, requests, watch, staff reply, winner, forfeit, runner-up).
 
+> **Update 18 Dec 2026: Duty calculator sign-up before the first duty** (branch `claude/project-thread-7d134v`, no database change).
+> - No free checks any more. After the car and its age, a quick loading line (about 1 s) runs, then the sign-up pops up ("Your duty is ready"). Closing it leaves a red "Calculate my duty" button. After sign-up the duty counts up with an "Account created" note.
+> - The lock is in `duty-calculator.html` (`dutyUnlocked`, `LOCK`), not in `duty-signup.js`, so it holds before the account scripts load (that gap was how refreshing gave free checks). Shared `?car=` links are locked too. If the account scripts cannot load at all, the calculator still shows duties.
+> - `auction-account.js`: `KGAccount.open({text, onClose})` rewords the register screen and reports a close without sign-in.
+> - Currency: the "Currency" filter is gone; cars show "From Japan / UK / Australia" instead of JPY/GBP/AUD, and the rates read "¥1 = RM 0.0260".
+> - `localStorage.kansaiDutyFree` is no longer used.
+
 > **Update 16 Dec 2026: Duty calculator sign-up** (branch `claude/project-thread-84ko6t`, migration `supabase/migrations/20261216090000_duty_signups.sql`, **not applied yet**).
 > - 2 free duty checks per browser (`localStorage.kansaiDutyFree`), then a free sign-up: name, WhatsApp number with a country-code picker (`kg-countries.js`), 4-digit PIN. Same account as the auctions (`auction-account.js`, now with `KGAccount.init(sb, {app:'duty'})`). Strings for the account screens moved to `kg-account-i18n.js`.
 > - `bidders.source` ('auction' / 'duty'); `duty_checks` (cars checked, read by staff); `duty_log_check`, `account_accept_terms`; `account_register` gets an optional 5th argument `p_source` (old 4-argument calls still work).

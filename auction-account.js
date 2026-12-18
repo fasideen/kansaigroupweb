@@ -7,7 +7,8 @@
 //   KGAccount.me()                {name, phone, blocked, entries:{auction_id: status}} or null
 //   KGAccount.token()             the sign-in token for the bidding functions
 //   KGAccount.refresh()           re-read the account (entries change when staff confirm a deposit)
-//   KGAccount.open({reason, car, onDone})   sign in / register screen; onDone(me) after success
+//   KGAccount.open({reason, car, onDone, text})   sign in / register screen; onDone(me) after success;
+//                                           text(key) rewords the register screen (see ov below)
 //   KGAccount.signOut()
 //   KGAccount.onChange(fn)        fn(me) whenever the account changes
 //   KGAccount.render()            redraw the nav chip and an open screen (after a language change)
@@ -111,9 +112,14 @@
     o.addEventListener('click', function (e) { if (e.target === o) close(); });
     document.body.appendChild(o);
   }
-  function close() { var o = $('acctModal'); if (o) o.classList.remove('open'); document.body.classList.remove('acct-open'); screen = null; }
+  // opts.onClose: the visitor closed the screen without signing in (not called after a sign-in).
+  function close() { var o = $('acctModal'), was = o && o.classList.contains('open'), oc = opts.onClose; if (o) o.classList.remove('open'); document.body.classList.remove('acct-open'); screen = null; if (was && typeof oc === 'function') { opts = {}; oc(); } }
   function head(title) { return '<div class="acct-head"><h2 class="acct-title" id="acctTitle">' + esc(title) + '</h2><button type="button" class="acct-x" aria-label="Close" onclick="KGAccount.close()">×</button></div>'; }
+  // A page can reword the register screen for its own moment: opts.text(key) returns the words, or null to keep ours.
+  // Keys: reg_title, reg_sub, reg_btn, lead (HTML shown above the form).
+  function ov(k, def) { var v = typeof opts.text === 'function' ? opts.text(k) : null; return v == null ? def : v; }
   function reasonLine() {
+    if (screen === 'register' && ov('reg_sub', null) != null) return '<p class="acct-sub">' + esc(ov('reg_sub')) + '</p>';
     if (opts.reason === 'join' && opts.car) return '<p class="acct-sub">' + t('ac_join_sub', esc(opts.car)) + '</p>';
     if (app === 'duty') return '<p class="acct-sub">' + esc(t(screen === 'register' ? 'ac_duty_sub' : 'ac_duty_in_sub')) + '</p>';
     return '<p class="acct-sub">' + t('ac_nav_sub') + '</p>';
@@ -182,13 +188,13 @@
     return t('ac_agree', '<a href="auction-terms.html" target="_blank" rel="noopener">' + esc(t('ac_terms')) + '</a>', privacy);
   }
   function registerHTML() {
-    return head(t(app === 'duty' ? 'ac_duty_reg_title' : 'ac_reg_title')) + reasonLine() +
+    return head(ov('reg_title', t(app === 'duty' ? 'ac_duty_reg_title' : 'ac_reg_title'))) + ov('lead', '') + reasonLine() +
       field('acName', t('ac_name'), 'type="text" autocomplete="name" maxlength="80" placeholder="' + esc(t('ac_name_ph')) + '"', draft.name) +
       phoneField() +
       field('acPin', t('ac_pin_choose'), 'type="tel" ' + PIN_ATTRS, '', t('ac_pin_hint')) +
       '<label class="acct-chk"><input type="checkbox" id="acAgree" onchange="KGAccount._clr()"' + (draft.agree ? ' checked' : '') + '><span>' + agreeLine() + '</span></label>' +
       '<div class="acct-err" id="acErr" role="alert"></div>' +
-      '<button type="button" class="acct-go" id="acGo" onclick="KGAccount._register()">' + esc(t(app === 'duty' ? 'ac_duty_reg_btn' : 'ac_reg_btn')) + '</button>' +
+      '<button type="button" class="acct-go" id="acGo" onclick="KGAccount._register()">' + esc(ov('reg_btn', t(app === 'duty' ? 'ac_duty_reg_btn' : 'ac_reg_btn'))) + '</button>' +
       '<div class="acct-alt">' + esc(t('ac_have')) + ' <button type="button" class="acct-link" onclick="KGAccount._show(\'signin\')">' + esc(t('ac_signin')) + '</button></div>';
   }
   function signinHTML() {
@@ -279,8 +285,8 @@
   function done(d) {
     save(fromServer(d), d.token);
     if (app !== 'duty' && me && me.auction_terms === false) { termsAsked = true; show('terms'); return; }
-    close();
     var cb = opts.onDone; opts = {};
+    close();
     if (typeof cb === 'function') cb(me);
     refresh();   // picks up this account's own bids on the car being viewed
   }
@@ -294,7 +300,7 @@
     if (pin.length !== 4) { bad('acPin', t('ac_e_pin4')); b = true; }
     if (!b && !$('acAgree').checked) { err(t(app === 'duty' ? 'ac_e_agree_duty' : 'ac_e_agree')); b = true; }
     if (b) { firstBad(); return; }
-    return run(t(app === 'duty' ? 'ac_duty_reg_btn' : 'ac_reg_btn'), async function () {
+    return run(ov('reg_btn', t(app === 'duty' ? 'ac_duty_reg_btn' : 'ac_reg_btn')), async function () {
       var args = { p_name: name, p_phone: phone, p_pin: pin, p_terms: app === 'duty' ? DUTY_TERMS : TERMS_VERSION };
       if (app === 'duty') args.p_source = 'duty';
       var r = await sb.rpc('account_register', args);
