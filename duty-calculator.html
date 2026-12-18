@@ -521,13 +521,11 @@ function results() {
 }
 
 // ═══ LIST ═══
-const rangeTxt = cs => { const ds = cs.map(c => dutyOf(c).E), lo = Math.min(...ds), hi = Math.max(...ds);
-  return `RM ${fmt(lo / 1000)}k${hi - lo > 500 ? ' – ' + fmt(hi / 1000) + 'k' : ''}`; };
 function rowHTML(c, withLogo) {
-  const d = dutyOf(c), on = S.cmp.includes(c[0]);
+  const on = S.cmp.includes(c[0]);   // no duty in the list: it is shown after sign-up
   return `<div class="row ${S.sel && S.sel[0] === c[0] ? 'on' : ''}" onclick="pick(${c[0]})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')pick(${c[0]})">
   ${withLogo ? logo(c[1], 'lg-s') : ''}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${withLogo ? esc(c[1]) + ' · ' : ''}${ccTxt(c[3])} · ${t.from[c[4]]}</div>${on ? `<span class="cmptag">✓ ${t.cmpOn}</span>` : ''}</div>
-  ${S.age == null ? '' : `<div class="rd"><b>RM ${fmt(d.E / 1000, 1)}k</b><small>${t.dutyS}</small></div>`}<span class="go" aria-hidden="true">›</span></div>`;
+  <span class="go" aria-hidden="true">›</span></div>`;
 }
 function rowsHTML(cs, key, withLogo) {
   const lim = S.glim[key] || 6;
@@ -536,7 +534,7 @@ function rowsHTML(cs, key, withLogo) {
 }
 function groupHTML(key, label, cs, inner) {
   const op = !!S.open[key];
-  return `<div class="grp ${op ? 'op' : ''}"><button class="gh" onclick="tog('${key}')" aria-expanded="${op}"><span class="rm"><span class="m" style="display:block">${esc(label)}</span><span class="s" style="display:block">${t.versions(cs.length)}</span></span>${S.age == null ? '' : `<span class="rd"><b>${rangeTxt(cs)}</b><small>${t.dutyS}</small></span>`}<span class="chev" aria-hidden="true">›</span></button>${op ? `<div class="gb fade">${inner()}</div>` : ''}</div>`;
+  return `<div class="grp ${op ? 'op' : ''}"><button class="gh" onclick="tog('${key}')" aria-expanded="${op}"><span class="rm"><span class="m" style="display:block">${esc(label)}</span><span class="s" style="display:block">${t.versions(cs.length)}</span></span><span class="chev" aria-hidden="true">›</span></button>${op ? `<div class="gb fade">${inner()}</div>` : ''}</div>`;
 }
 function tog(k) { S.open[k] = !S.open[k]; renderList(); }
 

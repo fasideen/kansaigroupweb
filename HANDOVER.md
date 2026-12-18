@@ -41,6 +41,7 @@
 > - The lock is in `duty-calculator.html` (`dutyUnlocked`, `LOCK`), not in `duty-signup.js`, so it holds before the account scripts load (that gap was how refreshing gave free checks). Shared `?car=` links are locked too. If the account scripts cannot load at all, the calculator still shows duties.
 > - `auction-account.js`: `KGAccount.open({text, onClose})` rewords the register screen and reports a close without sign-in.
 > - Currency: the "Currency" filter is gone; cars show "From Japan / UK / Australia" instead of JPY/GBP/AUD, and the rates read "¥1 = RM 0.0260".
+> - The car list no longer shows duty amounts (rows or group ranges); the duty is only shown after sign-up.
 > - `localStorage.kansaiDutyFree` is no longer used.
 
 > **Update 16 Dec 2026: Duty calculator sign-up** (branch `claude/project-thread-84ko6t`, migration `supabase/migrations/20261216090000_duty_signups.sql`, **not applied yet**).
