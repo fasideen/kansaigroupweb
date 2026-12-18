@@ -7,355 +7,690 @@
 <title>Auction Manager — Kansai Group (Staff)</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="kg-countries.js"></script>
 <style>
-  :root { --red:#E60012; --red-dark:#B3000E; --gold:#C8A23C; --navy:#111827; --bg:#FFFFFF; --bg-alt:#F4F5F7; --ink:#111827; --muted:#6B7280; --border:#E5E7EB; --green:#16A34A; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Inter',sans-serif; background:var(--bg-alt); color:var(--ink); }
-  .bebas { font-family:'Bebas Neue',sans-serif; letter-spacing:1px; }
-  .rajdhani { font-family:'Rajdhani',sans-serif; }
-  .mono { font-family:'JetBrains Mono',monospace; }
+:root{color-scheme:light;--ink:#14182A;--mid:#4B5468;--soft:#6B7386;--faint:#98A0B3;--line:rgba(20,24,42,.09);--line2:rgba(20,24,42,.06);--red:#DC2626;--red2:#B91C1C;--redbg:#FDECEC;--green:#15803D;--greenbg:#DCFCE7;--amber:#A16207;--amberbg:#FEF3C7;--blue:#1D4ED8;--bluebg:#DBEAFE;
+ --glass:rgba(255,255,255,.62);--gb:rgba(255,255,255,.85);--blur:blur(18px) saturate(160%);--sh:0 8px 28px rgba(20,24,42,.07);--r:16px}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+html{-webkit-text-size-adjust:100%}
+body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;
+ background:radial-gradient(600px 480px at 0% 0%,rgba(220,38,38,.20),transparent 65%),radial-gradient(640px 520px at 100% 22%,rgba(59,130,246,.16),transparent 65%),radial-gradient(560px 480px at 10% 70%,rgba(201,162,39,.14),transparent 65%),radial-gradient(640px 520px at 100% 95%,rgba(220,38,38,.14),transparent 65%),#EEF1F8;background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid rgba(220,38,38,.5);outline-offset:2px;border-radius:10px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mono,.v,.px,.amt{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.card{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gb);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.9);border-radius:var(--r)}
+/* layout */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:18px 14px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.45);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-right:1px solid rgba(255,255,255,.8);z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px}
+.mark{width:36px;height:36px;background:linear-gradient(150deg,#EF4444,#B91C1C);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;align-items:center;justify-content:center;color:#fff;font:17px 'Bebas Neue';flex:none}
+.brand b{font:20px/1 'Bebas Neue';letter-spacing:1px;display:block}
+.brand small{font-size:11px;color:var(--soft)}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.nav .grp{font-size:11px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.6px;padding:14px 12px 6px}
+.nav a,.side .lnk{display:flex;align-items:center;gap:11px;padding:0 12px;min-height:42px;border-radius:12px;color:var(--mid);font-weight:500;position:relative;transition:background .2s,color .2s}
+.nav a:hover,.side .lnk:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.nav a.on{background:rgba(255,255,255,.9);color:var(--ink);font-weight:600;box-shadow:0 2px 10px rgba(20,24,42,.07)}
+.nav a.on::before{content:'';position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--red)}
+.n{margin-left:auto;font-size:12px;font-weight:600;color:var(--soft)}
+.n.hot{background:var(--red);color:#fff;border-radius:10px;padding:0 7px;line-height:20px}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid var(--line)}
+.livedot{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mid);padding:8px 12px 2px}
+.livedot i{width:8px;height:8px;border-radius:50%;background:#22C55E;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%,100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.main{padding:22px 28px 60px;min-width:0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.top h1{font-size:22px;font-weight:700;letter-spacing:-.2px;flex:1;line-height:1.25}
+.top h1 span{display:block;font-size:13px;font-weight:400;color:var(--soft);letter-spacing:0}
+.sbtn{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 12px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid var(--gb);box-shadow:0 2px 8px rgba(20,24,42,.05);color:var(--soft);width:260px;transition:background .2s}
+.sbtn:hover{background:#fff}
+.sbtn kbd{margin-left:auto;font:500 11px Inter;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--soft);background:rgba(255,255,255,.8)}
+.only-ph{display:none!important}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border-radius:12px;font-weight:600;font-size:13.5px;white-space:nowrap;background:rgba(255,255,255,.75);border:1px solid rgba(20,24,42,.1);color:var(--ink);transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover{background:#fff;box-shadow:0 6px 16px rgba(20,24,42,.1);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.p,.btn.k{position:relative;overflow:hidden;background:linear-gradient(135deg,#EF4444,#C81E1E);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(220,38,38,.28)}
+.btn.p::after,.btn.k::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)}
+.btn.p:hover::after,.btn.k:hover::after{animation:shine .8s ease}
+@keyframes shine{to{left:130%}}
+.btn.wa{color:#0F7A3A;border-color:rgba(31,168,85,.35)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}.btn.ghost:hover{background:rgba(255,255,255,.7)}
+.btn.ic{width:40px;padding:0}
+.btn.sm{min-height:34px;padding:0 11px;font-size:12.5px;border-radius:10px}
+.btn.sm.ic{width:34px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+/* labels */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;white-space:nowrap;background:rgba(20,24,42,.07);color:var(--mid)}
+.st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.live{background:var(--greenbg);color:var(--green)}.st.live::before{animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.st.ok{background:var(--greenbg);color:var(--green)}
+.st.soon{background:var(--bluebg);color:var(--blue)}
+.st.wait{background:var(--amberbg);color:var(--amber)}
+.st.bad{background:var(--redbg);color:var(--red2)}
+.tm{font-size:12px;font-weight:600;white-space:nowrap;color:var(--soft)}
+.tm.warn{color:var(--amber)}.tm.hot{color:var(--red2)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.stat{display:block;padding:12px 14px;text-align:left;transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(20,24,42,.1)}
+.stat .l{font-size:12px;color:var(--mid);font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.stat .v{font-size:21px;font-weight:700;letter-spacing:-.5px;line-height:1.3;margin-top:2px}
+.stat .d{font-size:12px;color:var(--green);font-weight:600}
+.stat .d.dn{color:var(--red2)}
+.stat svg.sp{width:56px;height:20px;flex:none;stroke:var(--red);stroke-width:1.6;fill:none;opacity:.75}
+.stat svg.sp .e{fill:var(--red);stroke:none}
+.stat svg.sp .ar{fill:url(#spg);stroke:none;opacity:.35}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.sec-h h2{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.stats-h h2{font-size:13px;color:var(--mid)}
+.sec-h .c{font-size:12px;color:var(--soft);font-weight:500}
+.lbl{font-size:12px;color:var(--mid);font-weight:500}
+.cnt{display:inline-block;min-width:20px;text-align:center;border-radius:10px;padding:0 6px;line-height:20px;font-size:12px;font-weight:700;background:var(--red);color:#fff}
+/* notifications (to do) */
+.grp-h{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px;font-size:13px;font-weight:700}
+.grp-h:first-child{margin-top:0}
+.grp-h .u{color:var(--red2)}
+.grp-h button{font-size:12.5px;font-weight:600;color:var(--mid);background:rgba(255,255,255,.6);border:1px solid var(--gb);border-radius:20px;padding:3px 10px;min-height:28px;transition:background .2s}
+.grp-h button:hover{background:#fff}
+.stack{position:relative;display:flex;flex-direction:column;gap:8px}
+.nt{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.72);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gb);box-shadow:0 6px 20px rgba(20,24,42,.08),inset 0 1px 0 rgba(255,255,255,.9);transition:opacity .25s,transform .25s}
+.nt .ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.nt.dep .ico{background:linear-gradient(150deg,#EF4444,#B91C1C);color:#fff}
+.nt.fee .ico{background:linear-gradient(150deg,#F59E0B,#D97706);color:#fff}
+.nt.met .ico{background:linear-gradient(150deg,#FBBF24,#B45309);color:#fff}
+.nt.req .ico{background:linear-gradient(150deg,#60A5FA,#1D4ED8);color:#fff}
+.nt.ref .ico{background:linear-gradient(150deg,#4ADE80,#15803D);color:#fff}
+.nt .nh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nt .k{font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.3px}
+.nt .t{font-weight:600;line-height:1.35;margin-top:1px}
+.nt .m{font-size:13px;color:var(--mid)}
+.nt .a{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.nt.gone{opacity:0;transform:translateX(30px) scale(.98)}
+.stack.closed{gap:0;cursor:pointer}
+.stack.closed .nt .a{position:relative;z-index:3}
+.peek{position:relative;z-index:1;height:11px;margin:-4px auto 0;border-radius:0 0 16px 16px;background:rgba(255,255,255,.55);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gb);border-top:0;box-shadow:0 6px 14px rgba(20,24,42,.06)}
+.peek.p1{width:94%}.peek.p2{width:87%;z-index:0;height:10px;opacity:.85}
+.more{position:absolute;right:12px;bottom:-1px;z-index:4;font-size:11.5px;font-weight:700;color:var(--mid);background:rgba(255,255,255,.95);border:1px solid var(--gb);border-radius:20px;padding:1px 9px;box-shadow:0 2px 8px rgba(20,24,42,.1);transform:translateY(50%)}
+.stack.opening .nt{animation:drop .38s cubic-bezier(.2,.9,.3,1.15) both}
+.stack.opening .nt:nth-child(2){animation-delay:.04s}.stack.opening .nt:nth-child(3){animation-delay:.08s}.stack.opening .nt:nth-child(n+4){animation-delay:.12s}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) scale(.95)}}
+/* list + detail */
+.md{display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr);gap:18px;align-items:start}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid var(--gb);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{min-height:34px;padding:0 12px;border-radius:10px;font-weight:600;font-size:13px;color:var(--mid);white-space:nowrap;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(20,24,42,.08)}
+.seg .k{color:var(--faint);font-weight:500;margin-left:3px}
+.list{display:flex;flex-direction:column;gap:10px}
+.lc{display:flex;gap:12px;padding:12px;transition:transform .2s,box-shadow .2s,background .2s}
+.lc:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(20,24,42,.1)}
+.lc.on{background:rgba(255,255,255,.92);box-shadow:0 0 0 2px rgba(220,38,38,.55),0 14px 30px rgba(20,24,42,.1)}
+.ph{width:72px;height:60px;border-radius:12px;object-fit:cover;flex:none;background:#E5E7EB}
+.lc .bd{flex:1}
+.lc .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.lc .px{font-weight:700}
+.lc .todo-n{font-size:12px;font-weight:600;color:var(--red2)}
+.meter{height:6px;border-radius:6px;background:rgba(20,24,42,.08);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#F59E0B,#D97706);transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.meter.ok i{background:linear-gradient(90deg,#22C55E,#15803D)}
+@keyframes grow{from{transform:scaleX(0)}}
+.det{overflow:hidden}
+.det-h{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.det-h .ph{width:150px;height:112px;border-radius:14px}
+.det-h h2{font-size:18px;font-weight:700;line-height:1.3}
+.det-h .meta{font-size:13px;color:var(--soft);margin-top:2px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.kpi>div{padding:14px 20px}
+.kpi>div+div{border-left:1px solid var(--line)}
+.kpi .v{font-size:20px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--soft)}
+.kpi .s b{font-weight:600;color:var(--amber)}.kpi .s b.ok{color:var(--green)}
+.v.warn{color:var(--amber)}.v.hot{color:var(--red2)}
+.steps{display:flex;padding:14px 20px;border-bottom:1px solid var(--line)}
+.step{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--soft);font-weight:500;position:relative}
+.step i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(20,24,42,.15);background:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
+.step::after{content:'';position:absolute;left:22px;right:0;top:10px;height:2px;background:rgba(20,24,42,.1)}
+.step:last-child::after{display:none}
+.step.done{color:var(--mid)}.step.done i{background:var(--green);border-color:var(--green);color:#fff}.step.done::after{background:var(--green)}
+.step.now{color:var(--ink);font-weight:700}.step.now i{border-color:var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.15)}
+.step i svg{width:12px;height:12px;stroke-width:3}
+.pane{padding:16px 20px 20px}
+.pane+.pane{border-top:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;font-weight:600;color:var(--soft);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background .2s}
+.tbl tbody tr:hover{background:rgba(255,255,255,.7)}
+.tbl .r{text-align:right;white-space:nowrap}
+.tbl tr.lead td{background:rgba(34,197,94,.07)}
+.tbl .amt{font-weight:700}
+.tbl tr.lead .amt{color:var(--green)}
+.who b{display:block;font-weight:600}.who small{color:var(--soft);font-size:12px}
+.tag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--amberbg);color:var(--amber)}
+.cmt{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.cmt .h{font-size:12px;color:var(--soft)}.cmt .h b{color:var(--ink)}
+.ov{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{padding:16px 18px}
+.mini{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.mini:first-of-type{border-top:0}
+.mini .ph{width:56px;height:44px;border-radius:10px}
+.mini .bd{flex:1}.mini .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .sm{font-size:12px;color:var(--soft)}
+.search{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.75);border:1px solid rgba(20,24,42,.1);flex:1;min-width:180px;max-width:340px;color:var(--soft)}
+.search input{border:0;background:none;outline:none;width:100%;color:var(--ink)}
+.empty{padding:26px 16px;text-align:center;color:var(--soft)}
+.empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(253,236,236,.8);backdrop-filter:var(--blur);border:1px solid rgba(220,38,38,.2);color:var(--red2);font-size:13.5px;margin-bottom:14px}
+.banner span{flex:1 1 200px}.banner .btn{margin-left:auto;flex:none}
+/* menus, toast */
+.dd{position:relative;display:inline-block}
+.dd-m{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;padding:6px;border-radius:14px;background:rgba(255,255,255,.92);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gb);box-shadow:0 18px 40px rgba(20,24,42,.18);display:none;z-index:40;text-align:left}
+.dd.open .dd-m{display:block;animation:pop .18s ease}
+.dd-m button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;border-radius:9px;font-weight:500;white-space:nowrap}
+.dd-m button:hover{background:rgba(20,24,42,.06)}
+.dd-m hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:rgba(20,24,42,.9);backdrop-filter:blur(12px);color:#fff;padding:11px 14px 11px 18px;border-radius:14px;font-weight:500;transition:all .3s;z-index:80;pointer-events:none;max-width:92vw;display:flex;gap:14px;align-items:center}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#FCA5A5;font-weight:700}
+/* overlays */
+.ov-bg{position:fixed;inset:0;background:rgba(20,24,42,.25);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:60;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
+.dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));z-index:61;background:rgba(255,255,255,.82);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gb);border-radius:22px;box-shadow:0 30px 70px rgba(20,24,42,.28),inset 0 1px 0 #fff;padding:22px;animation:dlg .3s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes dlg{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
+.dlg h3{font-size:17px;font-weight:700;margin-bottom:12px}
+.dlg dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--gb);font-size:13.5px}
+.dlg dt{color:var(--soft)}.dlg dd{font-weight:600;text-align:right}
+.dlg p{font-size:13.5px;color:var(--mid);margin:12px 0 16px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .acts .btn{white-space:normal;text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:61;background:rgba(246,247,251,.82);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border-left:1px solid var(--gb);box-shadow:-20px 0 60px rgba(20,24,42,.18);display:flex;flex-direction:column;animation:slide .32s cubic-bezier(.2,.9,.3,1.05)}
+.drawer.narrow{width:min(400px,100vw)}
+@keyframes slide{from{transform:translateX(60px);opacity:0}}
+.dr-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dr-h h3{font-size:16px;font-weight:700;flex:1}
+.dr-b{flex:1;overflow-y:auto;padding:18px}
+.dr-f{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+.dr-f .lbl{flex:1}
+.prog{display:flex;gap:4px;padding:0 18px 14px;border-bottom:1px solid var(--line)}
+.prog div{flex:1;font-size:12px;color:var(--faint);display:flex;flex-direction:column;gap:5px}
+.prog i{height:4px;border-radius:4px;background:rgba(20,24,42,.1);display:block}
+.prog .done{color:var(--mid)}.prog .done i{background:var(--green)}.prog .now{color:var(--ink);font-weight:600}.prog .now i{background:linear-gradient(90deg,#EF4444,#C81E1E)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.fld input,.fld textarea{width:100%;min-height:42px;padding:9px 12px;border-radius:12px;border:1px solid rgba(20,24,42,.1);background:rgba(255,255,255,.8);outline:none;transition:border-color .2s,box-shadow .2s}
+.fld input:focus,.fld textarea:focus{border-color:rgba(220,38,38,.55);box-shadow:0 0 0 4px rgba(220,38,38,.12);background:#fff}
+.fld .h{font-size:12px;color:var(--soft);margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mode label{display:block;border:1px solid var(--gb);border-radius:14px;padding:12px;background:rgba(255,255,255,.7);cursor:pointer;font-weight:400;transition:box-shadow .2s}
+.mode label.on{background:#fff;box-shadow:0 0 0 2px rgba(220,38,38,.55)}
+.mode b{display:block;font-size:14px}.mode small{font-size:12px;color:var(--soft)}
+.drop{border:1.5px dashed rgba(20,24,42,.2);border-radius:14px;padding:20px;text-align:center;color:var(--soft);background:rgba(255,255,255,.6)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.thumbs div{position:relative}.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.thumbs span{position:absolute;left:6px;top:6px;background:rgba(20,24,42,.75);color:#fff;font-size:11px;border-radius:6px;padding:0 6px}
+.rv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:13.5px;padding:14px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--gb)}.rv dt{color:var(--soft)}
+.pal{position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));z-index:61;background:rgba(255,255,255,.85);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--gb);border-radius:18px;box-shadow:0 30px 70px rgba(20,24,42,.28);overflow:hidden;animation:pop .18s ease}
+.pal .in{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);color:var(--soft)}
+.pal input{flex:1;border:0;outline:none;min-height:54px;font-size:16px;background:none;color:var(--ink)}
+.pal .res{max-height:52vh;overflow-y:auto;padding:6px}
+.pal .g{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--soft);padding:8px 10px 4px}
+.pal .it{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px}
+.pal .it.sel{background:rgba(220,38,38,.08)}
+.pal .it .ph{width:44px;height:32px;border-radius:7px}
+.pal .it small{color:var(--soft);margin-left:auto;font-size:12px}
+.pal .ft{display:flex;gap:14px;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--soft)}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid var(--gb);box-shadow:0 4px 14px rgba(20,24,42,.06)}
+.al .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(150deg,#EF4444,#B91C1C)}
+.al.read{opacity:.6}
+.al .t{font-weight:600;font-size:13px;display:flex;justify-content:space-between;gap:8px}.al .t small{font-weight:500;color:var(--soft)}
+.al .m{font-size:13px;color:var(--mid)}
+.sk{background:linear-gradient(90deg,rgba(255,255,255,.5) 25%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.5) 75%);background-size:200% 100%;animation:sh 1.2s infinite linear;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+.view{animation:viewin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}}
+.scrim{display:none}
+.back{display:none}
+@media (max-width:1320px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi>div:nth-child(3){border-left:0}.kpi>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:1180px){.md{grid-template-columns:minmax(260px,310px) minmax(0,1fr)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi>div:nth-child(3){border-left:0}.kpi>div:nth-child(n+3){border-top:1px solid var(--line)}.ov{grid-template-columns:minmax(0,1fr)}.det-h{grid-template-columns:120px minmax(0,1fr)}.det-h .ph{width:120px;height:90px}.sbtn{width:200px}}
+@media (max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);height:auto;transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);background:rgba(246,247,251,.92)}
+ body.nav-open .side{transform:none;box-shadow:20px 0 60px rgba(20,24,42,.25)}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(20,24,42,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:25}
+ body.nav-open .scrim{opacity:1;pointer-events:auto}
+ .only-ph{display:inline-flex!important}.hide-ph{display:none!important}
+ .main{padding:0 14px 40px}
+ .top{position:sticky;top:0;z-index:20;margin:0 -14px 14px;padding:10px 14px;background:rgba(238,241,248,.75);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:1px solid rgba(255,255,255,.7);gap:6px}
+ .top h1{font-size:18px}.top h1 span{font-size:12px}
+ .stats{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px 18px;padding:0 14px 4px;scrollbar-width:none}
+ .stats::-webkit-scrollbar{display:none}
+ .stat{flex:0 0 44%;scroll-snap-align:start}
+ .md{grid-template-columns:minmax(0,1fr)}
+ body.det-open .list-wrap,body.det-open .stats,body.det-open .stats-h{display:none}
+ .md:not(.has-det) .det{display:none}
+ .back{display:inline-flex;margin-bottom:10px}
+ .det-h{grid-template-columns:minmax(0,1fr);padding:0 0 14px}
+ .det-h .ph{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+ .det-h>div{padding:0 14px}
+ .ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+ .kpi>div{padding:12px 14px}.kpi .v{font-size:17px}
+ .steps,.pane{padding-left:14px;padding-right:14px}
+ .step{font-size:11.5px}
+ .nt .a .btn{flex:1 1 auto}
+ .tbl .hide-sm{display:none}
+ .search{max-width:none}.search input,.fld input,.fld textarea{font-size:16px}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .btn,.seg button{min-height:42px}.btn.sm{min-height:40px}.btn.sm.ic,.btn.ic{width:42px}.nav a,.side .lnk{min-height:44px}
+ .dd-m button{min-height:44px}.grp-h button{min-height:40px;padding:0 14px}
+ .dlg .acts .btn{flex:1}
+}
 
-  /* LOGIN */
-  .gate { position:fixed; inset:0; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; padding:20px; z-index:100; }
-  .gate-box { background:#fff; border:1px solid var(--border); border-radius:16px; padding:38px 34px; max-width:380px; width:100%; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.08); }
-  .gate-mark { width:50px; height:50px; background:var(--red); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:20px; color:#fff; margin:0 auto 16px; }
-  .gate-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1px; }
-  .gate-sub { font-size:12px; color:var(--muted); margin:4px 0 22px; }
-  .gate input { width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:var(--bg-alt); outline:none; margin-bottom:10px; }
-  .gate input:focus { border-color:var(--navy); background:#fff; }
-  .gate button { width:100%; background:var(--red); color:#fff; border:none; border-radius:9px; padding:13px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
-  .mode-pick { display:grid; gap:8px; }
-  .mode-pick label { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; font-size:13px; text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink); }
-  .mode-pick small { color:var(--muted); }
-  .ofh { font-family:'Rajdhani',sans-serif; font-size:18px; margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--border); }
-  .sublabel { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:6px 0 6px; }
-  .facts-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; margin-bottom:14px; }
-  .facts-grid input { padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; }
-  .doc-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-  .doc-list .d { display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:8px; padding:6px 8px; font-size:12px; background:#fff; }
-  .doc-list .d img { width:44px; height:56px; object-fit:cover; border-radius:4px; }
-  .doc-list .d button { background:none; border:0; color:var(--red); cursor:pointer; font-size:14px; }
-  .off-box { margin-top:12px; border:1px solid var(--border); border-radius:10px; padding:12px; background:#FAFAFA; }
-  .off-box h5 { font-size:13px; margin-bottom:8px; }
-  .off-box .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .cm { border-top:1px solid var(--border); padding:8px 0; font-size:13px; }
-  .cm.hid { opacity:.5; }
-  .cm .who { font-weight:600; }
-  .cm .acts button { margin-right:4px; }
-  .req { display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding:10px 0; font-size:13px; flex-wrap:wrap; }
-  .gate-err { color:var(--red); font-size:12px; margin-top:8px; display:none; }
+.ps-more{display:none}
+@media (max-width:900px){
+ .ps.closed:not(.k3) .psl>*:nth-child(n+2),.ps.closed:not(.k3) tbody tr:nth-child(n+2),.ps.closed.k3 tbody tr:nth-child(n+4){display:none}
+ .ps-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin-top:8px;border-radius:14px;font-size:13px;font-weight:600;color:var(--mid);background:rgba(255,255,255,.6);border:1px solid var(--gb);position:relative}
+ .ps-more svg{width:16px;height:16px;transition:transform .25s}
+ .ps:not(.closed) .ps-more svg{transform:rotate(180deg)}
+ .ps.closed .ps-more{margin-top:14px;box-shadow:0 -5px 0 -1px rgba(255,255,255,.55),0 -10px 0 -3px rgba(255,255,255,.4),0 4px 12px rgba(20,24,42,.06)}
+ .ps.closed .list .lc,.ps.closed .psl>.mini{border-bottom:0}
+ .ps.opening .psl>*,.ps.opening tbody tr{animation:drop .38s cubic-bezier(.2,.9,.3,1.15) both}
+}
+@media (max-width:440px){.ctrls .btn:not(.ic) svg{display:none}.ctrls .btn{padding:0 6px}}
+@media (max-width:360px){.top h1 span{display:none}.tbl .rk{display:none}.xs{display:none}.stat{flex-basis:48%}.btn{padding:0 10px}.mode{grid-template-columns:minmax(0,1fr)}.nt{grid-template-columns:minmax(0,1fr)}.nt .ico{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-  .app { display:none; max-width:1200px; margin:0 auto; padding:24px 20px 60px; }
-  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
-  .brand { display:flex; align-items:center; gap:12px; }
-  .brand-mark { width:42px; height:42px; background:var(--red); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:17px; color:#fff; }
-  .brand-t { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:1px; }
-  .brand-s { font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+/* ---- Auction Manager additions on top of the glass system ---- */
+[hidden]{display:none!important}
+.app{display:none}
+.gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.gate-box{width:100%;max-width:380px;padding:34px 30px;text-align:center}
+.gate-box .mark{margin:0 auto 14px;width:48px;height:48px;font-size:20px}
+.gate-title{font:24px/1 'Bebas Neue';letter-spacing:1px}
+.gate-sub{font-size:13px;color:var(--soft);margin:6px 0 20px}
+.gate-box input{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(20,24,42,.12);background:rgba(255,255,255,.8);margin-bottom:10px;outline:none;font-size:16px}
+.gate-box input:focus{border-color:rgba(220,38,38,.55);box-shadow:0 0 0 4px rgba(220,38,38,.12);background:#fff}
+.gate-box .btn{width:100%;min-height:46px;margin-top:4px}
+.gate-err{color:var(--red2);font-size:13px;margin-top:10px;display:none}
+.live-stat{font-size:12px;color:var(--green);font-weight:600}
+.live-stat.off{color:var(--soft)}
+.side .lnk{width:100%}
+.nav a .n:empty{display:none}
+.view-pane{animation:viewin .35s cubic-bezier(.2,.8,.2,1) both}
+.stat{cursor:default}
+.stat:hover{transform:none;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.9)}
+.stat .d{color:var(--soft);font-weight:500}
+.meta{font-size:13px;color:var(--soft);margin-top:2px}
+.meta strong{font-weight:600}
+.det-h .meta+.meta{margin-top:1px}
+.ph.none{display:flex;align-items:center;justify-content:center;color:var(--faint)}
+.tbl .who a{color:var(--red2)}
+.ea{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.refund-note{font-size:13px;background:var(--amberbg);color:var(--amber);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.removed{margin-top:12px;font-size:12.5px;color:var(--soft)}
+.removed summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.removed div{padding:6px 0;border-top:1px solid var(--line)}
+.obox{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--gb);font-size:13.5px}
+.obox .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cmt.hid{opacity:.55}
+.cmt .acts{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tags span{font-size:11.5px;border-radius:6px;padding:1px 7px;background:rgba(20,24,42,.06);color:var(--mid)}
+.tag.blue{background:var(--bluebg);color:var(--blue)}
+.tag.grey{background:rgba(20,24,42,.07);color:var(--mid)}
+.tag.red{background:var(--redbg);color:var(--red2)}
+.hint{font-size:12px;color:var(--soft);margin-top:4px}
+.panel .hint.top{margin:-4px 0 12px}
+.dkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dkpi .stat{padding:10px 12px;background:rgba(255,255,255,.55);border:1px solid var(--gb);border-radius:14px}
+.dkpi .stat small{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-acts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.nt .m small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+.empty .btn{margin-top:10px}
+.pickcar{padding:60px 20px}
+/* dialogs */
+.dlg .warn-t{color:var(--red2)}
+.dlg p+p{margin-top:-8px}
+.dlg textarea{width:100%;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid rgba(20,24,42,.12);background:rgba(255,255,255,.85);outline:none;margin:4px 0 14px;resize:vertical}
+.dlg textarea:focus{border-color:rgba(220,38,38,.55);box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+.dlg .tl{display:block;font-size:13px;font-weight:600;margin-top:12px}
+.btn.danger{background:linear-gradient(135deg,#EF4444,#B91C1C);color:#fff;border-color:transparent}
+/* join request pop-up and waiting pill */
+.reg-alert{position:fixed;top:16px;right:16px;z-index:70;width:min(420px,calc(100vw - 24px));padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gb);box-shadow:0 24px 60px rgba(20,24,42,.25),0 0 0 2px rgba(220,38,38,.45);animation:raIn .4s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes raIn{from{transform:translateY(-16px);opacity:0}}
+.ra-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--red2);font-size:14px;margin-bottom:4px}
+.ra-x{width:36px;height:36px;border-radius:10px;font-size:22px;line-height:1;color:var(--soft);display:flex;align-items:center;justify-content:center}
+.ra-x:hover{background:rgba(20,24,42,.06)}
+.ra-row{border-top:1px solid var(--line);padding:10px 0 4px}
+.ra-name{font-weight:600}.ra-sub{font-size:12px;color:var(--soft);margin-top:2px}
+.ra-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pending-top{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:24px;background:linear-gradient(135deg,#EF4444,#C81E1E);color:#fff;font-weight:600;box-shadow:0 10px 28px rgba(220,38,38,.38)}
+/* new / edit listing drawer */
+.drawer.form{width:min(640px,100vw)}
+.prog button{flex:1;font-size:12px;color:var(--faint);display:flex;flex-direction:column;gap:5px;text-align:left;min-height:34px}
+.prog button i{height:4px;border-radius:4px;background:rgba(20,24,42,.1);display:block}
+.prog button.done{color:var(--mid)}.prog button.done i{background:var(--green)}
+.prog button.now{color:var(--ink);font-weight:600}.prog button.now i{background:linear-gradient(90deg,#EF4444,#C81E1E)}
+.fstep{display:none}.fstep.on{display:block;animation:viewin .3s ease both}
+.field{margin-bottom:14px}
+.field>label,.sublabel{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.field input:not([type=radio]):not([type=checkbox]):not([type=file]),.field textarea,.facts-grid input,.extra-row input{width:100%;min-height:42px;padding:9px 12px;border-radius:12px;border:1px solid rgba(20,24,42,.1);background:rgba(255,255,255,.8);outline:none;transition:border-color .2s,box-shadow .2s}
+.field textarea{min-height:0}
+.field input:focus,.field textarea:focus,.facts-grid input:focus,.extra-row input:focus{border-color:rgba(220,38,38,.55);box-shadow:0 0 0 4px rgba(220,38,38,.12);background:#fff}
+.field input[type=file]{font-size:13px;max-width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.mode-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mode-pick label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gb);border-radius:14px;padding:12px;background:rgba(255,255,255,.7);cursor:pointer;font-size:13px;transition:box-shadow .2s}
+.mode-pick label:has(input:checked){background:#fff;box-shadow:0 0 0 2px rgba(220,38,38,.55)}
+.mode-pick input{margin-top:3px;accent-color:var(--red)}
+.mode-pick small{color:var(--soft);font-size:12px}
+.ofh{font-size:15px;font-weight:700;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.sec-toggles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;padding:10px 12px;border:1px solid var(--gb);border-radius:12px;background:rgba(255,255,255,.55)}
+.sec-t{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;min-height:32px}
+.sec-t input,.chk input{width:16px;height:16px;accent-color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;min-height:34px;cursor:pointer}
+.extra-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.extra-row input:first-child{flex:2}.extra-row input:nth-child(2){flex:1}
+.extra-row button{width:40px;height:40px;flex:none;border-radius:10px;font-size:20px;color:var(--soft)}
+.extra-row button:hover{background:rgba(220,38,38,.08);color:var(--red2)}
+#dropZone{border:1.5px dashed rgba(20,24,42,.2);border-radius:14px;padding:24px;text-align:center;color:var(--soft);background:rgba(255,255,255,.6);cursor:pointer;transition:border-color .2s,background .2s}
+#dropZone:hover{background:#fff}
+#photoPreview{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+#photoPreview:empty{display:none}
+.pv{position:relative}.pv img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.pv span{position:absolute;left:6px;top:6px;background:rgba(20,24,42,.75);color:#fff;font-size:11px;border-radius:6px;padding:0 6px}
+.pv button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(220,38,38,.92);color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.doc-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.doc-list .d{display:flex;align-items:center;gap:8px;border:1px solid var(--gb);border-radius:10px;padding:6px 8px;font-size:12.5px;background:rgba(255,255,255,.8)}
+.doc-list .d img{width:44px;height:56px;object-fit:cover;border-radius:6px}
+.doc-list .d a{color:var(--red2)}
+.doc-list .d button{width:28px;height:28px;border-radius:8px;color:var(--red2);font-size:16px}
+.rv dd{font-weight:600;overflow-wrap:anywhere}
+html.locked,html.locked body{overflow:hidden}
+@media (max-width:900px){
+ .row2,.mode-pick{grid-template-columns:minmax(0,1fr)}
+ .field input:not([type=radio]):not([type=checkbox]),.field textarea,.facts-grid input,.extra-row input,.dlg textarea,#bidderSearch,#dutySearch{font-size:16px}
+ .dkpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pending-top{bottom:16px}
+ .reg-alert{top:12px;right:12px}
+ .ea .btn{flex:1 1 auto}
+ .panel-acts{margin-left:0}
+ .prog button{font-size:11px}
+}
+@media (max-width:440px){.prog button{font-size:0;gap:0}.prog button.now{font-size:11px;gap:5px}}
+@media (max-width:360px){.dkpi .stat small{white-space:normal}}
+.dd-m a{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;border-radius:9px;font-weight:500;white-space:nowrap}
+.dd-m a:hover{background:rgba(20,24,42,.06)}
+.det{overflow:visible}
+.det-h .ph{object-fit:cover}
+.entries .sec-h .c b{color:var(--amber);font-weight:600}
+@media (max-width:900px){.dd-m a{min-height:44px}.det-h .ph{border-radius:var(--r) var(--r) 0 0}}
+@media (max-width:900px){.prog button{min-height:44px;justify-content:center}.ra-x{width:44px;height:44px}}
+.tbl .who small a{white-space:nowrap}
+@media (max-width:440px){.dlg .acts{flex-direction:column-reverse}.dlg .acts .btn{width:100%}}
+@media (max-width:360px){.steps{gap:6px}.step{font-size:10.5px}}
+@media (max-width:900px){.entries .tbl tr{display:grid;grid-template-columns:minmax(0,1fr)}.entries .tbl td{border-bottom:0;padding-bottom:4px}.entries .tbl tr{border-bottom:1px solid var(--line);padding-bottom:8px}.entries .tbl td.r{text-align:left;white-space:normal}.entries .ea{justify-content:flex-start}}
 
-  .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px; }
-  .card h3 { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:16px; }
-  .field { margin-bottom:14px; }
-  .field label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; display:block; margin-bottom:6px; }
-  .field input, .field textarea { width:100%; padding:10px 13px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:var(--bg-alt); outline:none; font-family:'Inter',sans-serif; }
-  .field input:focus, .field textarea:focus { border-color:var(--navy); background:#fff; }
-  .field input.mono { font-family:'JetBrains Mono',monospace; }
-  .row2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
-  .sec-toggles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:6px 14px; padding:10px 12px; border:1px solid var(--line,#e5e7eb); border-radius:8px; }
-  .sec-t { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer; margin:0; }
-  .sec-t input { width:16px; height:16px; margin:0; }
-  .row3 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:12px; }
-  .hint { font-size:11px; color:var(--muted); margin-top:4px; }
-
-  .btn { background:var(--red); color:#fff; border:none; border-radius:9px; padding:13px 22px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
-  .btn:hover { background:var(--red-dark); }
-  .btn-sm { padding:7px 14px; font-size:12px; border-radius:7px; }
-  .btn-ghost { background:#fff; color:var(--ink); border:1px solid var(--border); }
-  .btn-ghost:hover { border-color:var(--navy); }
-
-  .extra-row { display:flex; gap:8px; margin-bottom:8px; }
-  .extra-row input:first-child { flex:2; } .extra-row input:last-of-type { flex:1; }
-  .extra-row button { background:none; border:none; color:var(--muted); cursor:pointer; font-size:18px; }
-  .extra-row button:hover { color:var(--red); }
-
-  .auction-item { border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
-  .auction-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-  .auction-name { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; }
-  .auction-meta { font-size:12px; color:var(--muted); margin-top:2px; }
-  .badge { font-size:10px; font-weight:700; padding:3px 9px; border-radius:12px; text-transform:uppercase; letter-spacing:0.5px; }
-  .badge.live { background:rgba(22,163,74,0.1); color:var(--green); }
-  .badge.closed { background:var(--bg-alt); color:var(--muted); }
-  [hidden] { display:none !important; }
-  .create-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
-  .create-card { border:2px solid var(--red); }
-  .badge.unv { background:rgba(200,162,60,0.16); color:#7A5D12; }
-  .bids-table tr.unverified { background:rgba(200,162,60,0.06); }
-  .bids-table tr.unverified .amt { color:#7A5D12; }
-  .offer-list { margin-top:6px; font-size:12px; color:var(--ink); }
-  .offer-list span { display:inline-block; margin:3px 6px 0 0; padding:3px 8px; border-radius:6px; background:rgba(200,162,60,0.12); font-family:'JetBrains Mono',monospace; font-size:11.5px; }
-  .auction-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .link-box { background:var(--bg-alt); border:1px solid var(--border); border-radius:7px; padding:8px 12px; font-family:'JetBrains Mono',monospace; font-size:11px; flex:1; min-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-
-  .bids-table { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
-  .bids-table th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); padding:8px; border-bottom:2px solid var(--navy); }
-  .bids-table td { padding:9px 8px; border-bottom:1px solid var(--border); }
-  .bids-table .amt { font-family:'JetBrains Mono',monospace; font-weight:700; }
-  .bids-table .top-bid { background:rgba(22,163,74,0.05); }
-  .bids-table .top-bid .amt { color:var(--green); }
-  .bids-empty { color:var(--muted); font-size:12px; padding:12px 8px; }
-
-  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:13px 24px; border-radius:10px; font-size:13px; font-weight:500; opacity:0; pointer-events:none; transition:opacity 0.3s; z-index:200; max-width:90vw; text-align:center; }
-  .live-stat { font-size:11px; font-weight:600; color:var(--green); letter-spacing:0.3px; text-transform:none; margin-left:10px; font-family:'Inter',sans-serif; }
-  .live-stat.off { color:var(--muted); }
-  a.btn { display:inline-block; text-decoration:none; }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
-  .tab { padding:7px 14px; border-radius:20px; border:1px solid var(--border); background:#fff; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:12px; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer; color:var(--muted); }
-  .tab.active { background:var(--navy); border-color:var(--navy); color:#fff; }
-  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
-  .stat-box { background:var(--bg-alt); border-radius:10px; padding:12px; text-align:center; }
-  .stat-box b { display:block; font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1px; line-height:1.1; }
-  .stat-box span { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
-  .bidder-row { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
-  .duty-card > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; min-height:36px; }
-  .duty-card > summary::-webkit-details-marker { display:none; }
-  .duty-chev { font-size:16px; color:var(--muted); transition:transform .2s; }
-  .duty-card[open] .duty-chev { transform:rotate(180deg); }
-  .duty-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
-  .duty-kpis .stat-box small { display:block; font-size:11px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .duty-chips { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; margin-bottom:10px; }
-  .duty-chips .tab { white-space:nowrap; flex:none; text-transform:none; font-family:'Inter',sans-serif; font-weight:600; letter-spacing:0; }
-  .duty-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto; gap:12px; align-items:center; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:8px; }
-  .duty-row .ph { font-family:'JetBrains Mono',monospace; font-size:13px; white-space:nowrap; }
-  .duty-row .fl { font-size:17px; margin-right:6px; vertical-align:-2px; }
-  .duty-row .car { font-size:13px; min-width:0; } .duty-row .car small { display:block; color:var(--muted); font-size:12px; }
-  .duty-new { background:rgba(230,0,18,0.1); color:var(--red); font-size:10.5px; font-weight:700; border-radius:5px; padding:2px 6px; margin-left:6px; }
-  .src-duty { background:#E0F2FE; color:#075985; }
-  @media (max-width:600px) { .duty-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .duty-row { grid-template-columns:minmax(0,1fr) auto; } .duty-row .car { grid-column:1 / -1; grid-row:2; } }
-  .entries { margin-top:14px; border-top:1px dashed var(--border); padding-top:12px; }
-  .entries-head { font-size:13px; font-weight:600; margin-bottom:8px; }
-  .refund-note { font-size:12.5px; background:rgba(200,162,60,0.12); color:#7A5D12; border-radius:8px; padding:8px 12px; margin-bottom:8px; }
-  .entry-btns { white-space:nowrap; } .entry-btns .btn { margin:2px 4px 2px 0; }
-  .code-tag { font-family:'JetBrains Mono',monospace; font-weight:700; background:var(--bg-alt); padding:3px 8px; border-radius:6px; }
-  .tbl-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:14px; }
-  .tbl-wrap .bids-table { margin-top:0; min-width:520px; }
-  @media (max-width:600px) { .app { padding:16px 12px 48px; } .row2, .row3 { grid-template-columns:minmax(0,1fr); } .card { padding:16px; } .link-box { min-width:0; flex-basis:100%; } .auction-actions .btn { flex:1; } }
-  .toast.show { opacity:1; }
-  .reg-alert { position:fixed; top:78px; right:16px; z-index:210; width:min(440px, calc(100vw - 32px)); background:#fff; border:2px solid var(--red); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,0.25); padding:14px 16px; animation:raIn .35s ease-out; }
-  @keyframes raIn { from { transform:translateY(-16px); opacity:0; } to { transform:none; opacity:1; } }
-  .ra-head { display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--red); font-size:14px; margin-bottom:8px; }
-  .ra-x { border:none; background:none; font-size:22px; line-height:1; cursor:pointer; color:var(--muted); }
-  .ra-row { border-top:1px solid var(--border); padding:10px 0 4px; }
-  .ra-name { font-weight:700; font-size:15px; } .ra-sub { font-size:12px; color:var(--muted); margin-top:2px; }
-  .ra-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
-  .pending-top { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:205; background:var(--red); color:#fff; border:none; border-radius:20px; padding:8px 16px; font-weight:700; font-size:13px; cursor:pointer; box-shadow:0 6px 18px rgba(230,0,18,0.35); }
-  @media (max-width:700px) { .pending-top { top:auto; bottom:16px; } }
 </style>
 </head>
 <body>
 
 <!-- LOGIN -->
 <div class="gate" id="gate">
-  <div class="gate-box">
-    <div class="gate-mark">KG</div>
-    <div class="gate-title bebas">Auction Manager</div>
+  <div class="gate-box card">
+    <div class="mark">KG</div>
+    <div class="gate-title">Auction Manager</div>
     <div class="gate-sub">Staff login required</div>
-    <input type="email" id="email" placeholder="Email" autocomplete="username">
-    <input type="password" id="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-    <button onclick="login()">Sign In</button>
+    <input type="email" id="email" placeholder="Email" autocomplete="username" aria-label="Email">
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" aria-label="Password" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn p" onclick="login()">Sign in</button>
     <div class="gate-err" id="gateErr"></div>
   </div>
 </div>
 
+<div class="scrim" id="scrim" onclick="navOpen(false)"></div>
 <div class="app" id="app">
-<div class="reg-alert" id="regAlert" role="alert" hidden></div>
-<button type="button" class="pending-top" id="pendingTop" onclick="reviewPending()" hidden></button>
-  <div class="top">
-    <div class="brand">
-      <div class="brand-mark">KG</div>
-      <div><div class="brand-t">Auction Manager</div><div class="brand-s">Staff Only · Private Bidder Data</div></div>
+  <aside class="side" id="side" aria-label="Main menu">
+    <div class="brand"><div class="mark">KG</div><div><b>Auction Manager</b><small>Staff only · private bidder data</small></div></div>
+    <button class="btn k" id="newAuctionBtn" onclick="openCreate()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New listing</button>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <button class="lnk" onclick="alertsDrawer()"><span data-ic="bell"></span>Alerts<span class="n hot" id="nAlerts"></span></button>
+      <button class="lnk" id="soundBtn" onclick="toggleSound()">Sound on</button>
+      <button class="lnk" id="notifBtn" onclick="enableDesktopAlerts()" hidden><span data-ic="bell"></span>Turn on desktop alerts</button>
+      <button class="lnk" onclick="loadAuctions()"><span data-ic="refund"></span>Refresh now</button>
+      <button class="lnk" onclick="logout()"><span data-ic="out"></span>Sign out</button>
+      <div class="livedot"><span id="liveStat" class="live-stat off">● Connecting…</span></div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button class="btn btn-sm" id="newAuctionBtn" onclick="openCreate()">+ New Auction</button>
-      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
-    </div>
-  </div>
+  </aside>
 
-  <!-- CREATE / EDIT AUCTION (opens from the "+ New Auction" button) -->
-  <div class="card create-card" id="createCard" hidden>
-    <div class="create-head"><h3 id="formTitle" style="margin:0">Create New Auction</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeCreate()">Close</button></div>
-    <input type="hidden" id="editId">
-    <div class="field">
-      <label>Auction type</label>
-      <div class="mode-pick">
-        <label><input type="radio" name="aMode" value="offer" checked onchange="syncMode()"> <span><strong>Offer Auction</strong><br><small>For ordinary buyers. Runs over days, no deposit to bid, full listing, public comments. A bid in the last 2 minutes adds 2 minutes. Winner pays a booking fee on WhatsApp.</small></span></label>
-        <label><input type="radio" name="aMode" value="live" onchange="syncMode()"> <span><strong>Live Auction</strong><br><small>Fast bidding for traders. RM 500 deposit per car, fixed end time.</small></span></label>
-      </div>
+  <main class="main" id="main">
+    <div class="top">
+      <button class="btn ic ghost only-ph" aria-label="Open menu" onclick="navOpen(true)"><span data-ic="menu"></span></button>
+      <h1 id="pageTitle">Overview<span id="pageSub">Loading…</span></h1>
+      <button class="sbtn hide-ph" onclick="palette()"><span data-ic="search"></span>Search<kbd>⌘K</kbd></button>
+      <button class="btn ic ghost only-ph" aria-label="Search" onclick="palette()"><span data-ic="search"></span></button>
+      <button class="btn ic ghost only-ph" aria-label="Alerts" onclick="alertsDrawer()"><span data-ic="bell"></span></button>
+      <span id="topRight"></span>
     </div>
-    <div class="field">
-      <label>Car Name</label>
-      <input type="text" id="carName" placeholder="e.g. Toyota Alphard Executive Lounge">
-    </div>
-    <div class="row2">
-      <div class="field"><label>Year</label><input type="text" id="year" placeholder="2023"></div>
-      <div class="field"><label>Specs</label><input type="text" id="specs" placeholder="Grade 5.0 · 8,200km · 2.5L"></div>
-    </div>
-    <div class="field">
-      <label>Photos</label>
-      <div id="dropZone" style="border:2px dashed var(--border); border-radius:10px; padding:24px; text-align:center; cursor:pointer; background:var(--bg-alt); transition:all 0.15s;">
-        <input type="file" id="photoInput" accept="image/*" multiple style="display:none;">
-        <div style="font-size:13px; color:var(--muted);">📷 Tap to add photos, or drag &amp; drop here</div>
-        <div style="font-size:11px; color:var(--muted); margin-top:4px;">Photos upload automatically</div>
-      </div>
-      <div id="photoPreview" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
-      <div class="hint" id="uploadStatus"></div>
-    </div>
-    <div class="field"><label>Starting Price (RM, duty-paid)</label><input type="number" class="mono" id="startPrice" placeholder="0"><div class="hint">The base price bidding starts from. Import duty and AP are already included.</div></div>
-    <div class="field"><label>🔒 Minimum Selling Price (RM, hidden)</label><input type="number" class="mono" id="reservePrice" placeholder="Optional"><div class="hint">Never shown to the public. If bidding ends below this price the auction is marked <strong>Not sold</strong> and buyers see "Not sold, make an offer on WhatsApp". Leave empty to sell to the highest bid.</div></div>
-    <div class="field">
-      <label>Additional Charges (optional)</label>
-      <div id="extraLines"></div>
-      <button class="btn btn-ghost btn-sm" onclick="addExtraLine()">+ Add Line</button>
-      <div class="hint">Only for charges paid on top of an accepted offer, such as an admin fee or ownership transfer. Leave empty if none.</div>
-    </div>
-    <div class="field">
-      <label>Bidding Starts (registration window until then)</label>
-      <input type="datetime-local" id="startsAt">
-      <div class="hint" id="startsHint">Before this time the page shows a "Bidding opens in…" countdown and people can only register and pay the RM 500 deposit. Bids are refused until it starts. Leave empty to open bidding immediately.</div>
-    </div>
-    <div class="field">
-      <label>Bidding Ends</label>
-      <input type="datetime-local" id="deadline">
-      <div class="hint" id="deadlineHint">When the countdown hits zero, bidding closes automatically. No extensions.</div>
-    </div>
-    <div class="field">
-      <label>Description / Specs</label>
-      <textarea id="description" rows="6" placeholder="Intro lines first (Exterior: Red, Mileage: 25,000 KM, Grade 4.5B), then each spec after a • bullet"></textarea>
-      <div class="hint" id="descHint">Start each spec with • so it shows as its own line in the Vehicle Details on the auction page.</div>
-    </div>
-    <div id="offerFields" hidden>
-      <h4 class="ofh">Offer Auction listing</h4>
-      <div class="field"><label>Headline (one line under the title)</label><input type="text" id="ofHeadline" maxlength="140" placeholder="e.g. 35k km, 1 owner in Japan, Grade 4.5, unmodified"></div>
-      <div class="row2">
-        <div class="field"><label>Booking fee (RM)</label><input type="number" class="mono" id="ofFee" value="1000"><div class="hint">Paid by the winner on WhatsApp within 24 hours. Not refunded.</div></div>
-        <div class="field"><label>Video link (YouTube or .mp4)</label><input type="url" id="ofVideo" placeholder="https://youtu.be/..."><div class="hint">Cold start and walk-around.</div></div>
-      </div>
-      <label class="sublabel">Quick facts</label>
-      <div class="facts-grid">
-        <input id="fx_make" placeholder="Make"><input id="fx_model" placeholder="Model"><input id="fx_mileage" placeholder="Mileage, e.g. 35,200 km">
-        <input id="fx_chassis" placeholder="Chassis number"><input id="fx_engine" placeholder="Engine"><input id="fx_transmission" placeholder="Transmission">
-        <input id="fx_drivetrain" placeholder="Drivetrain"><input id="fx_body" placeholder="Body style"><input id="fx_exterior" placeholder="Exterior colour">
-        <input id="fx_interior" placeholder="Interior"><input id="fx_grade" placeholder="Auction grade, e.g. 4.5 / B"><input id="fx_registration" placeholder="Registration (e.g. Unregistered)">
-        <input id="fx_location" placeholder="Location (e.g. Kuala Lumpur)">
-      </div>
-      <div class="field">
-        <label>Sections shown on the car page</label>
-        <div class="sec-toggles" id="secToggles"></div>
-        <div class="hint">Untick a section to hide it for this car. A section with nothing filled in is hidden anyway.</div>
-      </div>
-      <div class="field"><label>Highlights</label><textarea id="ofHighlights" rows="4" placeholder="A few short paragraphs about the car. One paragraph per line."></textarea></div>
-      <div class="row2">
-        <div class="field"><label>Equipment (one per line)</label><textarea id="ofEquipment" rows="5"></textarea></div>
-        <div class="field"><label>Known flaws (one per line)</label><textarea id="ofFlaws" rows="5" placeholder="Small scratch on rear bumper"></textarea><div class="hint">Add a close-up photo of every flaw in the photos.</div></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label>Service history (one per line)</label><textarea id="ofService" rows="4"></textarea></div>
-        <div class="field"><label>Items included (one per line)</label><textarea id="ofIncluded" rows="4" placeholder="2 keys&#10;Owner's manual"></textarea></div>
-      </div>
-      <div class="field"><label>Ownership and import history</label><textarea id="ofOwnership" rows="3"></textarea></div>
-      <div class="field"><label>Seller notes (one per line)</label><textarea id="ofNotes" rows="3" placeholder="Road tax not included&#10;Loan available through our partner banks"></textarea></div>
-      <div class="field">
-        <label>Original auction sheet (not translated)</label>
-        <input type="file" id="sheetInput" accept="image/*" multiple>
-        <div class="doc-list" id="sheetList"></div>
-        <div class="hint">Upload the original Japanese sheet as clear photos or scans. They are kept at high quality.</div>
-      </div>
-      <div class="field"><label>Kansai inspection checklist (one item per line, "Item: result")</label><textarea id="ofInspection" rows="6" placeholder="Engine: Good&#10;Gearbox: Good&#10;Brakes: 70% pads left&#10;Tyres: 2024, 6 mm&#10;Underbody: No rust"></textarea></div>
-      <div class="field"><label>Mileage proof and chassis check notes</label><textarea id="ofMileageProof" rows="3" placeholder="Mileage confirmed by the auction sheet and the Japanese export certificate.&#10;Chassis number checked against import documents."></textarea></div>
-      <div class="field">
-        <label>Documents (import documents, export certificate, chassis check, mileage records)</label>
-        <div class="row2" style="margin-bottom:6px"><input type="text" id="docLabel" placeholder="Label, e.g. Export certificate"><input type="file" id="docInput" accept="image/*,application/pdf"></div>
-        <div class="doc-list" id="docList"></div>
-        <div class="hint">Cover personal details of previous owners before uploading. Documents are public.</div>
-      </div>
-      <div class="field"><label>Warranty</label><textarea id="ofWarranty" rows="2" placeholder="e.g. 1-year engine and gearbox warranty"></textarea></div>
-      <label class="sublabel">Market price check</label>
-      <div class="facts-grid">
-        <input type="number" id="mk_avg" placeholder="Market average (RM)"><input type="number" id="mk_count" placeholder="Listings compared"><input type="date" id="mk_checked" title="Checked on">
-      </div>
-      <div class="hint">Average asking price of the same year and spec on Carlist, Mudah and dealer sites. When the bid is below it, the car shows "RM X less than market" in red. Leave empty to hide.</div>
-      <div class="field" style="margin-top:10px">
-        <label style="font-weight:500"><input type="checkbox" id="pr_mileage"> Show "Mileage guaranteed or refund"</label>
-        <label style="font-weight:500"><input type="checkbox" id="pr_match"> Show "Price match" (needs a market average)</label>
-        <div class="hint">Tick these only once the promise is written into the Auction Terms.</div>
-      </div>
-      <label class="sublabel">On-the-road costs (estimates, RM)</label>
-      <div class="facts-grid">
-        <input type="number" id="otr_road_tax" placeholder="Road tax"><input type="number" id="otr_insurance" placeholder="Insurance (estimate)"><input type="number" id="otr_transfer" placeholder="Ownership transfer (JPJ)">
-        <input type="number" id="otr_puspakom" placeholder="Puspakom"><input type="number" id="otr_other" placeholder="Other">
-      </div>
-    </div>
-    <div style="display:flex; gap:10px;">
-      <button class="btn" onclick="saveAuction()" id="saveBtn">Create Auction</button>
-      <button class="btn btn-ghost" onclick="closeCreate()" id="cancelBtn" style="display:none;">Cancel Edit</button>
-    </div>
-  </div>
+    <div id="banner"></div>
 
-  <!-- BIDDERS -->
-  <div class="card" id="requestsCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-      <h3 style="margin:0;">Buyer requests <span id="reqBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
-      <div class="tabs"><button class="tab" data-rf="open" onclick="setReqFilter('open')">Open</button><button class="tab" data-rf="all" onclick="setReqFilter('all')">All</button></div>
+    <div id="statsWrap">
+      <div class="sec-h stats-h"><h2>Last 7 days</h2><span class="c">All listings</span></div>
+      <div class="stats" id="weekStats"></div>
     </div>
-    <div class="hint" style="margin-bottom:6px">Viewings, test drives, trade-ins and loan checks from Offer Auction pages.</div>
-    <div id="reqList"><div class="bids-empty">Loading…</div></div>
-  </div>
 
-  <details class="card duty-card" id="dutyCard" ontoggle="dutyToggled(this.open)">
-    <summary><h3 style="margin:0;">Duty calculator sign-ups <span id="dutyBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3><span class="duty-chev" aria-hidden="true">▾</span></summary>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 6px;"><button class="btn btn-ghost btn-sm" onclick="exportDuty()">Export CSV</button><button class="btn btn-ghost btn-sm" onclick="loadDuty(true)">Refresh</button></div>
-    <div class="hint" style="margin-bottom:10px">People who signed up on the duty calculator after their 2 free checks, with the cars they checked. The country comes from the number's country code.</div>
-    <div class="duty-kpis" id="dutyKpis"></div>
-    <div class="duty-chips" id="dutyChips"></div>
-    <div class="field" style="margin-bottom:12px;"><input type="text" id="dutySearch" placeholder="Search name, number or car" oninput="renderDuty()"></div>
-    <div id="dutyList"><div class="bids-empty">Loading…</div></div>
-  </details>
-
-  <div class="card" id="biddersCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-      <h3 style="margin:0;">Bidder accounts <span id="pendingBadge" class="badge" style="display:none;background:rgba(230,0,18,0.1);color:var(--red);margin-left:8px;"></span></h3>
-      <div class="tabs">
-        <button class="tab" data-f="all" onclick="setBidderFilter('all')">All</button>
-        <button class="tab" data-f="active" onclick="setBidderFilter('active')">Active</button>
-        <button class="tab" data-f="blocked" onclick="setBidderFilter('blocked')">Blocked</button>
+    <section class="view-pane" id="v-overview">
+      <div class="ov">
+        <section><div class="sec-h"><h2>To do</h2><span class="c">Most urgent first</span></div><div id="todoList"></div></section>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <section class="card panel"><div class="sec-h"><h2>Live Auction</h2><a class="btn ghost sm" href="#live">See all</a></div><div id="ovLive"></div></section>
+          <section class="card panel"><div class="sec-h"><h2>Offer Auction</h2><a class="btn ghost sm" href="#offer">See all</a></div><div id="ovOffer"></div></section>
+        </div>
       </div>
-    </div>
-    <div class="field" style="margin-bottom:12px;"><input type="text" id="bidderSearch" placeholder="Search name or phone" oninput="renderBidders()"></div>
-    <div id="bidderList"><div class="bids-empty">Loading…</div></div>
-  </div>
+    </section>
 
-  <!-- EXISTING AUCTIONS -->
-  <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-      <h3 style="margin:0;">Auctions &amp; Bids <span id="liveStat" class="live-stat off">● Connecting…</span></h3>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-ghost btn-sm" id="soundBtn" onclick="toggleSound()">🔔 Sound on</button>
-        <button class="btn btn-ghost btn-sm" id="notifBtn" onclick="enableDesktopAlerts()" hidden>Desktop alerts</button>
-        <button class="btn btn-ghost btn-sm" onclick="loadAuctions()">Refresh now</button>
+    <section class="view-pane" id="v-live" hidden>
+      <div class="md" id="mdLive"><div class="list-wrap"><div class="filters" id="fLive"></div><div id="listLive"></div></div><div id="detLive"></div></div>
+    </section>
+
+    <section class="view-pane" id="v-offer" hidden>
+      <div class="md" id="mdOffer"><div class="list-wrap"><div class="filters" id="fOffer"></div><div id="listOffer"></div></div><div id="detOffer"></div></div>
+    </section>
+
+    <section class="view-pane" id="v-bidders" hidden>
+      <div class="card panel" id="biddersCard">
+        <div class="filters">
+          <label class="search"><span data-ic="search"></span><input type="text" id="bidderSearch" placeholder="Search name or phone" aria-label="Search bidders" oninput="renderBidders()"></label>
+          <div class="seg" role="tablist">
+            <button class="tab" data-f="all" onclick="setBidderFilter('all')">All</button>
+            <button class="tab" data-f="active" onclick="setBidderFilter('active')">Active</button>
+            <button class="tab" data-f="blocked" onclick="setBidderFilter('blocked')">Blocked</button>
+          </div>
+          <span id="pendingBadge" class="lbl" style="display:none"></span>
+        </div>
+        <div id="bidderList"><div class="empty">Loading…</div></div>
       </div>
-    </div>
-    <div id="auctionList"><div class="bids-empty">Loading…</div></div>
-  </div>
-  <!-- LAST 7 DAYS -->
-  <div class="card">
-    <h3>Last 7 Days</h3>
-    <div class="stat-row" id="weekStats"><div class="stat-box"><b>–</b><span>Visitors</span></div></div>
-  </div>
+    </section>
 
+    <section class="view-pane" id="v-requests" hidden>
+      <div class="card panel" id="requestsCard">
+        <div class="filters">
+          <div class="seg" role="tablist"><button class="tab" data-rf="open" onclick="setReqFilter('open')">Open</button><button class="tab" data-rf="all" onclick="setReqFilter('all')">All</button></div>
+          <span id="reqBadge" class="cnt" style="display:none"></span>
+        </div>
+        <div class="hint top">Viewings, test drives, trade-ins and loan checks from Offer Auction pages.</div>
+        <div id="reqList"><div class="empty">Loading…</div></div>
+      </div>
+    </section>
+
+    <section class="view-pane" id="v-duty" hidden>
+      <div class="card panel" id="dutyCard">
+        <div class="filters">
+          <label class="search"><span data-ic="search"></span><input type="text" id="dutySearch" placeholder="Search name, number or car" aria-label="Search sign-ups" oninput="renderDuty()"></label>
+          <span id="dutyBadge" class="lbl" style="display:none"></span>
+          <div class="panel-acts"><button class="btn sm" onclick="exportDuty()"><span data-ic="dl"></span>Export CSV</button><button class="btn sm" onclick="loadDuty(true)"><span data-ic="refund"></span>Refresh</button></div>
+        </div>
+        <div class="hint top">People who signed up on the duty calculator after their 2 free checks, with the cars they checked. The country comes from the number's country code.</div>
+        <div class="dkpi" id="dutyKpis"></div>
+        <div class="seg" id="dutyChips" style="margin-bottom:12px"></div>
+        <div id="dutyList"><div class="empty">Loading…</div></div>
+      </div>
+    </section>
+  </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="reg-alert" id="regAlert" role="alert" hidden></div>
+<button type="button" class="pending-top" id="pendingTop" onclick="reviewPending()" hidden></button>
+
+<!-- NEW / EDIT LISTING (opens from "New listing") -->
+<div class="ov-bg" id="createBg" hidden></div>
+<div class="drawer form" id="createCard" role="dialog" aria-modal="true" aria-labelledby="formTitle" hidden>
+  <div class="dr-h"><h3 id="formTitle">New listing</h3><button type="button" class="btn ic ghost" aria-label="Close" onclick="requestCloseCreate()"><span data-ic="x"></span></button></div>
+  <div class="prog" id="formProg"></div>
+  <div class="dr-b" id="formBody">
+    <input type="hidden" id="editId">
+    <div class="fstep" data-step="0">
+      <div class="field">
+        <label>Type of listing</label>
+        <div class="mode-pick">
+          <label><input type="radio" name="aMode" value="offer" checked onchange="syncMode()"> <span><strong>Offer Auction</strong><br><small>For ordinary buyers. Runs over days, no deposit to bid, full listing, public comments. A bid in the last 2 minutes adds 2 minutes. Winner pays a booking fee on WhatsApp.</small></span></label>
+          <label><input type="radio" name="aMode" value="live" onchange="syncMode()"> <span><strong>Live Auction</strong><br><small>Fast bidding for traders. RM 500 deposit per car, fixed end time.</small></span></label>
+        </div>
+      </div>
+      <div class="field"><label for="carName">Car name</label><input type="text" id="carName" placeholder="e.g. Toyota Alphard Executive Lounge"></div>
+      <div class="row2">
+        <div class="field"><label for="year">Year</label><input type="text" id="year" placeholder="2023" inputmode="numeric"></div>
+        <div class="field"><label for="specs">Specs</label><input type="text" id="specs" placeholder="Grade 5.0 · 8,200km · 2.5L"></div>
+      </div>
+    </div>
+
+    <div class="fstep" data-step="1">
+      <div class="field">
+        <label>Photos</label>
+        <div id="dropZone" role="button" tabindex="0">
+          <input type="file" id="photoInput" accept="image/*" multiple style="display:none;">
+          <div><span data-ic="img"></span></div>
+          <div style="margin-top:6px"><b style="color:var(--ink)">Tap to add photos</b>, or drag and drop them here</div>
+          <div class="hint">Photos upload straight away. The first photo is the cover.</div>
+        </div>
+        <div id="photoPreview"></div>
+        <div class="hint" id="uploadStatus"></div>
+      </div>
+    </div>
+
+    <div class="fstep" data-step="2">
+      <div class="row2">
+        <div class="field"><label for="startPrice">Starting price (RM, duty-paid)</label><input type="number" class="mono" id="startPrice" placeholder="0" inputmode="numeric"><div class="hint">The base price bidding starts from. Import duty and AP are already included.</div></div>
+        <div class="field"><label for="reservePrice">Minimum selling price (RM, hidden)</label><input type="number" class="mono" id="reservePrice" placeholder="Optional" inputmode="numeric"><div class="hint">Never shown to the public. If bidding ends below it, the car is marked <strong>Not sold</strong> and buyers see "Not sold, make an offer on WhatsApp". Leave it empty to sell to the highest bid.</div></div>
+      </div>
+      <div class="field">
+        <label>Additional charges (optional)</label>
+        <div id="extraLines"></div>
+        <button type="button" class="btn sm" onclick="addExtraLine()"><span data-ic="plus"></span>Add a charge</button>
+        <div class="hint">Only for charges paid on top of an accepted offer, such as an admin fee or ownership transfer. Leave empty if none.</div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="startsAt">Bidding starts</label><input type="datetime-local" id="startsAt"><div class="hint" id="startsHint">Before this time the page shows a "Bidding opens in…" countdown and people can only register and pay the RM 500 deposit. Bids are refused until it starts. Leave empty to open bidding immediately.</div></div>
+        <div class="field"><label for="deadline">Bidding ends</label><input type="datetime-local" id="deadline"><div class="hint" id="deadlineHint">When the countdown hits zero, bidding closes automatically. No extensions.</div></div>
+      </div>
+    </div>
+
+    <div class="fstep" data-step="3">
+      <div class="field">
+        <label for="description">Description and specs</label>
+        <textarea id="description" rows="6" placeholder="Intro lines first (Exterior: Red, Mileage: 25,000 KM, Grade 4.5B), then each spec after a • bullet"></textarea>
+        <div class="hint" id="descHint">Start each spec with • so it shows as its own line in the Vehicle Details on the auction page.</div>
+      </div>
+      <div id="offerFields" hidden>
+        <h4 class="ofh">Offer Auction listing</h4>
+        <div class="field"><label for="ofHeadline">Headline (one line under the title)</label><input type="text" id="ofHeadline" maxlength="140" placeholder="e.g. 35k km, 1 owner in Japan, Grade 4.5, unmodified"></div>
+        <div class="row2">
+          <div class="field"><label for="ofFee">Booking fee (RM)</label><input type="number" class="mono" id="ofFee" value="1000" inputmode="numeric"><div class="hint">Paid by the winner on WhatsApp within 24 hours. Not refunded.</div></div>
+          <div class="field"><label for="ofVideo">Video link (YouTube or .mp4)</label><input type="url" id="ofVideo" placeholder="https://youtu.be/..."><div class="hint">Cold start and walk-around.</div></div>
+        </div>
+        <label class="sublabel">Quick facts</label>
+        <div class="facts-grid">
+          <input id="fx_make" placeholder="Make" aria-label="Make"><input id="fx_model" placeholder="Model" aria-label="Model"><input id="fx_mileage" placeholder="Mileage, e.g. 35,200 km" aria-label="Mileage">
+          <input id="fx_chassis" placeholder="Chassis number" aria-label="Chassis number"><input id="fx_engine" placeholder="Engine" aria-label="Engine"><input id="fx_transmission" placeholder="Transmission" aria-label="Transmission">
+          <input id="fx_drivetrain" placeholder="Drivetrain" aria-label="Drivetrain"><input id="fx_body" placeholder="Body style" aria-label="Body style"><input id="fx_exterior" placeholder="Exterior colour" aria-label="Exterior colour">
+          <input id="fx_interior" placeholder="Interior" aria-label="Interior"><input id="fx_grade" placeholder="Auction grade, e.g. 4.5 / B" aria-label="Auction grade"><input id="fx_registration" placeholder="Registration (e.g. Unregistered)" aria-label="Registration">
+          <input id="fx_location" placeholder="Location (e.g. Kuala Lumpur)" aria-label="Location">
+        </div>
+        <div class="field">
+          <label>Sections shown on the car page</label>
+          <div class="sec-toggles" id="secToggles"></div>
+          <div class="hint">Untick a section to hide it for this car. A section with nothing filled in is hidden anyway.</div>
+        </div>
+        <div class="field"><label for="ofHighlights">Highlights</label><textarea id="ofHighlights" rows="4" placeholder="A few short paragraphs about the car. One paragraph per line."></textarea></div>
+        <div class="row2">
+          <div class="field"><label for="ofEquipment">Equipment (one per line)</label><textarea id="ofEquipment" rows="5"></textarea></div>
+          <div class="field"><label for="ofFlaws">Known flaws (one per line)</label><textarea id="ofFlaws" rows="5" placeholder="Small scratch on rear bumper"></textarea><div class="hint">Add a close-up photo of every flaw in the photos.</div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="ofService">Service history (one per line)</label><textarea id="ofService" rows="4"></textarea></div>
+          <div class="field"><label for="ofIncluded">Items included (one per line)</label><textarea id="ofIncluded" rows="4" placeholder="2 keys&#10;Owner's manual"></textarea></div>
+        </div>
+        <div class="field"><label for="ofOwnership">Ownership and import history</label><textarea id="ofOwnership" rows="3"></textarea></div>
+        <div class="field"><label for="ofNotes">Seller notes (one per line)</label><textarea id="ofNotes" rows="3" placeholder="Road tax not included&#10;Loan available through our partner banks"></textarea></div>
+        <div class="field">
+          <label for="sheetInput">Original auction sheet (not translated)</label>
+          <input type="file" id="sheetInput" accept="image/*" multiple>
+          <div class="doc-list" id="sheetList"></div>
+          <div class="hint">Upload the original Japanese sheet as clear photos or scans. They are kept at high quality.</div>
+        </div>
+        <div class="field"><label for="ofInspection">Kansai inspection checklist (one item per line, "Item: result")</label><textarea id="ofInspection" rows="6" placeholder="Engine: Good&#10;Gearbox: Good&#10;Brakes: 70% pads left&#10;Tyres: 2024, 6 mm&#10;Underbody: No rust"></textarea></div>
+        <div class="field"><label for="ofMileageProof">Mileage proof and chassis check notes</label><textarea id="ofMileageProof" rows="3" placeholder="Mileage confirmed by the auction sheet and the Japanese export certificate.&#10;Chassis number checked against import documents."></textarea></div>
+        <div class="field">
+          <label>Documents (import documents, export certificate, chassis check, mileage records)</label>
+          <div class="row2" style="margin-bottom:6px"><input type="text" id="docLabel" placeholder="Label, e.g. Export certificate" aria-label="Document label"><input type="file" id="docInput" accept="image/*,application/pdf" aria-label="Document file"></div>
+          <div class="doc-list" id="docList"></div>
+          <div class="hint">Cover personal details of previous owners before uploading. Documents are public.</div>
+        </div>
+        <div class="field"><label for="ofWarranty">Warranty</label><textarea id="ofWarranty" rows="2" placeholder="e.g. 1-year engine and gearbox warranty"></textarea></div>
+        <label class="sublabel">Market price check</label>
+        <div class="facts-grid">
+          <input type="number" id="mk_avg" placeholder="Market average (RM)" aria-label="Market average"><input type="number" id="mk_count" placeholder="Listings compared" aria-label="Listings compared"><input type="date" id="mk_checked" title="Checked on" aria-label="Checked on">
+        </div>
+        <div class="hint" style="margin:-6px 0 10px">Average asking price of the same year and spec on Carlist, Mudah and dealer sites. When the bid is below it, the car shows "RM X less than market" in red. Leave empty to hide.</div>
+        <div class="field">
+          <label class="chk"><input type="checkbox" id="pr_mileage"> Show "Mileage guaranteed or refund"</label>
+          <label class="chk"><input type="checkbox" id="pr_match"> Show "Price match" (needs a market average)</label>
+          <div class="hint">Tick these only once the promise is written into the Auction Terms.</div>
+        </div>
+        <label class="sublabel">On-the-road costs (estimates, RM)</label>
+        <div class="facts-grid">
+          <input type="number" id="otr_road_tax" placeholder="Road tax" aria-label="Road tax"><input type="number" id="otr_insurance" placeholder="Insurance (estimate)" aria-label="Insurance"><input type="number" id="otr_transfer" placeholder="Ownership transfer (JPJ)" aria-label="Ownership transfer">
+          <input type="number" id="otr_puspakom" placeholder="Puspakom" aria-label="Puspakom"><input type="number" id="otr_other" placeholder="Other" aria-label="Other costs">
+        </div>
+      </div>
+    </div>
+
+    <div class="fstep" data-step="4"><dl class="rv" id="formReview"></dl><div class="hint" style="margin-top:10px">Check the details, then save. You can edit the listing at any time.</div></div>
+  </div>
+  <div class="dr-f">
+    <span class="lbl" id="formStepLbl"></span>
+    <button type="button" class="btn" id="formBack" onclick="formStep(FORM.step-1)">Back</button>
+    <button type="button" class="btn k" id="formNext" onclick="formNext()">Next</button>
+    <button type="button" class="btn p" onclick="saveAuction()" id="saveBtn">Create listing</button>
+  </div>
+</div>
+
+<div id="layer"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const SUPABASE_URL = 'https://ieqflqzcurwfyxobprro.supabase.co';
@@ -409,7 +744,7 @@ async function checkAuth(){
   catch(error){ const el=document.getElementById('gateErr'); el.textContent=error.message; el.style.display='block'; }
 }
 
-function showApp(){ sb.auth.getSession().then(r=>{ try { window._staffEmail = r.data.session.user.email; } catch(e){} }); document.getElementById('gate').style.display='none'; document.getElementById('app').style.display='block'; renderExtraLines(); loadAuctions().then(()=>{ if(location.hash==='#biddersCard') document.getElementById('biddersCard').scrollIntoView({behavior:'smooth'}); }); initUploader(); startLiveUpdates(); }
+function showApp(){ sb.auth.getSession().then(r=>{ try { window._staffEmail = r.data.session.user.email; } catch(e){} }); document.getElementById('gate').style.display='none'; document.getElementById('app').style.display='grid'; renderExtraLines(); document.getElementById('weekStats').innerHTML=statSkeleton(); route(); renderOverview(); loadAuctions(); initUploader(); startLiveUpdates(); }
 
 // ── EXTRA LINES ──
 function addExtraLine(label='',amount=''){ extraLines.push({label,amount}); renderExtraLines(); }
@@ -419,7 +754,7 @@ function renderExtraLines(){
     <div class="extra-row">
       <input type="text" value="${esc(l.label)}" placeholder="Label e.g. Admin fee" oninput="extraLines[${i}].label=this.value">
       <input type="number" class="mono" value="${esc(l.amount)}" placeholder="RM" oninput="extraLines[${i}].amount=this.value">
-      <button onclick="removeExtraLine(${i})">×</button>
+      <button type="button" onclick="removeExtraLine(${i})" aria-label="Remove this charge">×</button>
     </div>`).join('');
 }
 
@@ -486,12 +821,7 @@ function compressImage(file){
 }
 
 function renderPhotoPreview(){
-  document.getElementById('photoPreview').innerHTML = uploadedPhotos.map((p,i)=>`
-    <div style="position:relative; width:72px; height:56px; border-radius:8px; overflow:hidden; border:1px solid var(--border);">
-      <img src="${esc(p.url)}" style="width:100%; height:100%; object-fit:cover;">
-      <button onclick="removePhoto(${i})" style="position:absolute; top:2px; right:2px; background:rgba(230,0,18,0.9); color:#fff; border:none; border-radius:50%; width:18px; height:18px; font-size:11px; cursor:pointer; line-height:1;">×</button>
-      ${i===0?'<div style="position:absolute; bottom:0; left:0; right:0; background:rgba(17,24,39,0.8); color:#fff; font-size:8px; text-align:center; padding:1px;">COVER</div>':''}
-    </div>`).join('');
+  document.getElementById('photoPreview').innerHTML = uploadedPhotos.map((p,i)=>`<div class="pv"><img src="${esc(p.url)}" alt="">${i===0?'<span>Cover</span>':''}<button type="button" onclick="removePhoto(${i})" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
 }
 function removePhoto(i){ uploadedPhotos.splice(i,1); renderPhotoPreview(); document.getElementById('uploadStatus').textContent = uploadedPhotos.length+' photo(s) ready'; }
 
@@ -636,20 +966,20 @@ async function saveAuction(){
     toast(editId?'Listing updated':'Listing created'); closeCreate(); await loadAuctions();
   } catch(error){
     toast('Save not confirmed: '+(error.message||'Connection problem.')+' Refresh the listing list before retrying.',7000);
-    btn.textContent=editId?'Save Changes':'Create Auction';
+    btn.textContent=editId?'Save changes':'Create listing';
   } finally { savingAuction=false; syncSaveButton(); }
 }
 
-function openCreate(){
-  const c=document.getElementById('createCard'); c.hidden=false; syncMode();
-  document.getElementById('newAuctionBtn').hidden=true;
-  c.scrollIntoView({behavior:'smooth', block:'start'});
+function openCreate(mode){
+  if(typeof mode==='string' && !document.getElementById('editId').value) setFormMode(mode);
+  document.getElementById('createCard').hidden=false; document.getElementById('createBg').hidden=false; document.documentElement.classList.add('locked'); syncMode();
+  FORM.touched=false; formStep(0); navOpen(false);
+  setTimeout(()=>{ const n=document.getElementById('carName'); if(n) n.focus(); },60);
 }
 function closeCreate(){
   if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
   resetForm();
-  document.getElementById('createCard').hidden=true;
-  document.getElementById('newAuctionBtn').hidden=false;
+  document.getElementById('createCard').hidden=true; document.getElementById('createBg').hidden=true; document.documentElement.classList.remove('locked'); FORM.touched=false;
 }
 function resetForm(){
   if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
@@ -661,9 +991,8 @@ function resetForm(){
   extraLines=[]; renderExtraLines();
   uploadedPhotos=[]; renderPhotoPreview(); document.getElementById('uploadStatus').textContent='';
   fillListing({}); setVal('ofFee', 1000); setFormMode('offer');
-  document.getElementById('formTitle').textContent='Create New Auction';
-  document.getElementById('saveBtn').textContent='Create Auction';
-  document.getElementById('cancelBtn').style.display='none';
+  document.getElementById('formTitle').textContent='New listing';
+  document.getElementById('saveBtn').textContent='Create listing';
 }
 
 function editAuction(id){
@@ -684,9 +1013,8 @@ function editAuction(id){
   else { document.getElementById('deadline').value=''; }
   if(a.starts_at){ const d=new Date(a.starts_at); const off=d.getTimezoneOffset(); document.getElementById('startsAt').value=new Date(d.getTime()-off*60000).toISOString().slice(0,16); }
   else { document.getElementById('startsAt').value=''; }
-  document.getElementById('formTitle').textContent='Edit Auction';
-  document.getElementById('saveBtn').textContent='Save Changes';
-  document.getElementById('cancelBtn').style.display='inline-block';
+  document.getElementById('formTitle').textContent='Edit listing';
+  document.getElementById('saveBtn').textContent='Save changes';
   openCreate();
 }
 
@@ -712,8 +1040,11 @@ async function reopenAuction(id){
   return mutateListing(id,()=>sb.from('auctions').update({status:'live'}).eq('id',id),'Listing reopened');
 }
 async function deleteAuction(id){
-  if(!confirm('Permanently delete this listing? This cannot be undone.')) return false;
-  return mutateListing(id,()=>sb.from('auctions').delete().eq('id',id),'Listing deleted');
+  const da=auctionsById[id];
+  if(!await ask({title:'Delete this listing?', rows:[['Car',carOf(da)],['Bids',String((M.bidsBy[id]||[]).length)]], note:'The listing, its bids and its page are removed permanently. This cannot be undone.', ok:'Delete listing', danger:true})) return false;
+  const ok = await mutateListing(id,()=>sb.from('auctions').delete().eq('id',id),'Listing deleted');
+  if(ok && UI.car===id) go(modeOf(da));
+  return ok;
 }
 
 function pageFor(a){ return (a && a.mode==='offer') ? 'offer-car.html' : 'auction-car.html'; }
@@ -724,7 +1055,8 @@ function copyLink(id){
 
 // ── REMOVE A BID (kept in the record: who, when and why) ──
 async function deleteBid(bidId){
-  const reason = prompt('Why are you removing this bid? (for example: fake bid). It stays in the record.');
+  const bb = liveBids.find(x=>x.id===bidId) || {};
+  const reason = await askText({title:'Remove this bid?', rows:[['Bidder',bb.bidder_name||''],['Amount','RM '+rm(bb.amount)],['Car',carOf(auctionsById[bb.auction_id])]], label:'Why are you removing it? It stays in the record.', placeholder:'For example: fake bid', ok:'Remove bid', danger:true});
   if(reason === null) return;
   if(pendingActions.has(bidId)) return;
   pendingActions.add(bidId);
@@ -741,7 +1073,8 @@ async function deleteBid(bidId){
 }
 // Publish one unverified offer without changing the bidder (e.g. an approved bidder who offered without their code).
 async function publishBid(bidId){
-  if(!confirm('Show this offer publicly now? Only do this once you have confirmed the bidder.')) return;
+  const pb = liveBids.find(x=>x.id===bidId) || {};
+  if(!await ask({title:'Show this offer publicly now?', rows:[['Bidder',pb.bidder_name||''],['Amount','RM '+rm(pb.amount)],['Car',carOf(auctionsById[pb.auction_id])]], note:'Only do this once you have confirmed the bidder.', ok:'Make live'})) return;
   if(pendingActions.has(bidId)) return;
   pendingActions.add(bidId);
   try {
@@ -754,7 +1087,7 @@ async function publishBid(bidId){
 }
 function removedHtml(list){
   if(!list.length) return '';
-  return `<details style="margin-top:12px;font-size:12px;color:var(--muted)"><summary style="cursor:pointer">${list.length} removed bid${list.length===1?'':'s'}</summary>${list.map(b=>`<div style="padding:6px 0;border-bottom:1px solid var(--border)">RM ${rm(b.amount)} · ${esc(b.bidder_name)} · ${esc(b.bidder_phone)} · removed ${new Date(b.deleted_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} by ${esc(b.deleted_by||'staff')} (${esc(b.delete_reason||'')})</div>`).join('')}</details>`;
+  return `<details class="removed"><summary>${list.length} removed bid${list.length===1?'':'s'}</summary>${list.map(b=>`<div>RM ${rm(b.amount)} · ${esc(b.bidder_name)} · ${esc(b.bidder_phone)} · removed ${new Date(b.deleted_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} by ${esc(b.deleted_by||'staff')} (${esc(b.delete_reason||'')})</div>`).join('')}</details>`;
 }
 
 // ── BIDDERS: approve, confirm deposit, send code, block ──
@@ -795,7 +1128,7 @@ function showJoinAlert(fresh){
 function joinRowHTML(e){
   const b = bidderById(e.bidder_id), a = auctionsById[e.auction_id];
   return `<div class="ra-row"><div><div class="ra-name">${esc(b.name)} wants to join the ${esc(carOf(a))} auction</div><div class="ra-sub">+${esc(b.phone)} · ${new Date(e.created_at).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</div></div>
-    <div class="ra-btns"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${waLink(b.phone, depositMessageFor(b,a))}">Discuss deposit on WhatsApp</a><button type="button" class="btn btn-sm" onclick="confirmDeposit('${e.id}')" ${pendingActions.has(e.id)?'disabled':''}>Confirm deposit</button></div></div>`;
+    <div class="ra-btns"><a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(b.phone, depositMessageFor(b,a)))}">${ic('wa')}Discuss deposit</a><button type="button" class="btn sm p" onclick="confirmDeposit('${e.id}')" ${pendingActions.has(e.id)?'disabled':''}>Confirm deposit</button></div></div>`;
 }
 function renderRegAlert(){
   const el = document.getElementById('regAlert'); if(!el) return;
@@ -805,7 +1138,7 @@ function renderRegAlert(){
   el.innerHTML = `<div class="ra-head"><strong>${list.length>1?list.length+' join requests':'Join request'}</strong><button type="button" class="ra-x" onclick="dismissRegAlert()" aria-label="Dismiss">×</button></div>` + list.map(joinRowHTML).join('');
 }
 function dismissRegAlert(){ pendingEntries().forEach(e=>joinDismissed.add(e.id)); renderRegAlert(); }
-function reviewPending(){ const e = pendingEntries()[0]; const el = e && document.getElementById('entries-'+e.auction_id); (el || document.getElementById('auctionList')).scrollIntoView({behavior:'smooth', block:'start'}); }
+function reviewPending(){ const e = pendingEntries()[0]; if(!e){ go('overview'); return; } go(modeOf(auctionsById[e.auction_id])+'-'+e.auction_id); setTimeout(()=>{ const el=document.getElementById('entries-'+e.auction_id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); },80); }
 function renderPendingTop(){
   const n = pendingEntries().length;
   const el = document.getElementById('pendingTop');
@@ -842,8 +1175,7 @@ function countryOf(p){ const s = window.KGCountries && KGCountries.split(p); ret
 // checked are read only while it is open.
 function dutyToggled(open){ if(open) loadDuty(true); }
 async function loadDuty(force){
-  const card = document.getElementById('dutyCard');
-  if(card && !card.open){ renderDutyBadge(); return; }
+  if(UI.view!=='duty'){ renderDutyBadge(); renderSide(); return; }
   if(!force && Date.now() - dutyLoadedAt < 60000) return;
   dutyLoadedAt = Date.now();
   try {
@@ -880,32 +1212,33 @@ function renderDuty(){
   const my = counts.MY||0, other = all.length - my;
   const cname = iso => iso && iso!=='?' ? KGCountries.name(iso,'en') : 'Unknown';
   const cflag = iso => iso && iso!=='?' ? KGCountries.flag(iso)+' ' : '';
+  const tile = (l,v,s) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div><small>${s}</small></div>`;
   document.getElementById('dutyKpis').innerHTML =
-    `<div class="stat-box"><b>${all.length}</b><span>Sign-ups</span><small>+${all.filter(p=>new Date(p.b.created_at)>week).length} this week</small></div>`+
-    `<div class="stat-box"><b>${nChecks}</b><span>Cars checked</span><small>${all.length?(nChecks/all.length).toFixed(1):0} per person</small></div>`+
-    `<div class="stat-box"><b>${my}</b><span>🇲🇾 Malaysia</span><small>${all.length?Math.round(my*100/all.length):0}% of sign-ups</small></div>`+
-    `<div class="stat-box"><b>${other}</b><span>Other countries</span><small>${top.filter(c=>c!=='MY').slice(0,3).map(c=>cflag(c)+counts[c]).join(' · ')||'–'}</small></div>`;
+    tile('Sign-ups', all.length, `+${all.filter(p=>new Date(p.b.created_at)>week).length} this week`) +
+    tile('Cars checked', nChecks, `${all.length?(nChecks/all.length).toFixed(1):0} per person`) +
+    tile('🇲🇾 Malaysia', my, `${all.length?Math.round(my*100/all.length):0}% of sign-ups`) +
+    tile('Other countries', other, top.filter(c=>c!=='MY').slice(0,3).map(c=>cflag(c)+counts[c]).join(' · ')||'–');
   document.getElementById('dutyChips').innerHTML = [['all','All · '+all.length]].concat(top.map(c=>[c,cflag(c)+cname(c)+' · '+counts[c]]))
-    .map(([k,l])=>`<button class="tab ${dutyCountry===k?'active':''}" onclick="setDutyCountry('${k}')">${esc(l)}</button>`).join('');
-  if(dutyError && !dutyChecks){ box.innerHTML = `<div class="bids-empty">${esc(dutyError)}</div>`; return; }
+    .map(([k,l])=>`<button class="${dutyCountry===k?'on':''}" aria-selected="${dutyCountry===k}" onclick="setDutyCountry('${k}')">${esc(l)}</button>`).join('');
+  const errBanner = dutyError ? `<div class="banner">${ic('alert')}<span>${esc(dutyError)}</span><button class="btn sm" onclick="loadDuty(true)">Try again</button></div>` : '';
+  if(dutyError && !dutyChecks){ box.innerHTML = errBanner; renderSide(); return; }
   const q = ((document.getElementById('dutySearch')||{}).value||'').trim().toLowerCase(), dig = q.replace(/\D/g,'');
   let list = all.filter(p=>dutyCountry==='all' || (p.iso||'?')===dutyCountry);
   if(q) list = list.filter(p=>(p.b.name||'').toLowerCase().includes(q) || (dig && (p.b.phone||'').includes(dig)) || p.checks.some(c=>(c.car||'').toLowerCase().includes(q)));
   list.sort((a,b)=>new Date(b.b.created_at)-new Date(a.b.created_at));
-  if(!list.length){ box.innerHTML = `<div class="bids-empty">${all.length?'No sign-ups in this list.':'No one has signed up on the duty calculator yet.'}</div>`; return; }
+  if(!list.length){ box.innerHTML = errBanner + `<div class="empty"><b>${all.length?'No sign-ups in this list':'No one has signed up on the duty calculator yet'}</b>${all.length?'Try another country or search.':'People who sign up after their 2 free checks show up here.'}</div>`; renderSide(); return; }
   const day = Date.now() - 864e5;
-  box.innerHTML = (dutyError?`<div class="bids-empty">${esc(dutyError)}</div>`:'') + list.map(p=>{
+  box.innerHTML = errBanner + `${psO('duty')}<table class="tbl"><thead><tr><th>Person</th><th>Last car checked</th><th class="hide-sm">Signed up</th><th></th></tr></thead><tbody>` + list.map(p=>{
     const b = p.b, when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const msg = `Hi ${b.name}, this is Kansai Group. Thanks for using our duty calculator`+(p.last?` for the ${p.last.car}`:'')+`. Can we help you import it?`;
-    return `<div class="duty-row">
-      <div style="min-width:0"><div style="font-weight:600">${esc(b.name)}${new Date(b.created_at)>day?'<span class="duty-new">NEW</span>':''}</div>
-        <div class="ph"><span class="fl">${cflag(p.iso)}</span>${esc(KGCountries.format(b.phone))}</div>
-        <div class="auction-meta" style="margin:2px 0 0">${esc(cname(p.iso))} · signed up ${when}</div></div>
-      <div class="car">${p.last?`Last checked: <b>${esc(p.last.car)}</b><small>${p.last.duty_rm!=null?'Duty RM '+rm(p.last.duty_rm)+' · ':''}${p.checks.length} car${p.checks.length===1?'':'s'} checked</small>`:'<small>No cars saved yet</small>'}</div>
-      <a class="btn btn-sm" style="background:#25D366;border-color:#25D366;color:#fff" href="${waLink(b.phone,msg)}" target="_blank" rel="noopener">WhatsApp</a>
-    </div>`;
-  }).join('');
+    return `<tr><td class="who"><b>${esc(b.name)}${new Date(b.created_at)>day?'<span class="tag red">New</span>':''}</b><small>${cflag(p.iso)}${esc(KGCountries.format(b.phone))}</small></td>
+      <td class="who">${p.last?`<b style="font-weight:500">${esc(p.last.car)}</b><small>${p.last.duty_rm!=null?'Duty RM '+rm(p.last.duty_rm)+' · ':''}${p.checks.length} car${p.checks.length===1?'':'s'} checked</small>`:'<small>No cars saved yet</small>'}</td>
+      <td class="hide-sm lbl">${esc(cname(p.iso))}<br>${when}</td>
+      <td class="r"><a class="btn sm wa" href="${esc(waLink(b.phone,msg))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(b.name)}">${ic('wa')}<span class="hide-ph">WhatsApp</span></a></td></tr>`;
+  }).join('') + `</tbody></table>${psC('duty',list.length,'sign-ups')}`;
+  renderSide();
 }
+
 function exportDuty(){
   const rows = [['Name','WhatsApp','Country','Signed up','Cars checked','Last car','Last duty (RM)']];
   dutyPeople().forEach(p=>rows.push([p.b.name, '+'+p.b.phone, p.iso?KGCountries.name(p.iso,'en'):'', new Date(p.b.created_at).toISOString(), p.checks.length, p.last?p.last.car:'', p.last&&p.last.duty_rm!=null?p.last.duty_rm:'']));
@@ -920,29 +1253,28 @@ function renderBidders(){
   const blocked = bidders.filter(b=>b.status==='blocked').length;
   const pb = document.getElementById('pendingBadge');
   if(pb){ pb.style.display = bidders.length ? '' : 'none'; pb.textContent = bidders.length+' account'+(bidders.length===1?'':'s')+(blocked?' · '+blocked+' blocked':''); }
-  document.querySelectorAll('.tab[data-f]').forEach(t=>t.classList.toggle('active', t.dataset.f===bidderFilter));
+  document.querySelectorAll('.tab[data-f]').forEach(t=>{ t.classList.toggle('on', t.dataset.f===bidderFilter); t.setAttribute('aria-selected', t.dataset.f===bidderFilter); });
   const q = (document.getElementById('bidderSearch')||{}).value || '';
   const qs = q.trim().toLowerCase(), dig = qs.replace(/\D/g,'');
   let list = bidders.filter(b=>bidderFilter==='all' || (bidderFilter==='blocked' ? b.status==='blocked' : b.status!=='blocked'));
-  if(qs) list = list.filter(b=>(b.name||'').toLowerCase().includes(qs) || (dig && (b.phone||'').includes(dig)));
-  if(!list.length){ box.innerHTML = `<div class="bids-empty">${bidders.length?'No bidders in this list.':'No bidders have registered yet.'}</div>`; return; }
-  box.innerHTML = list.map(b=>{
+  if(qs) list = list.filter(b=>(b.name||'').toLowerCase().includes(qs) || (dig && (b.phone||'').includes(dig)) || registrationRef(b).toLowerCase().includes(qs));
+  if(!list.length){
+    box.innerHTML = qs ? `<div class="empty"><b>No bidders match "${esc(q.trim())}"</b>Check the spelling, or search by phone number.<div><button class="btn sm" onclick="document.getElementById('bidderSearch').value='';renderBidders()">Clear search</button></div></div>`
+      : `<div class="empty"><b>${bidders.length?'No bidders in this list':'No bidders have registered yet'}</b>${bidders.length?'Try another filter.':'People who register to bid show up here.'}</div>`;
+    renderSide(); if(typeof UI!=='undefined' && UI.view==='bidders') renderTop(); return;
+  }
+  box.innerHTML = `${psO('bidders')}<table class="tbl"><thead><tr><th>Bidder</th><th class="hide-sm">Status</th><th></th></tr></thead><tbody>` + list.map(b=>{
     const when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const mine = entries.filter(e=>e.bidder_id===b.id);
     const cars = mine.map(e=>{ const a=auctionsById[e.auction_id]; return `<span>${esc(carOf(a))} · ${esc(ENTRY_LABEL[e.status]||e.status)}</span>`; }).join('');
     const busy = pendingActions.has(b.id) ? 'disabled' : '';
-    let btns = `<button class="btn btn-ghost btn-sm" onclick="resetPin('${b.id}')" ${busy}>Reset PIN</button>`;
-    btns += b.status==='blocked'
-      ? `<button class="btn btn-ghost btn-sm" onclick="setBidder('${b.id}',{status:'approved'},'Unblocked')" ${busy}>Unblock</button>`
-      : `<button class="btn btn-ghost btn-sm" onclick="if(confirm('Block ${esc(b.name).replace(/'/g,'')}? They will not be able to join or bid.'))setBidder('${b.id}',{status:'blocked'},'Blocked')" ${busy}>Block</button>`;
-    btns += `<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="removeBidder('${b.id}')" ${busy}>Remove account</button>`;
-    return `<div class="bidder-row"><div>
-        <div style="font-weight:600">${esc(b.name)} ${b.source==='duty'?'<span class="badge src-duty" title="Signed up on the duty calculator">duty calculator</span>':''} ${b.status==='blocked'?'<span class="badge closed">blocked</span>':''} ${b.pin_hash?'':'<span class="badge unv" title="Registered before PINs. They set a PIN by registering again with this number.">no PIN yet</span>'}</div>
-        <div class="auction-meta"><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">${esc(phoneLabel(b.phone))}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</div>
-        ${cars?`<div class="offer-list">${cars}</div>`:''}
-      </div><div class="auction-actions" style="margin:0">${btns}</div></div>`;
-  }).join('');
+    const status = b.status==='blocked' ? '<span class="st bad">Blocked</span>' : b.pin_hash ? '<span class="st ok">Active</span>' : '<span class="st wait" title="Registered before PINs. They set a PIN by registering again with this number.">No PIN yet</span>';
+    return `<tr><td class="who"><b>${esc(b.name)}${b.source==='duty'?'<span class="tag blue" title="Signed up on the duty calculator">Duty calculator</span>':''}</b><small><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener">${esc(phoneLabel(b.phone))}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</small><span class="only-ph" style="margin-top:4px">${status}</span>${cars?`<div class="tags">${cars}</div>`:''}</td><td class="hide-sm">${status}</td>
+      <td class="r"><div class="dd"><button class="btn sm ic" aria-label="Actions for ${esc(b.name)}" aria-haspopup="menu" onclick="ddToggle(this)" ${busy}>${ic('more')}</button><div class="dd-m" role="menu"><a role="menuitem" href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a><button role="menuitem" onclick="resetPin('${b.id}')">${ic('key')}Send PIN reset code…</button>${b.status==='blocked'?`<button role="menuitem" onclick="setBidder('${b.id}',{status:'approved'},'Unblocked')">${ic('check')}Unblock</button>`:`<button role="menuitem" onclick="blockBidder('${b.id}')">${ic('ban')}Block…</button>`}<hr><button role="menuitem" style="color:var(--red2)" onclick="removeBidder('${b.id}')">${ic('trash')}Remove account…</button></div></div></td></tr>`;
+  }).join('') + `</tbody></table>${psC('bidders',list.length,'bidders')}`;
+  renderSide(); if(typeof UI!=='undefined' && UI.view==='bidders') renderTop();
 }
+
 async function setBidder(id,fields,success='Saved'){
   if(pendingActions.has(id)) return false;
   pendingActions.add(id);
@@ -976,30 +1308,30 @@ async function setEntry(id, status, success){
 async function confirmDeposit(id){
   const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id), a = e && auctionsById[e.auction_id];
   if(!e || !b){ toast('Request not found. Refresh the page.'); return; }
-  if(!confirm(`Confirm the RM 500 deposit from ${b.name} (+${b.phone}) for the ${carOf(a)}?\n\nOnly confirm after you have checked the payment, and only if the WhatsApp chat came from +${b.phone}. Their page unlocks bidding on this car straight away, and WhatsApp opens with a message to tell them.`)) return;
+  if(!await ask({title:'Confirm the RM 500 deposit?', rows:[['Bidder',b.name],['WhatsApp','+'+b.phone],['Car',carOf(a)],['Deposit','RM 500']], notes:[`Only confirm after you have checked the payment, and only if the WhatsApp chat came from +${b.phone}.`, 'Their page unlocks bidding on this car straight away, and WhatsApp opens with a message to tell them.'], ok:'Confirm and open WhatsApp'})) return;
   const w = openBlank();
   const ok = await setEntry(id, 'confirmed', `Deposit confirmed. ${b.name} can bid on the ${carOf(a)} now.`);
   if(ok) sendTo(w, waLink(b.phone, confirmMessageFor(b,a)), 'Confirmed. Pop-up blocked, so WhatsApp did not open.');
   else if(w){ try { w.close(); } catch(e){} }
 }
-function undoDeposit(id){ if(confirm('Mark this deposit as not received? This bidder will not be able to bid on this car until you confirm it again.')) setEntry(id, 'pending', 'Deposit set back to pending.'); }
+async function undoDeposit(id){ if(await ask({title:'Mark this deposit as not received?', note:'This bidder will not be able to bid on this car until you confirm it again.', ok:'Not received', danger:true})) setEntry(id, 'pending', 'Deposit set back to pending.'); }
 async function refundDeposit(id){
   const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id), a = e && auctionsById[e.auction_id];
   if(!e || !b) return;
-  if(!confirm(`Mark the RM 500 deposit of ${b.name} for the ${carOf(a)} as refunded?\n\nDo this after you have sent the money back. WhatsApp opens with a message to tell them.`)) return;
+  if(!await ask({title:'Mark the deposit as refunded?', rows:[['Bidder',b.name],['Car',carOf(a)],['Refund','RM 500']], note:'Do this after you have sent the money back. WhatsApp opens with a message to tell them.', ok:'Mark refunded'})) return;
   const w = openBlank();
   const ok = await setEntry(id, 'refunded', `Marked refunded for ${b.name}.`);
   if(ok) sendTo(w, waLink(b.phone, refundMessageFor(b,a)), 'Saved. Pop-up blocked, so WhatsApp did not open.');
   else if(w){ try { w.close(); } catch(e){} }
 }
-function settleWinner(id, status){
+async function settleWinner(id, status){
   const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id);
   const what = status==='applied' ? 'applied to the car price' : 'forfeited (the winner did not complete the purchase)';
-  if(b && confirm(`Mark the deposit of ${b.name} as ${what}?`)) setEntry(id, status, 'Saved.');
+  if(b && await ask({title:`Mark the deposit of ${b.name} as ${status==='applied'?'applied to the car':'forfeited'}?`, note:`The deposit is ${what}.`, ok:status==='applied'?'Applied to car':'Forfeit deposit', danger:status!=='applied'})) setEntry(id, status, 'Saved.');
 }
 async function removeEntry(id){
   const e = entries.find(x=>x.id===id), b = e && bidderById(e.bidder_id);
-  if(!e || !confirm(`Remove ${b?b.name:'this bidder'} from this auction? They can tap Join again.`)) return;
+  if(!e || !await ask({title:`Remove ${b?b.name:'this bidder'} from this auction?`, note:'They can tap Join again.', ok:'Remove', danger:true})) return;
   pendingActions.add(id);
   try {
     const {data,error} = await sb.from('auction_entries').delete().eq('id',id).select('id');
@@ -1009,32 +1341,35 @@ async function removeEntry(id){
   } catch(error){ toast('Not removed: '+(error.message||'Connection problem.'),7000); }
   finally { pendingActions.delete(id); }
 }
-// Joined bidders under each auction. After the end: refunds for everyone but the winner.
+// Joined bidders under each auction, waiting first. After the end: refunds for everyone but the winner.
 function entriesHTML(a, closed, winnerId){
-  const list = entries.filter(e=>e.auction_id===a.id).map(e=>({e, b:bidderById(e.bidder_id)})).filter(x=>x.b);
+  const ORDER = {pending:0, confirmed:1, applied:2, forfeited:3, refunded:4};
+  const list = entries.filter(e=>e.auction_id===a.id).map(e=>({e, b:bidderById(e.bidder_id)})).filter(x=>x.b)
+    .sort((x,y)=>((ORDER[x.e.status]??5)-(ORDER[y.e.status]??5)) || (new Date(x.e.created_at)-new Date(y.e.created_at)));
   const waiting = list.filter(x=>x.e.status==='pending').length, paid = list.filter(x=>x.e.status==='confirmed').length;
   const row = ({e,b})=>{
     const isWinner = closed && b.id===winnerId;
     let btns = '';
-    if(e.status==='pending') btns = `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${waLink(b.phone, depositMessageFor(b,a))}">Discuss deposit on WhatsApp</a>${closed?'':`<button class="btn btn-sm" onclick="confirmDeposit('${e.id}')">Confirm deposit</button>`}<button class="btn btn-ghost btn-sm" onclick="removeEntry('${e.id}')">Remove</button>`;
-    else if(e.status==='confirmed' && !closed) btns = `<button class="btn btn-ghost btn-sm" onclick="undoDeposit('${e.id}')">Deposit not received</button>`;
-    else if(e.status==='confirmed' && isWinner) btns = `<button class="btn btn-sm" onclick="settleWinner('${e.id}','applied')">Applied to car</button><button class="btn btn-ghost btn-sm" onclick="settleWinner('${e.id}','forfeited')">Forfeited</button>`;
-    else if(e.status==='confirmed') btns = `<button class="btn btn-sm" onclick="refundDeposit('${e.id}')">Mark refunded</button>`;
-    const badge = `<span class="badge ${e.status==='confirmed'||e.status==='applied'?'live':e.status==='pending'?'unv':'closed'}">${esc(ENTRY_LABEL[e.status]||e.status)}</span>`;
-    return `<tr><td>${esc(b.name)}${isWinner?' <strong>(winner)</strong>':''}</td><td><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener" style="color:var(--red)">${esc(phoneLabel(b.phone))}</a></td><td>${badge}</td><td style="color:var(--muted);font-size:12px">${new Date(e.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="entry-btns">${btns}</td></tr>`;
+    if(e.status==='pending') btns = `<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(b.phone, depositMessageFor(b,a)))}">${ic('wa')}Discuss deposit</a>${closed?'':`<button class="btn sm p" onclick="confirmDeposit('${e.id}')">Confirm deposit</button>`}<button class="btn sm" onclick="removeEntry('${e.id}')">Remove</button>`;
+    else if(e.status==='confirmed' && !closed) btns = `<button class="btn sm" onclick="undoDeposit('${e.id}')">Deposit not received</button>`;
+    else if(e.status==='confirmed' && isWinner) btns = `<button class="btn sm p" onclick="settleWinner('${e.id}','applied')">Applied to car</button><button class="btn sm" onclick="settleWinner('${e.id}','forfeited')">Forfeited</button>`;
+    else if(e.status==='confirmed') btns = `<button class="btn sm p" onclick="refundDeposit('${e.id}')">Mark refunded</button>`;
+    const cls = e.status==='confirmed'||e.status==='applied' ? 'ok' : e.status==='pending' ? 'wait' : e.status==='forfeited' ? 'bad' : '';
+    return `<tr><td class="who"><b>${esc(b.name)}${isWinner?'<span class="tag" style="background:var(--greenbg);color:var(--green)">Winner</span>':''}</b><small><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener">${esc(phoneLabel(b.phone))}</a> · joined ${new Date(e.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></td>
+      <td class="r"><span class="st ${cls}">${esc(ENTRY_LABEL[e.status]||e.status)}</span>${btns?`<div class="ea">${btns}</div>`:''}</td></tr>`;
   };
   const toRefund = closed ? list.filter(x=>x.e.status==='confirmed' && x.b.id!==winnerId) : [];
   return `<div class="entries" id="entries-${a.id}">
-    <div class="entries-head">Bidders joined: ${list.length}${waiting?` · <strong style="color:#7A5D12">${waiting} waiting for deposit</strong>`:''}${paid?` · ${paid} deposit${paid===1?'':'s'} confirmed`:''}</div>
+    <div class="sec-h"><h2>Bidders and deposits</h2><span class="c">${list.length} joined${waiting?` · <b>${waiting} waiting</b>`:''}${paid?` · ${paid} confirmed`:''}${waiting&&list.length>1?' · waiting first':''}</span></div>
     ${closed && toRefund.length?`<div class="refund-note">Refund deposits: ${toRefund.length} bidder${toRefund.length===1?'':'s'} did not win. Send each RM 500 back, then press Mark refunded.</div>`:''}
-    ${list.length?`<div class="tbl-wrap"><table class="bids-table"><thead><tr><th>Bidder</th><th>Mobile</th><th>Deposit</th><th>Joined</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`:''}
+    ${list.length?`<table class="tbl"><tbody>${list.map(row).join('')}</tbody></table>`:'<div class="lbl">No one has joined yet.</div>'}
   </div>`;
 }
 
 // ── Reset PIN: a 6-digit code the bidder uses with "Forgot PIN?" ──
 async function resetPin(id){
   const b = bidderById(id); if(!b) return;
-  if(!confirm(`Send ${b.name} (+${b.phone}) a PIN reset code?\n\nOnly do this when the request came from +${b.phone} on WhatsApp. WhatsApp opens with the code; it works for 48 hours.`)) return;
+  if(!await ask({title:'Send a PIN reset code?', rows:[['Bidder',b.name],['WhatsApp','+'+b.phone]], notes:[`Only do this when the request came from +${b.phone} on WhatsApp.`, 'WhatsApp opens with the code. It works for 48 hours.'], ok:'Send code'})) return;
   const w = openBlank();
   pendingActions.add(id); renderBidders();
   try {
@@ -1057,7 +1392,7 @@ async function removeBidder(id){
   if(!bidder){ toast('Account not found. Refresh the list first.'); return false; }
   const paid = entries.filter(e=>e.bidder_id===id && e.status==='confirmed').length;
   const depositNote = paid ? `\n\n${paid} deposit${paid===1?' is':'s are'} marked confirmed. Settle any refund before removing this account. This action does not refund money.` : '';
-  if(!confirm(`Remove the account of ${bidder.name} (+${bidder.phone})?\n\nThey will be signed out and this number can register again. Their bids will be removed from live bidding and kept in history. The highest bid may change.${depositNote}`)) return false;
+  if(!await ask({title:'Remove this account?', rows:[['Bidder',bidder.name],['WhatsApp','+'+bidder.phone]], notes:['They will be signed out and this number can register again. Their bids will be removed from live bidding and kept in history. The highest bid may change.', depositNote.trim()], ok:'Remove account', danger:true})) return false;
   pendingActions.add(id); renderBidders();
   try {
     const {data,error}=await sb.rpc('remove_bidder_registration',{p_bidder:id});
@@ -1079,12 +1414,12 @@ async function loadStats(){
   try {
     const [stats, wk] = await Promise.all([ readAll(()=>sb.from('auction_stats').select('*').order('auction_id')), sb.from('auction_week').select('*') ]);
     if(wk.error) throw wk.error;
-    stats.forEach(r=>{ const el = document.getElementById('st-'+r.auction_id); if(el) el.textContent = `Views ${r.views} · Visitors ${r.visitors} · Offer window opened ${r.bid_opens} · Bidders ${r.bidders}`; });
+    stats.forEach(r=>{ statsById[r.auction_id] = r; const el = document.getElementById('st-'+r.auction_id); if(el) el.textContent = statLine(r); });
     const w = (wk.data && wk.data[0]) || {};
-    const box = (n,l)=>`<div class="stat-box"><b>${Number(n||0).toLocaleString('en-MY')}</b><span>${l}</span></div>`;
+    const box = (n,l)=>`<div class="stat card"><div class="l">${l}</div><div class="v">${Number(n||0).toLocaleString('en-MY')}</div></div>`;
     const el = document.getElementById('weekStats');
     if(el) el.innerHTML = box(w.visitors,'Visitors') + box(w.pageviews,'Page views') + box(w.bid_opens,'Bid window opened') + box(w.registrations,'Join requests') + box(w.bids,'Bids placed');
-  } catch(e){ console.error(e); document.getElementById('weekStats').textContent='Statistics unavailable. Retrying on the next refresh.'; }
+  } catch(e){ console.error(e); document.getElementById('weekStats').innerHTML = `<div class="banner" style="flex:1 1 100%;grid-column:1/-1;margin:0">${ic('alert')}<span>Statistics unavailable. Retrying on the next refresh.</span></div>`; }
 }
 
 // ── LOAD + RENDER ──
@@ -1094,6 +1429,9 @@ let lastSig = '', knownBids = null, newBidCount = 0, refreshing = false, liveTim
 let soundOn = (function(){ try { return localStorage.getItem('kgSound') !== 'off'; } catch(e){ return true; } })();
 
 function setLive(ok){
+  if(ok) UI.okAt = new Date();
+  const bn = document.getElementById('banner');
+  if(bn) bn.innerHTML = ok ? '' : `<div class="banner">${ic('alert')}<span>${UI.okAt?`Couldn't refresh. Showing what we had at ${UI.okAt.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}.`:"Couldn't load the auctions. Check the connection."}</span><button class="btn sm" onclick="loadAuctions()">Try again</button></div>`;
   const el = document.getElementById('liveStat'); if(!el) return;
   if(ok){ el.className='live-stat'; el.textContent='● Live · updated '+new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
   else { el.className='live-stat off'; el.textContent='● Reconnecting…'; }
@@ -1105,7 +1443,7 @@ function setTitleBadge(){
   if(newBidCount) parts.push(`${newBidCount} new`);
   document.title = parts.length ? parts.join(' ')+' · Auction Manager' : BASE_TITLE;
 }
-function renderSoundBtn(){ const b=document.getElementById('soundBtn'); if(b) b.textContent = soundOn ? '🔔 Sound on' : '🔕 Sound off'; }
+function renderSoundBtn(){ const b=document.getElementById('soundBtn'); if(b) b.innerHTML = ic('vol') + (soundOn ? 'Sound on' : 'Sound off'); }
 function toggleSound(){ soundOn=!soundOn; try{ localStorage.setItem('kgSound', soundOn?'on':'off'); }catch(e){} renderSoundBtn(); if(soundOn) beep(); }
 let staffAudio = null;
 function staffCtx(){
@@ -1187,26 +1525,30 @@ async function loadOfferData(auctions){
 function reqLabel(k){ return ({viewing:'Viewing', test_drive:'Test drive', trade_in:'Trade-in', loan_check:'Loan check'})[k] || k; }
 function setReqFilter(f){ reqFilter = f; renderRequests(); }
 function renderRequests(){
-  document.querySelectorAll('[data-rf]').forEach(b=>b.classList.toggle('active', b.dataset.rf===reqFilter));
+  document.querySelectorAll('[data-rf]').forEach(b=>{ b.classList.toggle('on', b.dataset.rf===reqFilter); b.setAttribute('aria-selected', b.dataset.rf===reqFilter); });
   const el = document.getElementById('reqList'); if(!el) return;
-  if(!offerReady){ el.innerHTML = '<div class="bids-empty">Offer Auction tables are not available yet. Apply the database update first.</div>'; return; }
+  if(!offerReady){ el.innerHTML = `<div class="banner">${ic('alert')}<span>Offer Auction tables are not available yet. Apply the database update first.</span></div>`; renderOverview(); return; }
   const open = requests.filter(r=>r.status==='new' || r.status==='contacted');
   const badge = document.getElementById('reqBadge'); const n = requests.filter(r=>r.status==='new').length;
   if(badge){ badge.style.display = n ? '' : 'none'; badge.textContent = n + ' new'; }
   const list = reqFilter==='open' ? open : requests;
-  if(!list.length){ el.innerHTML = '<div class="bids-empty">No requests.</div>'; return; }
-  el.innerHTML = list.map(r=>{
+  if(!list.length){ el.innerHTML = `<div class="empty"><b>${reqFilter==='open'?'No open requests':'No requests yet'}</b>Viewing, test drive, trade-in and loan requests from Offer Auction pages show up here.</div>`; renderOverview(); return; }
+  el.innerHTML = `${psO('reqs')}<div class="psl stack">` + list.map(r=>{
     const b = bidderById(r.bidder_id), a = auctionsById[r.auction_id];
     const d = r.details || {};
     const extra = [d.car && ('Car: '+d.car), d.year && ('Year: '+d.year), d.mileage && ('Mileage: '+d.mileage+' km'), d.down_payment && ('Down payment: RM '+d.down_payment), d.employment && ('Employment: '+d.employment), d.note && ('Note: '+d.note)].filter(Boolean).join(' · ');
     const when = r.preferred_at ? ' · Preferred '+new Date(r.preferred_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
     const msg = b ? `Hi ${b.name}, this is Kansai Group about your ${reqLabel(r.kind).toLowerCase()} request for the ${carOf(a)}.` : '';
-    return `<div class="req"><div><strong>${esc(reqLabel(r.kind))}</strong> · ${esc(b ? b.name : 'Unknown')} ${b?`(+${esc(b.phone)})`:''} · ${esc(carOf(a))}${esc(when)}<br><span style="color:var(--muted)">${esc(extra)}</span>
-      <br><span style="color:var(--muted);font-size:12px">${new Date(r.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(r.status)}</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">${b?`<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(b.phone, msg))}" onclick="setReq('${r.id}','contacted')">WhatsApp</a>`:''}
-        ${r.status!=='done'?`<button class="btn btn-ghost btn-sm" onclick="setReq('${r.id}','done')">Done</button>`:''}${r.status==='new'||r.status==='contacted'?`<button class="btn btn-ghost btn-sm" onclick="setReq('${r.id}','cancelled')">Cancel</button>`:''}</div></div>`;
-  }).join('');
+    const btns = (b?`<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(b.phone, msg))}" onclick="setReq('${r.id}','contacted')">${ic('wa')}WhatsApp</a>`:'')
+      + (r.status!=='done'?`<button class="btn sm" onclick="setReq('${r.id}','done')">Done</button>`:'') + (r.status==='new'||r.status==='contacted'?`<button class="btn sm" onclick="setReq('${r.id}','cancelled')">Cancel</button>`:'');
+    const stc = r.status==='new' ? 'wait' : r.status==='done' ? 'ok' : r.status==='cancelled' ? 'bad' : '';
+    return `<div class="nt req"><div class="ico">${ic('msg')}</div><div><div class="nh"><span class="k">${esc(reqLabel(r.kind))}</span><span class="st ${stc}">${esc(r.status)}</span></div>
+      <div class="t">${esc(b ? b.name : 'Unknown')}${b?` · ${esc(phoneLabel(b.phone))}`:''}</div><div class="m">${esc(carOf(a))}${extra?' · '+esc(extra):''}<small>Sent ${new Date(r.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${esc(when)}</small></div>
+      <div class="a">${btns}</div></div></div>`;
+  }).join('') + `</div>${psC('reqs',list.length,'requests')}`;
+  renderOverview();
 }
+
 async function setReq(id, status){
   const r = requests.find(x=>x.id===id); if(!r || (status==='contacted' && r.status!=='new')) return;
   const {error} = await sb.from('auction_requests').update({status, updated_at:new Date().toISOString(), updated_by:staffEmail()}).eq('id', id);
@@ -1217,41 +1559,36 @@ function staffEmail(){ return (window._staffEmail || 'staff'); }
 
 function stageLabel(s){ return ({reserve_talks:'Reserve not met: talking to top bidder', booking_due:'Booking fee due', booking_paid:'Booking fee received', balance_paid:'Balance paid', sold:'Sold and handed over', forfeited:'Forfeited (winner did not pay)', relisted:'Relisted', no_sale:'Not sold'})[s] || s; }
 function offerBoxHTML(a, closed, verified, met){
-  const o = outcomesById[a.id];
-  const fee = Number(a.booking_fee!=null ? a.booking_fee : 1000);
-  // Highest bid per bidder, best first: winner, then runner-up candidates.
-  const best = []; const seen = new Set();
-  verified.slice().sort((x,y)=>(Number(y.amount)-Number(x.amount)) || (new Date(x.created_at)-new Date(y.created_at))).forEach(b=>{ if(b.bidder_id && !seen.has(b.bidder_id)){ seen.add(b.bidder_id); best.push(b); } });
-  const cur = o && o.bidder_id ? bidderById(o.bidder_id) : null;
-  const next = best.find(b=>o && b.bidder_id!==o.bidder_id && (bidderById(b.bidder_id)||{}).status!=='blocked');
+  const s = offerState(a, verified), o = s.o, cur = s.cur, next = s.next, fee = s.fee, best = s.best;
   let out = '';
   if(closed){
     if(!o){
       const w = best[0], wb = w && bidderById(w.bidder_id);
-      out = !w ? `<div class="hint">No bids. Edit the listing to relist it with a new end date.</div>`
-        : `<div>Top bid: <strong>RM ${rm(w.amount)}</strong> by ${esc(wb?wb.name:w.bidder_name)} (+${esc(wb?wb.phone:w.bidder_phone)}) · reserve ${met?'met':'NOT met'}</div>
-           <div class="acts">${met?`<button class="btn btn-sm" onclick="recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})">Confirm winner (booking fee due in 24 h)</button>`:`<button class="btn btn-sm" onclick="setOutcome('${a.id}',{bidder_id:'${w.bidder_id}',amount:${Number(w.amount)},stage:'reserve_talks'})">Start 48 h price talks with top bidder</button><button class="btn btn-ghost btn-sm" onclick="recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})">Accept top bid anyway</button><button class="btn btn-ghost btn-sm" onclick="setOutcome('${a.id}',{stage:'no_sale'})">Not sold</button>`}</div>`;
+      out = !w ? `<div class="lbl">No bids. Edit the listing to relist it with a new end date.</div><div class="acts"><button class="btn sm" onclick="editAuction('${a.id}')">Relist (edit dates)</button></div>`
+        : `<div>Top bid: <strong>RM ${rm(w.amount)}</strong> by ${esc(wb?wb.name:w.bidder_name)} (+${esc(wb?wb.phone:w.bidder_phone)}) · reserve ${met?'met':'<strong style="color:var(--red2)">not met</strong>'}</div>
+           <div class="acts">${met?`<button class="btn sm p" onclick="recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})">Confirm winner (booking fee due in 24 h)</button>`:`<button class="btn sm p" onclick="setOutcome('${a.id}',{bidder_id:'${w.bidder_id}',amount:${Number(w.amount)},stage:'reserve_talks'})">Start 48 h price talks with top bidder</button><button class="btn sm" onclick="recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})">Accept top bid anyway</button><button class="btn sm" onclick="setOutcome('${a.id}',{stage:'no_sale'})">Not sold</button>`}</div>`;
     } else {
       const due = o.booking_due_at ? new Date(o.booking_due_at) : null, late = o.stage==='booking_due' && due && due < new Date();
-      const payMsg = cur ? `Hi ${cur.name}, congratulations, you won the ${carOf(a)} Offer Auction at RM ${rm(o.amount)}. Please pay the RM ${rm(fee)} booking fee within 24 hours. Bank details: [add details]. Please send the receipt here. The booking fee is not refunded. ${carLink(a)}` : '';
-      out = `<div><strong>${esc(stageLabel(o.stage))}</strong>${cur?` · ${esc(cur.name)} (+${esc(cur.phone)})`:''}${o.amount?` · RM ${rm(o.amount)}`:''}${due && o.stage==='booking_due'?` · due ${due.toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${late?' <strong style="color:#B91C1C">LATE</strong>':''}`:''}</div>
+      out = `<div><strong>${esc(stageLabel(o.stage))}</strong>${cur?` · ${esc(cur.name)} (+${esc(cur.phone)})`:''}${o.amount?` · RM ${rm(o.amount)}`:''}${due && o.stage==='booking_due'?` · due ${due.toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${late?' <strong style="color:var(--red2)">LATE</strong>':''}`:''}</div>
         <div class="acts">
-          ${cur && o.stage==='booking_due' ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(cur.phone, payMsg))}">WhatsApp winner</a><button class="btn btn-sm" onclick="setOutcome('${a.id}',{stage:'booking_paid'})">Booking fee received</button><button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="forfeitWinner('${a.id}')">Did not pay: forfeit and block</button>` : ''}
-          ${o.stage==='reserve_talks' && cur ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(cur.phone, 'Hi '+cur.name+', thank you for bidding RM '+rm(o.amount)+' on the '+carOf(a)+'. The reserve was not met. Can we discuss a price?'))}">WhatsApp top bidder</a><button class="btn btn-sm" onclick="recordWinner('${a.id}','${o.bidder_id}',${Number(o.amount)})">Price agreed: confirm winner</button><button class="btn btn-ghost btn-sm" onclick="setOutcome('${a.id}',{stage:'no_sale'})">Not sold</button>` : ''}
-          ${o.stage==='booking_paid' ? `<button class="btn btn-sm" onclick="setOutcome('${a.id}',{stage:'balance_paid'})">Balance paid / loan approved</button>` : ''}
-          ${o.stage==='balance_paid' ? `<button class="btn btn-sm" onclick="setOutcome('${a.id}',{stage:'sold'})">Handed over: sold</button>` : ''}
-          ${o.stage==='forfeited' && next ? `<button class="btn btn-sm" onclick="recordWinner('${a.id}','${next.bidder_id}',${Number(next.amount)})">Offer to runner-up at RM ${rm(next.amount)}</button>` : ''}
-          ${['forfeited','no_sale'].includes(o.stage) ? `<button class="btn btn-ghost btn-sm" onclick="editAuction('${a.id}')">Relist (edit dates)</button>` : ''}
+          ${cur && o.stage==='booking_due' ? `<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(cur.phone, s.payMsg))}">${ic('wa')}WhatsApp winner</a><button class="btn sm p" onclick="setOutcome('${a.id}',{stage:'booking_paid'})">Booking fee received</button><button class="btn sm" style="color:var(--red2)" onclick="forfeitWinner('${a.id}')">Did not pay: forfeit and block</button>` : ''}
+          ${o.stage==='reserve_talks' && cur ? `<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(cur.phone, 'Hi '+cur.name+', thank you for bidding RM '+rm(o.amount)+' on the '+carOf(a)+'. The reserve was not met. Can we discuss a price?'))}">${ic('wa')}WhatsApp top bidder</a><button class="btn sm p" onclick="recordWinner('${a.id}','${o.bidder_id}',${Number(o.amount)})">Price agreed: confirm winner</button><button class="btn sm" onclick="setOutcome('${a.id}',{stage:'no_sale'})">Not sold</button>` : ''}
+          ${o.stage==='booking_paid' ? `<button class="btn sm p" onclick="setOutcome('${a.id}',{stage:'balance_paid'})">Balance paid / loan approved</button>` : ''}
+          ${o.stage==='balance_paid' ? `<button class="btn sm p" onclick="setOutcome('${a.id}',{stage:'sold'})">Handed over: sold</button>` : ''}
+          ${o.stage==='forfeited' && next ? `<button class="btn sm p" onclick="recordWinner('${a.id}','${next.bidder_id}',${Number(next.amount)})">Offer to runner-up at RM ${rm(next.amount)}</button>` : ''}
+          ${['forfeited','no_sale'].includes(o.stage) ? `<button class="btn sm" onclick="editAuction('${a.id}')">Relist (edit dates)</button>` : ''}
         </div>`;
     }
-  } else out = `<div class="hint">Running. When it ends, confirm the winner here.</div>`;
+  } else out = `<div class="lbl">Running. When it ends, confirm the winner here.</div>`;
   const cs = commentsByAuction[a.id] || [];
-  const cHtml = cs.slice(0, 30).map(c=>{ const b = c.bidder_id && bidderById(c.bidder_id);
-    return `<div class="cm${c.hidden?' hid':''}"><span class="who">${c.is_staff?'Kansai':esc(c.author_label)}</span>${b?` · ${esc(b.name)} (+${esc(b.phone)})`:''} · <span style="color:var(--muted)">${new Date(c.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>${c.hidden?' · hidden':''}<br>${esc(c.body)}
-      <div class="acts" style="margin-top:4px"><button class="btn btn-ghost btn-sm" onclick="replyComment('${a.id}','${c.id}')">Reply</button><button class="btn btn-ghost btn-sm" onclick="hideComment('${c.id}',${!c.hidden})">${c.hidden?'Show':'Hide'}</button>${b && b.status!=='blocked'?`<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="blockFromComment('${b.id}')">Block account</button>`:''}</div></div>`; }).join('');
-  return `<div class="off-box"><h5>After the auction</h5>${out}</div>
-    <div class="off-box"><h5>Comments (${cs.length}) <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="replyComment('${a.id}',null)">Post as Kansai</button></h5>${cHtml || '<div class="hint">No comments yet.</div>'}</div>`;
+  const shown = cs.slice(0, 30);
+  const cHtml = shown.map(c=>{ const b = c.bidder_id && bidderById(c.bidder_id);
+    return `<div class="cmt${c.hidden?' hid':''}"><div class="h"><b>${c.is_staff?'Kansai':esc(c.author_label)}</b>${b?` · ${esc(b.name)} (+${esc(b.phone)})`:''} · ${new Date(c.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${c.hidden?' · hidden':''}</div>${esc(c.body)}
+      <div class="acts"><button class="btn sm" onclick="replyComment('${a.id}','${c.id}')">Reply</button><button class="btn sm ghost" onclick="hideComment('${c.id}',${!c.hidden})">${c.hidden?'Show':'Hide'}</button>${b && b.status!=='blocked'?`<button class="btn sm ghost" style="color:var(--red2)" onclick="blockFromComment('${b.id}')">Block account</button>`:''}</div></div>`; }).join('');
+  return `<div class="pane"><div class="sec-h"><h2>After the auction</h2></div><div class="obox">${out}</div></div>
+    <div class="pane"><div class="sec-h"><h2>Comments · ${cs.length}</h2><button class="btn sm" onclick="replyComment('${a.id}',null)">${ic('msg')}Post as Kansai</button></div>${shown.length?`${psO('cm-'+a.id)}<div class="psl">${cHtml}</div>${psC('cm-'+a.id,shown.length,'comments')}`:'<div class="lbl">No comments yet.</div>'}</div>`;
 }
+
 async function setOutcome(auctionId, fields){
   const cur = outcomesById[auctionId] || {};
   const row = Object.assign({auction_id:auctionId, bidder_id:cur.bidder_id||null, amount:cur.amount||null}, fields, {updated_by:staffEmail()});
@@ -1262,7 +1599,7 @@ async function setOutcome(auctionId, fields){
 }
 async function recordWinner(auctionId, bidderId, amount){
   const b = bidderById(bidderId);
-  if(!confirm(`Confirm ${b?b.name:'this bidder'} as the winner at RM ${rm(amount)}? They get a "You won" alert and 24 hours to pay the booking fee.`)) return;
+  if(!await ask({title:'Confirm the winner?', rows:[['Winner',b?b.name:'this bidder'],['Car',carOf(auctionsById[auctionId])],['Winning offer','RM '+rm(amount)]], note:'They get a "You won" alert and 24 hours to pay the booking fee.', ok:'Confirm winner'})) return;
   if(await setOutcome(auctionId, {bidder_id:bidderId, amount, stage:'booking_due', booking_due_at:null, booking_paid_at:null})){
     const a = auctionsById[auctionId], fee = Number(a.booking_fee!=null ? a.booking_fee : 1000);
     if(b) window.open(waLink(b.phone, `Hi ${b.name}, congratulations, you won the ${carOf(a)} Offer Auction at RM ${rm(amount)}. Please pay the RM ${rm(fee)} booking fee within 24 hours. Bank details: [add details]. Please send the receipt here. The booking fee is not refunded. ${carLink(a)}`), '_blank');
@@ -1270,7 +1607,7 @@ async function recordWinner(auctionId, bidderId, amount){
 }
 async function forfeitWinner(auctionId){
   const o = outcomesById[auctionId]; const b = o && bidderById(o.bidder_id);
-  if(!confirm(`Mark that ${b?b.name:'the winner'} did not pay? The booking is forfeited and their account is blocked. You can then offer the car to the runner-up.`)) return;
+  if(!await ask({title:`Mark that ${b?b.name:'the winner'} did not pay?`, note:'The booking is forfeited and their account is blocked. You can then offer the car to the runner-up.', ok:'Forfeit and block', danger:true})) return;
   if(await setOutcome(auctionId, {stage:'forfeited'}) && b) await setBidder(b.id, {status:'blocked'}, 'Winner blocked');
 }
 async function hideComment(id, hide){
@@ -1279,12 +1616,12 @@ async function hideComment(id, hide){
   toast(hide?'Comment hidden':'Comment shown'); loadAuctions();
 }
 async function replyComment(auctionId, parentId){
-  const text = prompt(parentId ? 'Reply as Kansai:' : 'Post a comment as Kansai:'); if(!text || !text.trim()) return;
+  const text = await askText({title:parentId?'Reply as Kansai':'Post a comment as Kansai', label:'Your message (shown publicly on the car page)', ok:parentId?'Post reply':'Post comment'}); if(!text || !text.trim()) return;
   const {error} = await sb.rpc('staff_comment', {p_auction:auctionId, p_body:text.trim(), p_parent:parentId});
   if(error){ toast('Not posted: '+error.message,6000); return; }
   toast('Posted'); loadAuctions();
 }
-function blockFromComment(bidderId){ if(confirm('Block this account? They will not be able to bid or comment.')) setBidder(bidderId, {status:'blocked'}, 'Account blocked'); }
+async function blockFromComment(bidderId){ if(await ask({title:'Block this account?', note:'They will not be able to bid or comment.', ok:'Block', danger:true})) setBidder(bidderId, {status:'blocked'}, 'Account blocked'); }
 
 async function loadAuctions(silent){
   if(refreshing) return;
@@ -1295,8 +1632,7 @@ async function loadAuctions(silent){
 }
 async function loadAuctionsInner(silent){
   const auctions=await readAll(()=>sb.from('auctions').select('*').order('created_at',{ascending:false}).order('id'));
-  const list = document.getElementById('auctionList');
-  if(!auctions.length){ auctionsById={}; knownBids=null; lastSig=''; setLive(true); list.innerHTML=`<div class="bids-empty">No auctions yet. Create one above.</div>`; return; }
+  if(!auctions.length){ auctionsById={}; knownBids=null; lastSig=''; M={auctions:[], bidsBy:{}, removedBy:{}}; setLive(true); renderAll(); return; }
 
 
   // Load all bids (staff can read full details)
@@ -1317,59 +1653,367 @@ async function loadAuctionsInner(silent){
   if(silent && sig===lastSig) return;   // nothing changed: leave the list alone
   lastSig = sig;
 
-  list.innerHTML = auctions.map(a=>{
-    const bids = bidsByAuction[a.id]||[];
-    const closed = a.status==='closed' || (a.deadline && new Date(a.deadline)<new Date());
-    const verified = bids.filter(b=>!isUnverified(b)), unverified = bids.filter(isUnverified);
-    const topPrice = Math.max(Number(a.starting_price)||0, verified.length ? Math.max(...verified.map(b=>Number(b.amount))) : 0);
-    const topUnv = unverified.length ? Math.max(...unverified.map(b=>Number(b.amount))) : 0;
-    const topVerifiedId = verified.length ? verified[0].id : null;
-    const deadlineStr = a.deadline ? new Date(a.deadline).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'No deadline';
-    const upcoming = !closed && a.starts_at && new Date(a.starts_at)>new Date();
-    const reserve = reservesById[a.id];
-    const topBidAmt = verified.length ? Math.max(...verified.map(b=>Number(b.amount))) : 0;
-    const met = topBidAmt>0 && (!reserve || topBidAmt>=reserve);
-    const reserveLine = a.mode==='offer' ? (reserve ? `Reserve RM ${rm(reserve)} (public sees only "Reserve" / "Reserve met") · ${met?'<strong style="color:#166534">met</strong>':`<strong style="color:#B91C1C">not met${topBidAmt?`, RM ${rm(reserve-topBidAmt)} short`:''}</strong>`}` : 'No reserve (public sees "No reserve")') : reserve ? `🔒 Minimum RM ${rm(reserve)} (hidden) · ${met?'<strong style="color:#166534">met</strong>':`<strong style="color:#B91C1C">not met${topBidAmt?`, RM ${rm(reserve-topBidAmt)} short`:''}</strong>`}` : '🔒 No minimum price set';
-    const startsStr = a.starts_at ? new Date(a.starts_at).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
-
-    return `<div class="auction-item">
-      <div class="auction-head">
-        <div>
-          <div class="auction-name">${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</div>
-          <div class="auction-meta">Public price: RM ${rm(topPrice)} · ${verified.length} live bid${verified.length===1?'':'s'}${unverified.length?` · <strong style="color:#7A5D12">${unverified.length} unverified (highest RM ${rm(topUnv)})</strong>`:''} · ${upcoming?`<strong style="color:#7A5D12">Bidding opens ${startsStr}</strong> · `:''}Closes ${deadlineStr}</div>
-          <div class="auction-meta">${reserveLine}</div>
-          <div class="auction-meta" id="st-${a.id}"></div>
-        </div>
-        ${a.mode==='offer'?'<span class="badge" style="background:#FEF3C7;color:#7A5D12;margin-right:6px">Offer Auction</span>':''}<span class="badge ${closed||upcoming?'closed':'live'}"${closed?` style="background:${met?'#DCFCE7;color:#166534':'#FEE2E2;color:#B91C1C'}"`:''}>${closed?(met?'Sold':'Not sold'):upcoming?'Registration':'Live'}</span>
-      </div>
-      <div class="auction-actions">
-        <div class="link-box">${esc(carLink(a))}</div>
-        <button class="btn btn-sm" onclick="copyLink('${a.id}')">Copy Link</button>
-        <button class="btn btn-ghost btn-sm" onclick="editAuction('${a.id}')">Edit</button>
-        ${closed?`<button class="btn btn-ghost btn-sm" onclick="reopenAuction('${a.id}')">Reopen</button>`:`<button class="btn btn-ghost btn-sm" onclick="closeAuction('${a.id}')">Close Now</button>`}
-        <button class="btn btn-ghost btn-sm" onclick="deleteAuction('${a.id}')" style="color:var(--red)">Delete</button>
-      </div>
-      ${bids.length?`
-        <div class="tbl-wrap"><table class="bids-table">
-          <thead><tr><th>Rank</th><th>Bidder Name</th><th>Mobile</th><th>Bid Amount</th><th>Status</th><th>Time</th><th></th></tr></thead>
-          <tbody>
-            ${bids.map((b,i)=>`<tr class="${b.id===topVerifiedId?'top-bid':''}${isUnverified(b)?' unverified':''}">
-              <td>#${i+1}${b.id===topVerifiedId?' 🏆':''}</td>
-              <td>${esc(b.bidder_name)}</td>
-              <td><a href="https://wa.me/${esc((b.bidder_phone||'').replace(/[^0-9]/g,''))}" target="_blank" rel="noopener" style="color:var(--red)">${esc(b.bidder_phone)}</a></td>
-              <td class="amt">RM ${rm(b.amount)}</td>
-              <td>${isUnverified(b)?'<span class="badge unv" title="Shown publicly once you approve this bidder">Unverified</span>':'<span class="badge live">Live</span>'}</td>
-              <td style="color:var(--muted);font-size:12px">${new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
-              <td style="white-space:nowrap">${isUnverified(b)?`<button class="btn btn-ghost btn-sm" onclick="publishBid('${b.id}')" title="Show this offer publicly now">Make live</button>`:''}<button onclick="deleteBid('${b.id}')" title="Delete this bid (e.g. if fake)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 6px;">✕</button></td>
-            </tr>`).join('')}
-          </tbody>
-        </table></div>
-      `:`<div class="bids-empty">No bids yet.</div>`}
-      ${a.mode==='offer' ? offerBoxHTML(a, closed, verified, met) : entriesHTML(a, closed, met && verified.length ? verified[0].bidder_id : null)}
-      ${removedHtml(removedByAuction[a.id]||[])}
-    </div>`;
-  }).join('');
+  M = { auctions, bidsBy: bidsByAuction, removedBy: removedByAuction };
+  renderAll();
 }
+
+
+
+// ══════════════════════════════════════════════════════════════════════
+// VIEW LAYER: sidebar, pages, to do list, car pages, search, alerts and
+// in-page confirm boxes. It only lays out the data loaded above; every
+// button calls the same functions as before.
+// ══════════════════════════════════════════════════════════════════════
+const I={wallet:'<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',gavel:'<path d="m14 13-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/>',tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/>',plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',vol:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',check:'<path d="M20 6 9 17l-5-5"/>',back:'<path d="m15 18-6-6 6-6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',refund:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',arr:'<path d="M7 17 17 7M8 7h9v9"/>',img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3"/>',msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',wa:'<path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2 3.6 4 4.3l1-1.2 2 .9c-.3 1-1.2 1.6-2.2 1.5C10.9 14.7 8.8 12.6 8.5 9.8c0-1 .6-1.9 1.5-2.2l.9 2z"/>',up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>'};
+
+function ic(n){ return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`; }
+function fillIcons(root){ (root||document).querySelectorAll('[data-ic]').forEach(s=>{ s.outerHTML = ic(s.dataset.ic); }); }
+const MIN=6e4, HOUR=36e5, DAY=864e5;
+const UI = { view:'overview', car:null, filter:{live:'all', offer:'all'}, exp:new Set(), anim:null, loaded:false, okAt:null };
+let M = { auctions:[], bidsBy:{}, removedBy:{} };
+let statsById = {};
+const fmtWhen = d => new Date(d).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function ago(d){ const ms=Date.now()-new Date(d).getTime(); if(ms<MIN) return 'just now'; if(ms<HOUR) return Math.floor(ms/MIN)+' min ago'; if(ms<DAY) return Math.floor(ms/HOUR)+' h ago'; return fmtWhen(d); }
+function modeOf(a){ return a && a.mode==='offer' ? 'offer' : 'live'; }
+
+// ── clocks ──
+function fmtLeft(ms,long){ if(ms<0) ms=0; const d=Math.floor(ms/DAY), h=Math.floor(ms%DAY/HOUR), m=Math.floor(ms%HOUR/MIN), s=Math.floor(ms%MIN/1e3);
+  if(d) return `${d}d ${h}h${long?' '+String(m).padStart(2,'0')+'m':''}`; if(h) return `${h}h ${String(m).padStart(2,'0')}m`; return `${m}m ${String(s).padStart(2,'0')}s`; }
+function tick(){ const t=Date.now();
+  document.querySelectorAll('[data-to]').forEach(e=>{ const ms=+e.dataset.to-t; e.textContent=(ms<0 && e.dataset.late ? e.dataset.late : (e.dataset.pre||'')+fmtLeft(ms,e.dataset.long)); e.classList.remove('warn','hot'); const c = e.dataset.u ? (ms<6*HOUR?'hot':'') : ms<5*MIN?'hot':ms<HOUR?'warn':''; if(c) e.classList.add(c); });
+  document.querySelectorAll('[data-since]').forEach(e=>{ const ms=t-+e.dataset.since; e.textContent='waiting '+fmtLeft(ms); e.classList.toggle('warn',ms>HOUR); }); }
+setInterval(tick,1000);
+
+// ── one car, worked out from the loaded data ──
+function carInfo(a){
+  const bids = M.bidsBy[a.id]||[];
+  const closed = a.status==='closed' || (a.deadline && new Date(a.deadline)<new Date());
+  const verified = bids.filter(b=>!isUnverified(b)), unverified = bids.filter(isUnverified);
+  const topBidAmt = verified.length ? Math.max(...verified.map(b=>Number(b.amount))) : 0;
+  const topPrice = Math.max(Number(a.starting_price)||0, topBidAmt);
+  const upcoming = !closed && a.starts_at && new Date(a.starts_at)>new Date();
+  const reserve = reservesById[a.id];
+  const met = topBidAmt>0 && (!reserve || topBidAmt>=reserve);
+  const mode = modeOf(a), o = outcomesById[a.id];
+  const winnerId = mode==='live' && closed && met && verified.length ? verified[0].bidder_id : null;
+  const ents = entries.filter(e=>e.auction_id===a.id && bidderById(e.bidder_id));
+  let st='', stL='', grp='live', now=0;
+  if(mode==='live'){
+    if(upcoming){ st='soon'; stL='Registration'; grp='soon'; now=0; }
+    else if(!closed){ st='live'; stL='Bidding open'; grp='live'; now=1; }
+    else { st=met?'ok':'bad'; stL=met?'Sold':'Not sold'; grp='done'; now = ents.some(e=>e.status==='confirmed'||e.status==='pending') ? 3 : 4; }
+  } else {
+    if(upcoming){ st='soon'; stL='Opens soon'; grp='soon'; now=0; }
+    else if(!closed){ st='live'; stL='Taking offers'; grp='live'; now=0; }
+    else if(!o){ if(verified.length){ st=met?'wait':'bad'; stL=met?'Confirm winner':'Minimum not met'; grp='after'; } else { st=''; stL='Ended, no bids'; grp='done'; } now=1; }
+    else { const m = {booking_due:['wait','Booking fee due','after',2], reserve_talks:['bad','Minimum not met','after',1], booking_paid:['wait','Fee received','after',3], balance_paid:['wait','Balance paid','after',4], sold:['ok','Sold','done',5], forfeited:['bad','Forfeited','after',1], no_sale:['bad','Not sold','done',1], relisted:['','Relisted','done',1]}[o.stage] || ['',stageLabel(o.stage),'after',1];
+      [st,stL,grp,now] = m; }
+  }
+  return {a, mode, bids, closed, verified, unverified, topBidAmt, topPrice, upcoming, reserve, met, winnerId, o, ents, st, stL, grp, now};
+}
+const chip = i => `<span class="st ${i.st}">${esc(i.stL)}</span>`;
+function photo(a, cls){ const p=(a.photos||[])[0]; return p && p.url ? `<img class="${cls||'ph'}" src="${esc(p.url)}" alt="" loading="lazy">` : `<div class="${cls||'ph'} none">${ic('img')}</div>`; }
+function whenHTML(i){ const a=i.a;
+  if(i.upcoming) return `<span class="tm" data-to="${new Date(a.starts_at).getTime()}" data-pre="Opens in "></span>`;
+  if(!i.closed && a.deadline) return `<span class="tm" data-to="${new Date(a.deadline).getTime()}" data-pre="Ends in " data-late="Ending…"></span>`;
+  if(!i.closed) return `<span class="tm">No end date</span>`;
+  return `<span class="tm">${a.deadline && new Date(a.deadline)<new Date() ? 'Ended '+new Date(a.deadline).toLocaleDateString('en-MY',{day:'numeric',month:'short'}) : 'Closed'}</span>`; }
+function meterHTML(i){ if(!i.reserve || !i.topBidAmt) return ''; return `<div class="meter ${i.met?'ok':''}" title="${i.met?'Minimum met':'Below the hidden minimum'}"><i style="width:${Math.min(100,i.topBidAmt/i.reserve*100)}%"></i></div>`; }
+const GRP_ORDER = {live:0, soon:1, after:2, done:3};
+function sortCars(x,y){ return (GRP_ORDER[x.grp]-GRP_ORDER[y.grp]) || ((x.grp==='live'||x.grp==='soon') ? (new Date(x.upcoming?x.a.starts_at:x.a.deadline||8e15) - new Date(y.upcoming?y.a.starts_at:y.a.deadline||8e15)) : (new Date(y.a.deadline||y.a.created_at) - new Date(x.a.deadline||x.a.created_at))); }
+function cars(mode){ return M.auctions.filter(a=>!mode || modeOf(a)===mode).map(carInfo).sort(sortCars); }
+
+// ── buttons used in lists ──
+const B = (label, js, cls, title) => `<button type="button" class="btn sm ${cls||''}" onclick="${js}"${title?` title="${esc(title)}"`:''}>${label}</button>`;
+const WA = (phone, text, label, extra) => `<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(phone, text))}" ${extra||''}>${ic('wa')}${label||'WhatsApp'}</a>`;
+
+// ── to do list, built from deposits, outcomes, refunds and requests ──
+function offerState(a, verified){
+  const o = outcomesById[a.id];
+  const best = []; const seen = new Set();
+  verified.slice().sort((x,y)=>(Number(y.amount)-Number(x.amount)) || (new Date(x.created_at)-new Date(y.created_at))).forEach(b=>{ if(b.bidder_id && !seen.has(b.bidder_id)){ seen.add(b.bidder_id); best.push(b); } });
+  const cur = o && o.bidder_id ? bidderById(o.bidder_id) : null;
+  const next = best.find(b=>o && b.bidder_id!==o.bidder_id && (bidderById(b.bidder_id)||{}).status!=='blocked');
+  const fee = Number(a.booking_fee!=null ? a.booking_fee : 1000);
+  const payMsg = cur && o ? `Hi ${cur.name}, congratulations, you won the ${carOf(a)} Offer Auction at RM ${rm(o.amount)}. Please pay the RM ${rm(fee)} booking fee within 24 hours. Bank details: [add details]. Please send the receipt here. The booking fee is not refunded. ${carLink(a)}` : '';
+  return {o, best, cur, next, fee, payMsg};
+}
+function buildTodos(){
+  const T = [];
+  M.auctions.forEach(a=>{
+    const i = carInfo(a), car = carOf(a);
+    i.ents.filter(e=>e.status==='pending').forEach(e=>{ const b=bidderById(e.bidder_id);
+      if(i.closed) T.push({id:'e-'+e.id, kind:'dep', car:a.id, u:2, k:'Join request, auction ended', t:`${b.name} asked to join the ${car}`, m:`Deposit never confirmed · ${phoneLabel(b.phone)}`, a:[WA(b.phone, depositMessageFor(b,a)), B('Remove', `removeEntry('${e.id}')`)]});
+      else T.push({id:'e-'+e.id, kind:'dep', car:a.id, u:0, k:'Deposit to confirm', t:`${b.name} wants to join the ${car}`, m:`RM 500 deposit · ${phoneLabel(b.phone)}`, since:new Date(e.created_at).getTime(), a:[WA(b.phone, depositMessageFor(b,a), 'Discuss deposit'), B('Confirm deposit', `confirmDeposit('${e.id}')`, 'p')]});
+    });
+    if(i.mode==='live' && i.closed){
+      i.ents.filter(e=>e.status==='confirmed').forEach(e=>{ const b=bidderById(e.bidder_id);
+        if(b.id===i.winnerId) T.push({id:'w-'+e.id, kind:'fee', car:a.id, u:1, k:'Winner\'s deposit', t:`${b.name} won the ${car}`, m:`RM ${rm(i.topBidAmt)} · settle the RM 500 deposit`, a:[B('Applied to car', `settleWinner('${e.id}','applied')`, 'p'), B('Forfeited', `settleWinner('${e.id}','forfeited')`)]});
+        else T.push({id:'r-'+e.id, kind:'ref', car:a.id, u:1, k:'Refund to send', t:`${b.name} did not win the ${car}`, m:`Send the RM 500 back, then mark it refunded · ${phoneLabel(b.phone)}`, a:[B('Mark refunded', `refundDeposit('${e.id}')`, 'p')]});
+      });
+    }
+    if(!i.closed) i.unverified.forEach(b=>T.push({id:'u-'+b.id, kind:'met', car:a.id, u:1, k:'Offer not public yet', t:`RM ${rm(b.amount)} from ${b.bidder_name||'a bidder'} on the ${car}`, m:`Shown publicly once you approve this bidder · ${b.bidder_phone||''}`, a:[B('Make live', `publishBid('${b.id}')`, 'p'), `<a class="btn sm" href="#${i.mode}-${a.id}">Open car</a>`]}));
+    if(i.mode==='offer' && i.closed){
+      const s = offerState(a, i.verified), o = s.o, cur = s.cur;
+      if(!o && s.best.length){ const w=s.best[0], wb=bidderById(w.bidder_id), nm=esc(wb?wb.name:w.bidder_name);
+        T.push({id:'c-'+a.id, kind:i.met?'fee':'met', car:a.id, u:i.met?0:1, k:i.met?'Confirm the winner':'Minimum not met', t:`Top offer RM ${rm(w.amount)} from ${wb?wb.name:w.bidder_name} on the ${car}`, m: i.met ? 'Confirm them as the winner. They get 24 hours to pay the booking fee.' : `RM ${rm(i.reserve - w.amount)} below the minimum`,
+          a: i.met ? [B('Confirm winner', `recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})`, 'p')] : [B('Start 48 h price talks', `setOutcome('${a.id}',{bidder_id:'${w.bidder_id}',amount:${Number(w.amount)},stage:'reserve_talks'})`, 'p'), B('Accept top bid anyway', `recordWinner('${a.id}','${w.bidder_id}',${Number(w.amount)})`), B('Not sold', `setOutcome('${a.id}',{stage:'no_sale'})`)]}); }
+      else if(o && o.stage==='booking_due' && cur){ const due = o.booking_due_at ? new Date(o.booking_due_at).getTime() : null;
+        T.push({id:'f-'+a.id, kind:'fee', car:a.id, u:0, k:'Booking fee', t:`${cur.name} won the ${car}`, m:`RM ${rm(o.amount)} · RM ${rm(s.fee)} booking fee · ${phoneLabel(cur.phone)}`, to:due, late:'LATE', a:[WA(cur.phone, s.payMsg, 'WhatsApp winner'), B('Fee received', `setOutcome('${a.id}',{stage:'booking_paid'})`, 'p'), B('Did not pay', `forfeitWinner('${a.id}')`)]}); }
+      else if(o && o.stage==='reserve_talks' && cur) T.push({id:'t-'+a.id, kind:'met', car:a.id, u:1, k:'Minimum not met', t:`Agree a price with ${cur.name} for the ${car}`, m:`Top offer RM ${rm(o.amount)}${i.reserve?`, RM ${rm(i.reserve-o.amount)} below the minimum`:''} · 48 h talk window`, a:[WA(cur.phone, 'Hi '+cur.name+', thank you for bidding RM '+rm(o.amount)+' on the '+car+'. The reserve was not met. Can we discuss a price?'), B('Price agreed: confirm winner', `recordWinner('${a.id}','${o.bidder_id}',${Number(o.amount)})`, 'p'), B('Not sold', `setOutcome('${a.id}',{stage:'no_sale'})`)]});
+      else if(o && o.stage==='booking_paid') T.push({id:'b-'+a.id, kind:'fee', car:a.id, u:2, k:'Balance', t:`Waiting for the balance on the ${car}`, m:`${cur?cur.name+' · ':''}RM ${rm(o.amount)}`, a:[B('Balance paid / loan approved', `setOutcome('${a.id}',{stage:'balance_paid'})`, 'p')]});
+      else if(o && o.stage==='balance_paid') T.push({id:'h-'+a.id, kind:'ref', car:a.id, u:2, k:'Handover', t:`Hand over the ${car}${cur?' to '+cur.name:''}`, m:`RM ${rm(o.amount)} paid`, a:[B('Handed over: sold', `setOutcome('${a.id}',{stage:'sold'})`, 'p')]});
+      else if(o && o.stage==='forfeited' && s.next){ const nb=bidderById(s.next.bidder_id); T.push({id:'n-'+a.id, kind:'met', car:a.id, u:1, k:'Runner-up', t:`Offer the ${car} to the runner-up`, m:`${nb?nb.name:s.next.bidder_name} · RM ${rm(s.next.amount)}`, a:[B(`Offer at RM ${rm(s.next.amount)}`, `recordWinner('${a.id}','${s.next.bidder_id}',${Number(s.next.amount)})`, 'p'), B('Relist', `editAuction('${a.id}')`)]}); }
+    }
+  });
+  requests.filter(r=>r.status==='new' || r.status==='contacted').forEach(r=>{ const b=bidderById(r.bidder_id), a=auctionsById[r.auction_id];
+    T.push({id:'q-'+r.id, kind:'req', car:r.auction_id, u:2, k:reqLabel(r.kind)+' request'+(r.status==='contacted'?' · contacted':''), t:`${b?b.name:'Unknown'} · ${carOf(a)}`, m:reqDetail(r), a:[...(b?[WA(b.phone, reqMsg(r,b,a), 'WhatsApp', `onclick="setReq('${r.id}','contacted')"`)]:[]), B('Done', `setReq('${r.id}','done')`), B('Cancel', `setReq('${r.id}','cancelled')`)]});
+  });
+  return T;
+}
+function reqDetail(r){ const d=r.details||{}; return [r.preferred_at && ('Wants '+new Date(r.preferred_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})), d.car && ('Car: '+d.car), d.year && ('Year: '+d.year), d.mileage && ('Mileage: '+d.mileage+' km'), d.down_payment && ('Down payment: RM '+d.down_payment), d.employment && ('Employment: '+d.employment), d.note && ('Note: '+d.note)].filter(Boolean).join(' · ') || ('Sent '+fmtWhen(r.created_at)); }
+function reqMsg(r,b,a){ return `Hi ${b.name}, this is Kansai Group about your ${reqLabel(r.kind).toLowerCase()} request for the ${carOf(a)}.`; }
+const KI = {dep:'wallet', fee:'clock', met:'alert', ref:'refund', req:'msg'};
+function todoClock(t){ if(t.to) return `<span class="tm" data-to="${t.to}" data-pre="due in " data-late="${t.late||''}" data-u="1"></span>`; if(t.since) return `<span class="tm" data-since="${t.since}"></span>`; return ''; }
+function notif(t){ return `<div class="nt ${t.kind}"><div class="ico">${ic(KI[t.kind])}</div><div><div class="nh"><span class="k">${esc(t.k)}</span>${todoClock(t)}</div><div class="t">${esc(t.t)}</div><div class="m">${esc(t.m)}</div><div class="a">${t.a.join('')}</div></div></div>`; }
+function stack(list,key){ if(!list.length) return '';
+  if(UI.exp.has(key) || list.length===1) return `<div class="stack ${UI.anim===key?'opening':''}">${list.map(notif).join('')}</div>`;
+  const extra = list.length-1;
+  return `<div class="stack closed" data-stack="${key}" role="button" tabindex="0" aria-label="Show all ${list.length}">${notif(list[0])}<div class="peek p1"></div>${extra>1?'<div class="peek p2"></div>':''}<span class="more">+${extra} more</span></div>`; }
+function groupHead(label,n,key,urgent){ const o=UI.exp.has(key); return `<div class="grp-h"><span class="${urgent?'u':''}">${label} · ${n}</span>${n>1?`<button type="button" data-stack="${key}" aria-expanded="${o}">${o?'Show less':'Show all'}</button>`:''}</div>`; }
+function todoHTML(list){ if(!list.length) return `<div class="empty card"><b>Nothing waiting</b>New deposits, booking fees, refunds and buyer requests show up here.</div>`;
+  return [['Urgent',0],['Today',1],['When you can',2]].map(([g,u])=>{ const L=list.filter(t=>t.u===u); return L.length ? groupHead(g,L.length,'g'+u,u===0)+stack(L,'g'+u) : ''; }).join(''); }
+// Phone-only stacks for long lists (desktop shows everything)
+const psO = (k,keep) => `<div class="ps ${keep?'k3':''} ${UI.exp.has(k)?'':'closed'} ${UI.anim===k?'opening':''}">`;
+const psC = (k,n,what,keep=1) => n>keep ? `<button type="button" class="ps-more" data-stack="${k}" aria-expanded="${UI.exp.has(k)}">${UI.exp.has(k)?'Show less':`+${n-keep} more ${what||''}`}${ic('down')}</button></div>` : '</div>';
+
+// ── sidebar, header, stats ──
+let TODOS = [];
+function renderSide(){
+  const nav = document.getElementById('nav'); if(!nav) return;
+  const n = m => M.auctions.filter(a=>modeOf(a)===m).length;
+  const newReq = requests.filter(r=>r.status==='new').length;
+  const duty = bidders.filter(b=>b.source==='duty').length;
+  const link = (v,i,l,c,hot) => `<a href="#${v}" class="${UI.view===v?'on':''}" ${UI.view===v?'aria-current="page"':''}>${ic(i)}${l}<span class="n ${hot&&c?'hot':''}">${c||c===0&&!hot?c:''}</span></a>`;
+  nav.innerHTML = link('overview','home','Overview',TODOS.length,true) + '<div class="grp">Listings</div>' + link('live','gavel','Live Auction',n('live')) + link('offer','tag','Offer Auction',n('offer'))
+    + '<div class="grp">People</div>' + link('bidders','users','Bidders',bidders.length) + link('requests','msg','Buyer requests',newReq,true) + link('duty','calc','Duty sign-ups',duty);
+  renderAlertCount();
+}
+const TITLES = { overview:['Overview',''], live:['Live Auction','Timed bidding, RM 500 deposit per car'], offer:['Offer Auction','Offers from signed-in buyers, booking fee after the sale'], bidders:['Bidders',''], requests:['Buyer requests','Viewings, test drives, trade-ins and loan checks'], duty:['Duty sign-ups','People who signed up on the duty calculator'] };
+function renderTop(){
+  const [t,s] = TITLES[UI.view];
+  let sub = s;
+  if(UI.view==='overview') sub = new Date().toLocaleDateString('en-MY',{weekday:'long', day:'numeric', month:'short'}) + (UI.loaded ? ` · ${TODOS.length ? TODOS.length+' thing'+(TODOS.length===1?'':'s')+' need you' : 'nothing waiting'}` : ' · loading…');
+  if(UI.view==='bidders'){ const bl=bidders.filter(b=>b.status==='blocked').length; sub = `${bidders.length} account${bidders.length===1?'':'s'}${bl?' · '+bl+' blocked':''}`; }
+  document.getElementById('pageTitle').innerHTML = `${esc(t)}<span>${esc(sub)}</span>`;
+  document.getElementById('topRight').innerHTML = (UI.view==='live'||UI.view==='offer') ? `<button class="btn k hide-ph" onclick="openCreate('${UI.view}')">${ic('plus')}New</button>` : '';
+}
+function statSkeleton(){ return '<div class="card stat"><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:24px;width:45%;margin-top:8px"></div></div>'.repeat(5); }
+
+// ── overview ──
+function renderOverview(){
+  TODOS = buildTodos();
+  const todo = document.getElementById('todoList');
+  if(todo) todo.innerHTML = UI.loaded ? todoHTML(TODOS) : '<div class="nt"><div class="sk" style="width:38px;height:38px"></div><div><div class="sk" style="height:11px;width:30%"></div><div class="sk" style="height:14px;width:70%;margin-top:8px"></div></div></div>'.repeat(3);
+  ['live','offer'].forEach(m=>{
+    const el = document.getElementById(m==='live'?'ovLive':'ovOffer'); if(!el) return;
+    if(!UI.loaded){ el.innerHTML = '<div class="mini"><div class="sk" style="width:56px;height:44px"></div><div class="bd"><div class="sk" style="height:12px;width:80%"></div></div></div>'.repeat(2); return; }
+    const L = cars(m);
+    el.innerHTML = L.length ? `${psO('ov-'+m)}<div class="psl">${L.map(i=>`<a class="mini" href="#${m}-${i.a.id}">${photo(i.a)}<div class="bd"><div class="nm">${esc(i.a.car_name)}</div><div class="sm">${i.topBidAmt?'RM '+rm(i.topBidAmt)+' · ':''}${whenHTML(i)}</div></div>${chip(i)}</a>`).join('')}</div>${psC('ov-'+m, L.length, 'cars')}`
+      : `<div class="lbl">No ${m==='live'?'live auctions':'offer listings'} yet.</div>`;
+  });
+  renderSide(); if(UI.view==='overview') renderTop(); tick();
+}
+
+// ── listings and car pages ──
+function setFilter(mode,k){ UI.filter[mode]=k; renderMode(mode); }
+const FILTERS = { live:[['all','All'],['live','Bidding open'],['soon','Registration'],['done','Ended']], offer:[['all','All'],['live','Taking offers'],['soon','Opens soon'],['after','After sale'],['done','Finished']] };
+function renderMode(mode){
+  const box = document.getElementById(mode==='live'?'listLive':'listOffer'); if(!box) return;
+  const C = mode==='live'?'Live':'Offer';
+  if(!UI.loaded){ box.innerHTML = '<div class="lc card"><div class="sk" style="width:72px;height:60px"></div><div class="bd"><div class="sk" style="height:12px;width:80%"></div><div class="sk" style="height:12px;width:50%;margin-top:8px"></div></div></div>'.repeat(3); return; }
+  const all = cars(mode), f = UI.filter[mode];
+  const sel = UI.view===mode && UI.car ? all.find(i=>i.a.id===UI.car) : null;
+  document.getElementById('f'+C).innerHTML = `<div class="seg" role="tablist">${FILTERS[mode].filter(([k])=>k==='all'||all.some(i=>i.grp===k)).map(([k,l])=>`<button role="tab" aria-selected="${f===k}" class="${f===k?'on':''}" onclick="setFilter('${mode}','${k}')">${l}<span class="k">${k==='all'?all.length:all.filter(i=>i.grp===k).length}</span></button>`).join('')}</div>`;
+  const list = all.filter(i=>f==='all'||i.grp===f);
+  const todoN = id => TODOS.filter(t=>t.car===id).length;
+  box.innerHTML = !all.length ? `<div class="empty card"><b>No ${mode==='live'?'live auctions':'offer listings'} yet</b>Create one and it shows up here.<div><button class="btn k" onclick="openCreate('${mode}')">${ic('plus')}New listing</button></div></div>`
+    : !list.length ? `<div class="empty card"><b>No listings here</b>Try another filter.</div>`
+    : `${psO('list-'+mode)}<div class="list psl">${list.map(i=>`<a class="lc card ${sel&&sel.a.id===i.a.id?'on':''}" href="#${mode}-${i.a.id}">${photo(i.a)}<div class="bd"><div class="nm">${esc(i.a.car_name)}${i.a.year?' · '+esc(i.a.year):''}</div>
+        <div class="row"><span class="px">${i.topBidAmt?'RM '+rm(i.topBidAmt):'No bids yet'}</span>${chip(i)}</div>${meterHTML(i)}
+        <div class="row">${whenHTML(i)}${todoN(i.a.id)?`<span class="todo-n">${todoN(i.a.id)} to do</span>`:''}</div></div></a>`).join('')}</div>${psC('list-'+mode, list.length, 'cars')}`;
+  const det = document.getElementById('det'+C);
+  document.getElementById('md'+C).classList.toggle('has-det', !!(UI.view===mode && UI.car));
+  det.innerHTML = sel ? detailHTML(sel) : (UI.view===mode && UI.car) ? `<section class="det card"><div class="empty pickcar"><b>This listing no longer exists</b>It may have been deleted. <div><a class="btn" href="#${mode}">Back to the list</a></div></div></section>`
+    : all.length ? `<div class="card empty pickcar hide-ph"><b>Pick a car</b>Its bids, bidders and to do list open here.</div>` : '';
+  if(UI.view===mode) renderTop();
+  tick();
+}
+function reserveLine(i){ const r=i.reserve, met=i.met, t=i.topBidAmt;
+  const state = met ? '<strong style="color:var(--green)">met</strong>' : `<strong style="color:var(--red2)">not met${t?`, RM ${rm(r-t)} short`:''}</strong>`;
+  return i.mode==='offer' ? (r ? `Reserve RM ${rm(r)} (public sees only "Reserve" or "Reserve met") · ${state}` : 'No reserve (public sees "No reserve")') : r ? `Minimum RM ${rm(r)} (hidden) · ${state}` : 'No minimum price set'; }
+function statLine(r){ return r ? `Views ${r.views} · Visitors ${r.visitors} · Offer window opened ${r.bid_opens} · Bidders ${r.bidders}` : ''; }
+function detailHTML(i){
+  const a = i.a, live = i.mode==='live';
+  const steps = live ? ['Registration','Bidding','Ended','Deposits settled'] : ['Taking offers','Ended','Booking fee','Balance paid','Handed over'];
+  const td = TODOS.filter(t=>t.car===a.id);
+  const dl = a.deadline ? new Date(a.deadline).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'No deadline';
+  const startsStr = a.starts_at ? new Date(a.starts_at).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+  const minTxt = i.reserve ? (i.met ? `<b class="ok">Minimum met</b>` : i.topBidAmt ? `<b>RM ${rm(i.reserve-i.topBidAmt)} below minimum</b>` : `Minimum RM ${rm(i.reserve)}`) : 'No minimum';
+  const timeK = i.upcoming ? `<div class="lbl">Opens in</div><div class="v" data-to="${new Date(a.starts_at).getTime()}"></div><div class="s">until bidding opens</div>`
+    : !i.closed && a.deadline ? `<div class="lbl">Time left</div><div class="v" data-to="${new Date(a.deadline).getTime()}" data-long="1" data-late="Ending…"></div><div class="s">${live?'closes exactly on time':'a late bid adds 2 minutes'}</div>`
+    : !i.closed ? `<div class="lbl">Time left</div><div class="v">Open</div><div class="s">no end date</div>`
+    : `<div class="lbl">Status</div><div class="v">Ended</div><div class="s">${a.deadline?new Date(a.deadline).toLocaleDateString('en-MY',{day:'numeric',month:'short'}):'closed by staff'}</div>`;
+  const paid = i.ents.filter(e=>e.status==='confirmed'||e.status==='applied').length, waiting = i.ents.filter(e=>e.status==='pending').length;
+  const people = new Set(i.bids.map(b=>b.bidder_id||b.bidder_phone)).size;
+  const topVerifiedId = i.verified.length ? i.verified[0].id : null;
+  const bidRows = i.bids.map((b,n)=>`<tr class="${b.id===topVerifiedId?'lead':''}"><td class="rk" style="color:var(--soft)">${n+1}</td>
+      <td class="who"><b>${esc(b.bidder_name)}${isUnverified(b)?'<span class="tag" title="Shown publicly once you approve this bidder">Unverified</span>':''}</b><small><a href="https://wa.me/${esc(digits(b.bidder_phone))}" target="_blank" rel="noopener">${esc(b.bidder_phone)}</a></small></td>
+      <td class="r amt">RM ${rm(b.amount)}</td><td class="hide-sm lbl">${fmtWhen(b.created_at)}</td>
+      <td class="r">${isUnverified(b)?`<button class="btn sm hide-ph" onclick="publishBid('${b.id}')" title="Show this offer publicly now">Make live</button> `:''}<div class="dd"><button class="btn sm ic" aria-label="Actions for this bid" aria-haspopup="menu" onclick="ddToggle(this)">${ic('more')}</button><div class="dd-m" role="menu">${isUnverified(b)?`<button role="menuitem" class="only-ph" onclick="publishBid('${b.id}')">${ic('check')}Make live</button>`:''}<a role="menuitem" class="ddl" target="_blank" rel="noopener" href="https://wa.me/${esc(digits(b.bidder_phone))}">${ic('wa')}WhatsApp ${esc(String(b.bidder_name||'').split(' ')[0])}</a><hr><button role="menuitem" style="color:var(--red2)" onclick="deleteBid('${b.id}')">${ic('trash')}Remove bid…</button></div></div></td></tr>`).join('');
+  return `<section class="det card view" aria-label="${esc(a.car_name)}">
+    <a class="btn sm back" href="#${i.mode}">${ic('back')}All ${live?'live auctions':'offer listings'}</a>
+    <div class="det-h">${photo(a)}<div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2>${esc(a.car_name)}${a.year?' · '+esc(a.year):''}</h2>${chip(i)}</div>
+      <div class="meta">${i.upcoming?`<strong style="color:var(--amber)">Bidding opens ${startsStr}</strong> · `:''}${i.closed?'Closed':'Closes'} ${dl} · public price RM ${rm(i.topPrice)}</div>
+      <div class="meta">${reserveLine(i)}</div><div class="meta" id="st-${a.id}">${esc(statLine(statsById[a.id]))}</div>
+      <div class="ctrls"><button class="btn sm" onclick="copyLink('${a.id}')">${ic('link')}Copy link</button><a class="btn sm" href="${esc(carLink(a))}" target="_blank" rel="noopener">${ic('ext')}Open<span class="xs"> page</span></a><button class="btn sm" onclick="editAuction('${a.id}')">${ic('edit')}Edit</button>
+      <div class="dd"><button class="btn sm ic" aria-label="More actions" aria-haspopup="menu" onclick="ddToggle(this)">${ic('more')}</button><div class="dd-m" role="menu">${i.closed?`<button role="menuitem" onclick="reopenAuction('${a.id}')">${ic('refund')}Reopen listing</button>`:`<button role="menuitem" onclick="askClose('${a.id}')">${ic('stop')}Close bidding now…</button>`}<hr><button role="menuitem" style="color:var(--red2)" onclick="deleteAuction('${a.id}')">${ic('trash')}Delete listing…</button></div></div></div></div></div>
+    <div class="kpi"><div><div class="lbl">${i.closed?'Final top bid':'Top bid'}</div><div class="v">${i.topBidAmt?'RM '+rm(i.topBidAmt):'–'}</div><div class="s">${minTxt}</div></div>
+      <div>${timeK}</div>
+      <div><div class="lbl">Bidders</div><div class="v">${live?i.ents.length:people}</div><div class="s">${live?`${paid} deposit${paid===1?'':'s'} confirmed${waiting?`, <b>${waiting} waiting</b>`:''}`:'with offers'}</div></div>
+      <div><div class="lbl">Bids</div><div class="v">${i.verified.length}</div><div class="s">${i.unverified.length?`<b>${i.unverified.length} unverified</b>`:'all public'}</div></div></div>
+    <div class="steps" aria-label="Progress">${steps.map((s,n)=>`<div class="step ${n<i.now?'done':n===i.now?'now':''}"><i>${n<i.now?ic('check'):''}</i>${s}</div>`).join('')}</div>
+    <div class="pane">${td.length<2?`<div class="sec-h"><h2>To do for this car</h2><span class="c">${td.length||'None'}</span></div>`:''}${td.length ? (td.length>1?groupHead('To do for this car',td.length,'car-'+a.id):'')+stack(td,'car-'+a.id) : '<div class="lbl">Nothing waiting on this car.</div>'}</div>
+    ${live ? `<div class="pane">${entriesHTML(a, i.closed, i.winnerId)}</div>` : ''}
+    <div class="pane"><div class="sec-h"><h2>Bids</h2><span class="c">Highest first</span></div>${i.bids.length?`${psO('bids-'+a.id,1)}<table class="tbl"><thead><tr><th class="rk">#</th><th>Bidder</th><th class="r">Amount</th><th class="hide-sm">When</th><th></th></tr></thead><tbody>${bidRows}</tbody></table>${psC('bids-'+a.id,i.bids.length,'bids',3)}`:`<div class="lbl">No bids yet.</div>`}
+      ${removedHtml(M.removedBy[a.id]||[])}</div>
+    ${live ? '' : offerBoxHTML(a, i.closed, i.verified, i.met)}
+  </section>`;
+}
+
+// ── routing ──
+const VIEWS = ['overview','live','offer','bidders','requests','duty'];
+function route(){
+  let h = decodeURIComponent(location.hash.slice(1)) || 'overview';
+  if(h==='biddersCard') h='bidders';
+  const k = h.indexOf('-'), v = k<0 ? h : h.slice(0,k), id = k<0 ? null : h.slice(k+1);
+  const prev = UI.view;
+  UI.view = VIEWS.includes(v) ? v : 'overview';
+  UI.car = (UI.view==='live'||UI.view==='offer') ? id : null;
+  VIEWS.forEach(x=>{ const el=document.getElementById('v-'+x); if(el) el.hidden = x!==UI.view; });
+  document.body.classList.toggle('det-open', !!UI.car);
+  if(UI.view==='live'||UI.view==='offer') renderMode(UI.view);
+  if(UI.view==='duty' && prev!=='duty') loadDuty(true);
+  renderSide(); renderTop(); closeLayer(); navOpen(false);
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+function go(h){ if(location.hash==='#'+h) route(); else location.hash = h; }
+function navOpen(o){ document.body.classList.toggle('nav-open', !!o); }
+function renderAll(){ UI.loaded = true; renderOverview(); renderMode('live'); renderMode('offer'); renderSide(); renderTop(); }
+
+// ── menus, stacks, keyboard ──
+function ddToggle(btn){ const d=btn.parentNode, open=!d.classList.contains('open'); document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open')); d.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); }
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.dd')) document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));
+  else if(e.target.closest('.dd-m [role=menuitem]')) setTimeout(()=>document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open')),0);
+  const s = e.target.closest('[data-stack]');
+  if(s && !e.target.closest('.a a,.a button')){ const k=s.dataset.stack; if(UI.exp.has(k)) UI.exp.delete(k); else { UI.exp.add(k); UI.anim=k; }
+    renderOverview(); if(UI.view==='live'||UI.view==='offer') renderMode(UI.view); if(UI.view==='bidders') renderBidders(); if(UI.view==='duty') renderDuty(); if(UI.view==='requests') renderRequests(); UI.anim=null; }
+});
+document.addEventListener('keydown', e=>{
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'') || (document.activeElement||{}).isContentEditable;
+  if(document.getElementById('app').style.display!=='grid') return;
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); palette(); }
+  else if(e.key==='/' && !typing && !LAYER.open){ e.preventDefault(); palette(); }
+  else if(e.key==='Enter' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.stack){ document.activeElement.click(); }
+  else if(e.key==='Escape'){
+    if(LAYER.open) closeLayer();
+    else if(document.querySelector('.dd.open')) document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));
+    else if(document.body.classList.contains('nav-open')) navOpen(false);
+    else if(!document.getElementById('createCard').hidden) requestCloseCreate();
+  }
+});
+
+// ── in-page confirm boxes (replace the browser's confirm and prompt) ──
+const LAYER = { open:false, done:null, back:null };
+function closeLayer(val){ const l=document.getElementById('layer'); if(!l || !LAYER.open) return; LAYER.open=false; l.innerHTML=''; const d=LAYER.done; LAYER.done=null; if(d) d(val===undefined?false:val); if(LAYER.back && LAYER.back.focus && document.contains(LAYER.back)) try{ LAYER.back.focus(); }catch(e){} }
+function openLayer(html){ if(LAYER.open) closeLayer(); LAYER.back=document.activeElement; LAYER.open=true; document.getElementById('layer').innerHTML=`<div class="ov-bg" onclick="closeLayer()"></div>`+html; }
+function dlRows(rows){ return rows && rows.length ? `<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''; }
+function ask(o){ return new Promise(res=>{
+  openLayer(`<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT">${esc(o.title)}</h3>${dlRows(o.rows)}${(o.notes||[o.note]).filter(Boolean).map(n=>`<p>${esc(n)}</p>`).join('')}<div class="acts"><button class="btn" onclick="closeLayer(false)">Cancel</button><button class="btn ${o.danger?'danger':'p'}" id="dlgOk">${esc(o.ok||'Confirm')}</button></div></div>`);
+  LAYER.done = res; const ok=document.getElementById('dlgOk'); ok.onclick=()=>closeLayer(true); ok.focus(); }); }
+function askText(o){ return new Promise(res=>{
+  openLayer(`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT">${esc(o.title)}</h3>${dlRows(o.rows)}<label class="tl" for="dlgTx">${esc(o.label)}</label><textarea id="dlgTx" placeholder="${esc(o.placeholder||'')}"></textarea><div class="acts"><button class="btn" onclick="closeLayer(null)">Cancel</button><button class="btn ${o.danger?'danger':'p'}" id="dlgOk">${esc(o.ok||'Save')}</button></div></div>`);
+  LAYER.done = v=>res(v===false?null:v); const tx=document.getElementById('dlgTx'); document.getElementById('dlgOk').onclick=()=>closeLayer(tx.value); tx.focus(); }); }
+async function askClose(id){ const a=auctionsById[id]; if(!a) return; const i=carInfo(a);
+  if(await ask({title:'Close bidding now?', rows:[['Car',carOf(a)],['Bids',String(i.verified.length)],['Top bid',i.topBidAmt?'RM '+rm(i.topBidAmt):'–']], note:'Bidding stops now instead of at the set time. You can reopen it later.', ok:'Close bidding'})) closeAuction(id); }
+async function blockBidder(id){ const b=bidderById(id); if(!b) return;
+  if(await ask({title:`Block ${b.name}?`, rows:[['WhatsApp',phoneLabel(b.phone)]], note:'They will not be able to join or bid.', ok:'Block', danger:true})) setBidder(id,{status:'blocked'},'Blocked'); }
+
+// ── alerts: recent bids, join requests, buyer requests and sign-ups ──
+function alertSeen(){ try { return Number(localStorage.getItem('kgAlertsSeen')||0); } catch(e){ return 0; } }
+function alertItems(){
+  const since = Date.now() - 3*DAY, A = [];
+  liveBids.forEach(b=>{ const a=auctionsById[b.auction_id]; if(new Date(b.created_at)>since) A.push({t:new Date(b.created_at).getTime(), k:isUnverified(b)?'Unverified offer':'New bid', m:`${b.bidder_name||'A bidder'} bid RM ${rm(b.amount)} on the ${carOf(a)}`, go:a?modeOf(a)+'-'+a.id:'overview', i:'gavel'}); });
+  entries.forEach(e=>{ const b=bidderById(e.bidder_id), a=auctionsById[e.auction_id]; if(b && a && new Date(e.created_at)>since) A.push({t:new Date(e.created_at).getTime(), k:'Join request', m:`${b.name} wants to join the ${carOf(a)}`, go:modeOf(a)+'-'+a.id, i:'wallet'}); });
+  requests.forEach(r=>{ const b=bidderById(r.bidder_id), a=auctionsById[r.auction_id]; if(new Date(r.created_at)>since) A.push({t:new Date(r.created_at).getTime(), k:'Buyer request', m:`${b?b.name:'Someone'} asked for a ${reqLabel(r.kind).toLowerCase()} of the ${carOf(a)}`, go:'requests', i:'msg'}); });
+  bidders.forEach(b=>{ if(new Date(b.created_at)>since) A.push({t:new Date(b.created_at).getTime(), k:b.source==='duty'?'Duty sign-up':'New account', m:`${b.name} ${b.source==='duty'?'signed up on the duty calculator':'registered to bid'}`, go:b.source==='duty'?'duty':'bidders', i:b.source==='duty'?'calc':'users'}); });
+  return A.sort((x,y)=>y.t-x.t).slice(0,40);
+}
+function renderAlertCount(){ const el=document.getElementById('nAlerts'); if(!el) return; const seen=alertSeen(), n=alertItems().filter(x=>x.t>seen).length; el.textContent = n ? (n>99?'99+':n) : ''; }
+function alertsDrawer(){ navOpen(false); const seen=alertSeen(), A=alertItems();
+  openLayer(`<div class="drawer narrow" role="dialog" aria-modal="true" aria-labelledby="alT"><div class="dr-h"><h3 id="alT">Alerts</h3><button class="btn sm ghost" onclick="markAlertsRead()">Mark all read</button><button class="btn ic ghost" aria-label="Close" onclick="closeLayer()">${ic('x')}</button></div><div class="dr-b" style="padding-top:8px">${A.length?A.map(x=>`<a class="al ${x.t<=seen?'read':''}" href="#${x.go}" onclick="closeLayer()"><span class="ico">${ic(x.i)}</span><div><div class="t">${esc(x.k)}<small>${ago(x.t)}</small></div><div class="m">${esc(x.m)}</div></div></a>`).join(''):'<div class="empty"><b>No alerts in the last 3 days</b>New bids, join requests, buyer requests and sign-ups show up here.</div>'}</div></div>`); }
+function markAlertsRead(){ try { localStorage.setItem('kgAlertsSeen', String(Date.now())); } catch(e){} renderAlertCount(); alertsDrawer(); }
+
+// ── search (⌘K or /) ──
+let palQ = '', palI = 0;
+function palette(){ navOpen(false);
+  openLayer(`<div class="pal" role="dialog" aria-modal="true" aria-label="Search"><div class="in">${ic('search')}<input id="pq" placeholder="Search cars, bidders, phone numbers or pages" autocomplete="off"><kbd style="font-size:11px">Esc</kbd></div><div class="res" id="pres"></div><div class="ft"><span>↑↓ to move</span><span>Enter to open</span><span>⌘K anywhere</span></div></div>`);
+  const q=document.getElementById('pq'); q.value=palQ;
+  q.oninput=()=>{ palQ=q.value; palI=0; palRes(); };
+  q.onkeydown=e=>{ const it=[...document.querySelectorAll('.pal .it')]; if(e.key==='ArrowDown'){ palI=Math.min(it.length-1,palI+1); palRes(); e.preventDefault(); } if(e.key==='ArrowUp'){ palI=Math.max(0,palI-1); palRes(); e.preventDefault(); } if(e.key==='Enter' && it[palI]){ it[palI].click(); } };
+  palRes(); q.focus(); }
+function palRes(){ const q=palQ.trim().toLowerCase(), dq=q.replace(/\D/g,'');
+  const C = cars().filter(i=>!q || (i.a.car_name||'').toLowerCase().includes(q)).map(i=>({g:'Cars', go:i.mode+'-'+i.a.id, h:`${photo(i.a)}<span>${esc(i.a.car_name)}</span><small>${esc(i.stL)}</small>`}));
+  const Bd = bidders.filter(b=>q && ((b.name||'').toLowerCase().includes(q) || registrationRef(b).toLowerCase().includes(q) || (dq.length>2 && (b.phone||'').includes(dq)))).map(b=>({g:'Bidders', go:'bidders', q:b.name, h:`${ic('users')}<span>${esc(b.name)}</span><small>${esc(phoneLabel(b.phone))}${registrationRef(b)?' · '+registrationRef(b):''}</small>`}));
+  const P = [['Overview','overview'],['Live Auction','live'],['Offer Auction','offer'],['Bidders','bidders'],['Buyer requests','requests'],['Duty sign-ups','duty']].filter(p=>!q || p[0].toLowerCase().includes(q)).map(p=>({g:'Pages', go:p[1], h:`${ic('arr')}<span>${p[0]}</span>`}));
+  const all = [...C.slice(0,q?6:4), ...Bd.slice(0,6), ...P]; let g='';
+  document.getElementById('pres').innerHTML = all.length ? all.map((r,n)=>{ const head=r.g!==g?`<div class="g">${r.g}</div>`:''; g=r.g; return head+`<a class="it ${n===palI?'sel':''}" href="#${r.go}" onclick="palGo(event,'${r.go}',${r.q?`'${esc(r.q).replace(/'/g,'')}'`:'null'})">${r.h}</a>`; }).join('') : `<div class="empty"><b>Nothing found for "${esc(palQ)}"</b>Try a name, a phone number or a KG number.</div>`; }
+function palGo(e, h, q){ e.preventDefault(); closeLayer(); if(q!==null){ const s=document.getElementById('bidderSearch'); if(s){ s.value=q; } } go(h); if(q!==null) renderBidders(); }
+
+// ── new / edit listing: steps ──
+const FORM = { step:0, touched:false };
+const FSTEPS = ['Car','Photos','Price and dates','Details','Review'];
+function formStep(n){
+  FORM.step = Math.max(0, Math.min(4, n));
+  document.querySelectorAll('#formBody .fstep').forEach(s=>s.classList.toggle('on', +s.dataset.step===FORM.step));
+  document.getElementById('formProg').innerHTML = FSTEPS.map((s,i)=>`<button type="button" class="${i<FORM.step?'done':i===FORM.step?'now':''}" onclick="formStep(${i})" ${i===FORM.step?'aria-current="step"':''}><i></i>${s}</button>`).join('');
+  const editing = !!document.getElementById('editId').value;
+  document.getElementById('formStepLbl').textContent = `Step ${FORM.step+1} of 5`;
+  document.getElementById('formBack').hidden = FORM.step===0;
+  document.getElementById('formNext').hidden = FORM.step===4;
+  document.getElementById('saveBtn').hidden = !(FORM.step===4 || editing);
+  if(FORM.step===4) formReview();
+  document.getElementById('formBody').scrollTop = 0;
+}
+function formNext(){ if(FORM.step===0 && !document.getElementById('carName').value.trim()){ toast('Enter a car name'); document.getElementById('carName').focus(); return; } formStep(FORM.step+1); }
+function formReview(){
+  const v = id => (document.getElementById(id)||{}).value || '';
+  const d = s => s ? new Date(s).toLocaleString('en-MY',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+  const offer = formMode()==='offer';
+  const rows = [['Type', offer?'Offer Auction':'Live Auction'], ['Car', [v('carName'), v('year')].filter(Boolean).join(' · ') || 'Not filled in'], ['Specs', v('specs')||'–'], ['Photos', uploadedPhotos.length ? uploadedPhotos.length+' (first one is the cover)' : 'None yet'],
+    ['Starting price', 'RM '+rm(v('startPrice'))], ['Minimum (hidden)', v('reservePrice') ? 'RM '+rm(v('reservePrice')) : 'None'], ['Extra charges', extraLines.filter(l=>l.label).length ? extraLines.filter(l=>l.label).map(l=>l.label+' RM '+rm(l.amount)).join(', ') : 'None'],
+    ['Bidding', (v('startsAt') ? d(v('startsAt')) : 'Opens straight away') + ' to ' + (v('deadline') ? d(v('deadline')) : 'no end date')]];
+  if(offer) rows.push(['Booking fee', 'RM '+rm(v('ofFee')||1000)], ['Headline', v('ofHeadline')||'–']);
+  document.getElementById('formReview').innerHTML = rows.map(([k,x])=>`<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('');
+}
+async function requestCloseCreate(){
+  if(uploadsInProgress || savingAuction){ toast('Please wait for uploads or saving to finish.'); return; }
+  if(FORM.touched && !await ask({title: document.getElementById('editId').value ? 'Close without saving?' : 'Discard this listing?', note:'What you entered here is lost.', ok:'Discard', danger:true})) return;
+  closeCreate();
+}
+document.addEventListener('DOMContentLoaded', ()=>{ const f=document.getElementById('formBody'); if(f){ f.addEventListener('input', ()=>{ FORM.touched=true; }); f.addEventListener('change', ()=>{ FORM.touched=true; }); } fillIcons(); });
 
 checkAuth();
 </script>
