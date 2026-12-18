@@ -36,6 +36,8 @@
 > - Strings: `offer-i18n.js` (load before `auction-i18n.js`, which merges `window.KG_I18N_EXTRA`). Terms gained section 4A (same version number).
 > - Tested on a local Postgres 16 + PostgREST copy with the earlier migrations applied first: SQL checks and browser runs on phone and desktop (register, bid, outbid, comment rules, requests, watch, staff reply, winner, forfeit, runner-up).
 
+> **Update 18 Dec 2026 (2): Duty result shows only the duty.** The red box shows the duty and the car age only (no car value, shipping, total or percentage). "Calculate total landed cost" (AP) and "Override FOB" are removed from the page (`step2HTML` / `S2` code kept but not shown). The WhatsApp button now opens a chat with Kansai (601151177026) with the car, age and duty filled in, in the page language (`t.waMsg`); on phones it opens in the same tab so iOS and in-app browsers hand it to WhatsApp.
+
 > **Update 18 Dec 2026: Duty calculator sign-up before the first duty** (branch `claude/project-thread-7d134v`, no database change).
 > - No free checks any more. After the car and its age, a quick loading line (about 1 s) runs, then the sign-up pops up ("Your duty is ready"). Closing it leaves a red "Calculate my duty" button. After sign-up the duty counts up with an "Account created" note.
 > - The lock is in `duty-calculator.html` (`dutyUnlocked`, `LOCK`), not in `duty-signup.js`, so it holds before the account scripts load (that gap was how refreshing gave free checks). Shared `?car=` links are locked too. If the account scripts cannot load at all, the calculator still shows duties.

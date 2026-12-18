@@ -354,7 +354,7 @@ en:{from:{JPY:'From Japan',GBP:'From UK',AUD:'From Australia'},lkCalc:'Calculati
  rNoteCustoms:'This week’s Customs exchange rates, filled in for you. You can change them.',rNoteBnm:'Bank Negara selling rates, filled in because the Customs page could not be read. Customs may use a slightly different rate:',rNoteFail:'Could not load today’s rates. Please check and enter the official rates:',rNoteOther:'Official rates, updated weekly by Customs:',
  ship:'Ship',edit:'Edit',rh:'Exchange rates (RM per unit) and shipping (RM)',
  est:'Estimated import duty',sub2:'Based on the Customs guide FOB, not your invoice price.',carV:'Car value (FOB × rate)',shipIns:'Shipping + insurance',duty:'Import duty',tot:'Total before road tax & AP',
- wa:'Send this quote on WhatsApp',print:'Print',copy:'Copy',copied:'Copied ✓',share:'Share',linkCopied:'Link copied ✓',clear:'Clear',landed:'Calculate total landed cost →',
+ wa:'Ask us about this car on WhatsApp',waMsg:(car,age,duty)=>`Hi Kansai Group, I checked the import duty for:\n${car} (${age})\nEstimated duty: ${duty}\n\nCan you help me with the full price?`,print:'Print',copy:'Copy',copied:'Copied ✓',share:'Share',linkCopied:'Link copied ✓',clear:'Clear',landed:'Calculate total landed cost →',
  br:'Duty bracket (by engine size)',fdb:'FOB from database',ovr:'Override FOB',ovph:'Optional',how:'How it’s worked out',steps:['FOB × exchange rate','Insurance (A × 1.5%)','B + shipping','T/S value (A + C)','Duty (D × P)'],
  pick:'Pick a car from the list to see its duty.',note:'Estimate only. The official figure is set by the Royal Malaysian Customs Department.',
  s2Title:'Total landed cost',s2Price:'Car purchase price',s2PricePh:'What you pay for the car',s2PriceRM:(a,c)=>`≈ ${a} at your ${c} rate`,s2AP:'AP (Approved Permit)',s2APStd:'Standard',s2APQuota:'Quota finished',s2APShort:'AP',
@@ -378,7 +378,7 @@ bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira d
  rNoteCustoms:'Kadar tukaran Kastam minggu ini, telah diisi untuk anda. Anda boleh mengubahnya.',rNoteBnm:'Kadar jualan Bank Negara, diisi kerana halaman Kastam tidak dapat dibaca. Kastam mungkin menggunakan kadar yang sedikit berbeza:',rNoteFail:'Kadar hari ini tidak dapat dimuatkan. Sila semak dan masukkan kadar rasmi:',rNoteOther:'Kadar rasmi, dikemas kini setiap minggu oleh Kastam:',
  ship:'Hantar',edit:'Ubah',rh:'Kadar tukaran (RM setiap unit) dan penghantaran (RM)',
  est:'Anggaran duti import',sub2:'Berdasarkan FOB panduan Kastam, bukan harga invois anda.',carV:'Nilai kereta (FOB × kadar)',shipIns:'Penghantaran + insurans',duty:'Duti import',tot:'Jumlah sebelum cukai jalan & AP',
- wa:'Hantar sebut harga ke WhatsApp',print:'Cetak',copy:'Salin',copied:'Disalin ✓',share:'Kongsi',linkCopied:'Pautan disalin ✓',clear:'Kosong',landed:'Kira jumlah kos mendarat →',
+ wa:'Tanya kami tentang kereta ini di WhatsApp',waMsg:(car,age,duty)=>`Hai Kansai Group, saya telah menyemak duti import untuk:\n${car} (${age})\nAnggaran duti: ${duty}\n\nBoleh bantu saya dengan harga penuh?`,print:'Cetak',copy:'Salin',copied:'Disalin ✓',share:'Kongsi',linkCopied:'Pautan disalin ✓',clear:'Kosong',landed:'Kira jumlah kos mendarat →',
  br:'Kategori duti (ikut saiz enjin)',fdb:'FOB pangkalan data',ovr:'Ganti FOB',ovph:'Pilihan',how:'Cara pengiraan',steps:['FOB × kadar tukaran','Insurans (A × 1.5%)','B + penghantaran','Nilai T/S (A + C)','Duti (D × P)'],
  pick:'Pilih kereta daripada senarai untuk lihat dutinya.',note:'Anggaran sahaja. Angka rasmi ditetapkan oleh Jabatan Kastam Diraja Malaysia.',
  s2Title:'Jumlah kos mendarat',s2Price:'Harga pembelian kereta',s2PricePh:'Harga yang anda bayar untuk kereta',s2PriceRM:(a,c)=>`≈ ${a} pada kadar ${c} anda`,s2AP:'AP (Permit Diluluskan)',s2APStd:'Standard',s2APQuota:'Kuota habis',s2APShort:'AP',
@@ -402,7 +402,7 @@ zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正�
  rNoteCustoms:'已为您填入本周海关汇率，您可以修改。',rNoteBnm:'海关页面无法读取，已填入国家银行卖出汇率。海关汇率可能略有不同：',rNoteFail:'无法加载今日汇率，请查看并输入官方汇率：',rNoteOther:'官方汇率，由海关每周更新：',
  ship:'运费',edit:'修改',rh:'汇率（每单位 RM）与运费（RM）',
  est:'预估进口税',sub2:'按海关指南 FOB 计算，并非您的发票价格。',carV:'车价 (FOB × 汇率)',shipIns:'运费 + 保险',duty:'进口税',tot:'未含路税及 AP 的合计',
- wa:'通过 WhatsApp 发送报价',print:'打印',copy:'复制',copied:'已复制 ✓',share:'分享',linkCopied:'链接已复制 ✓',clear:'清除',landed:'计算到岸总成本 →',
+ wa:'通过 WhatsApp 咨询这辆车',waMsg:(car,age,duty)=>`您好 Kansai Group，我查询了这辆车的进口税：\n${car}（${age}）\n预估关税：${duty}\n\n可以帮我算完整价格吗？`,print:'打印',copy:'复制',copied:'已复制 ✓',share:'分享',linkCopied:'链接已复制 ✓',clear:'清除',landed:'计算到岸总成本 →',
  br:'税率等级（按排量）',fdb:'数据库 FOB',ovr:'自定义 FOB',ovph:'可选',how:'计算明细',steps:['FOB × 汇率','保险 (A × 1.5%)','B + 运费','T/S 价值 (A + C)','进口税 (D × P)'],
  pick:'从列表中选择车型即可查看税额。',note:'仅为估算。正式税额以马来西亚皇家关税局核定为准。',
  s2Title:'到岸总成本',s2Price:'购车价格',s2PricePh:'您为车辆支付的价格',s2PriceRM:(a,c)=>`按您的 ${c} 汇率约为 ${a}`,s2AP:'AP（进口准证）',s2APStd:'标准',s2APQuota:'配额已满',s2APShort:'AP',
@@ -767,7 +767,7 @@ function setAge(i) {
 function renderCalc() {
   const el = $('calcBody');
   if (!S.sel) { el.innerHTML = `<div class="empty">${t.pick}</div>`; lastE = null; return; }
-  const c = S.sel, d = dutyOf(c, true), tot = d.D + d.E, w = x => (tot > 0 ? x / tot * 100 : 0).toFixed(1) + '%';
+  const c = S.sel, d = dutyOf(c, true);
   const act = document.activeElement && document.activeElement.id;
   const head = `<div id="dutyAcct" class="duty-acct" style="margin:10px 14px 0"></div><div class="selcar fade">${logo(c[1])}<div style="flex:1;min-width:0"><div class="scb">${esc(c[1])}</div><div class="scm">${esc(c[2])}</div><div class="tags"><span>${ccTxt(c[3])}</span><span>${t.from[c[4]]}</span>${S.age == null ? '' : `<span>${t.ages[S.age]}</span>`}<span class="r">${d.P}</span></div></div></div>
   <div class="sec brk"><h3>${t.br}</h3><div class="br">${BR.map(b => `<div class="${b[1] === d.P ? 'on' : ''}">${b[1]}<small>${b[2]}</small></div>`).join('')}</div></div>
@@ -785,22 +785,16 @@ function renderCalc() {
   const howOpen = !!S.howOpen;
   el.innerHTML = head + welcome + `
   <details class="sec how" ${howOpen ? 'open' : ''} ontoggle="S.howOpen=this.open"><summary><h3>${t.how}</h3><span class="chev" aria-hidden="true">›</span></summary>${t.steps.map((s, i) => `<div class="st ${i == 4 ? 'e' : ''}"><span class="n">${'ABCDE'[i]}</span><span class="d">${i == 4 ? s.replace('P', d.P) : s}<small>${[`${sym[c[4]]}${fmt(d.f)} × ${d.rate}`, `${rm(d.A)} × 1.5%`, `${rm(d.B)} + RM ${fmt(R.SHIP)}`, `${rm(d.A)} + ${rm(d.C)}`, `${rm(d.D)} × ${d.P}`][i]}</small></span><span class="a">${rm([d.A, d.B, d.C, d.D, d.E][i])}</span></div>`).join('')}</details>
-  <div class="duty">${LG[c[1]] ? `<svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><path d="${LG[c[1]]}"/></svg>` : ''}<div class="k">${t.est}</div><div class="v" id="dv"></div><span class="chipw">${d.P} · ${t.ages[S.age]}</span><div class="s">${t.sub2}</div>
-   <div class="dpanel"><div class="bar"><div style="width:${w(d.A)};background:rgba(255,255,255,.55)"></div><div style="width:${w(d.C)};background:#FDE68A"></div><div style="width:${w(d.E)};background:#fff"></div></div>
-   <div class="leg"><i style="background:rgba(255,255,255,.55)"></i><span>${t.carV}</span><b>${rm(d.A)}</b><i style="background:#FDE68A"></i><span>${t.shipIns}</span><b>${rm(d.C)}</b><i style="background:#fff"></i><span>${t.duty}</span><b>${rm(d.E)}</b><span></span><span class="tt">${t.tot}</span><b class="tt">${rm(tot)}</b></div></div></div>
+  <div class="duty">${LG[c[1]] ? `<svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><path d="${LG[c[1]]}"/></svg>` : ''}<div class="k">${t.est}</div><div class="v" id="dv"></div><span class="chipw">${t.ages[S.age]}</span></div>
   <button class="cta" onclick="sendWhatsApp()">${ico.wa} ${t.wa}</button>
   ${S.cmp.includes(c[0]) && S.cmp.length >= 2 ? `<button type="button" class="cmpgo" onclick="S.cmpOpen=true;renderCmp()">⇄ ${t.cmpView(S.cmp.length)}</button>` : S.cmp.length >= 3 ? '' : `<button type="button" class="cmpgo" onclick="startCmp()">⇄ ${t.cmpStart}</button>`}
   <div class="acts"><button onclick="window.print()">${ico.pr}${t.print}</button><button id="copyBtn" onclick="copyResult()">${ico.cp}<span>${t.copy}</span></button><button id="shareBtn" onclick="copyShareLink()">${ico.sh}<span>${t.share}</span></button><button onclick="clearSel()">${ico.cl}${t.clear}</button></div>
-  ${S2.open ? step2HTML(c, d) : `<button class="landed" onclick="S2.open=true;renderCalc();setTimeout(()=>$('s2').scrollIntoView({behavior:'smooth',block:'nearest'}),30)">${t.landed}</button>`}
-  <div class="sec ovr"><div class="g2"><div><span class="fl">${t.fdb} (${c[4]})</span><div class="ro">${sym[c[4]]} ${fmt(d.fob)}</div></div><div><label class="fl" for="ov">${t.ovr}</label><div class="rin"><input id="ov" placeholder="${t.ovph}" value="${esc(S.ov)}" inputmode="decimal"></div></div></div></div>
   <div class="note">${t.note}</div>`;
   $('printhd').innerHTML = `<b>${t.printTitle}</b><div>${t.printSub(new Date().toLocaleDateString('en-MY'))}</div>`;
   // Count up to the new duty when a different car is picked; otherwise show it straight away.
   const dv = $('dv'), to = d.E, from = lastE == null || matchMedia('(prefers-reduced-motion: reduce)').matches ? to : lastE; lastE = to;
   const show = v => { const [i, c] = splitRM(v); dv.innerHTML = `<small>RM</small>${i}<em>.${c}</em>`; };
   if (from === to) show(to); else { const t0 = performance.now(); (function f(n) { const k = Math.min(1, (n - t0) / 650), e = 1 - Math.pow(1 - k, 3); show(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0); }
-  $('ov').oninput = e => { S.ov = e.target.value; lastE = null; renderCalc(); renderCmp(); };
-  if (S2.open) bindS2(c);
   if (window.KGDuty) KGDuty.paint();
   if (act && $(act) && /^(ov|s2)/.test(act)) { const x = $(act); x.focus(); try { x.setSelectionRange(x.value.length, x.value.length); } catch (e) {} }
 }
@@ -862,12 +856,14 @@ function copyShareLink() {
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: t.printTitle, url }).catch(() => {}); return; }
   copyText(url, 'shareBtn', t.linkCopied);
 }
+// Opens a chat with Kansai Group with the car and its duty filled in (a lead), not a share sheet.
 function sendWhatsApp() {
   if (!S.sel) return;
   const c = S.sel, d = dutyOf(c, true);
-  let s = `${t.printTitle}\n${c[1]} ${c[2]}\n${ccTxt(c[3])} · ${c[4]} · ${t.ages[S.age]}\n${t.est}: ${rm(d.E)}`;
-  if (S2.open) { const T = s2Totals(c, d); s += `\n${(T.has ? t.s2Total : t.s2Partial)}: ${rm(T.total)}`; }
-  window.open('https://wa.me/?text=' + encodeURIComponent(s + `\n*${t.sub2}\n${shareURL()}`), '_blank', 'noopener');
+  const url = 'https://wa.me/601151177026?text=' + encodeURIComponent(t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], rm(d.E)) + '\n' + shareURL());
+  if (window.gtag) try { gtag('event', 'duty_whatsapp'); } catch (e) {}
+  // Phones: same tab, so in-app browsers and iOS hand it straight to WhatsApp. Computers: new tab.
+  if (matchMedia('(pointer:coarse)').matches) location.href = url; else window.open(url, '_blank', 'noopener');
 }
 
 // ═══ COMPARE ═══
