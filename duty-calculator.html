@@ -8,7 +8,7 @@
 <style id="kg-phone-safe">html,body{overflow-x:clip}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,iframe,canvas,svg{max-width:100%}</style>
 <link rel="stylesheet" href="/kg-header.css">
 <script src="/kg-header.js" defer></script>
-<!-- 2 free checks, then a free sign-up (duty-signup.js). Until those files are on the site, every car is allowed. -->
+<!-- The duty needs a free account (duty-signup.js). If these scripts cannot load at all, every car is allowed. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/kg-countries.js" defer></script>
 <script src="/kg-account-i18n.js" defer></script>
@@ -105,6 +105,27 @@ button{background:none;border:0;cursor:pointer;padding:0}
 .cmpgo{margin:8px 14px 0;width:calc(100% - 28px);min-height:46px;border-radius:12px;border:1.5px solid var(--red);background:#fff;color:var(--red2);font-weight:800;font-size:14px}
 .cmpgo:hover{background:var(--redsoft)}
 .cmpmore{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:1.5px dashed rgba(220,38,38,.5);color:var(--red2);font-weight:700;font-size:13.5px}
+/* Sign-up lock: a quick loading line, then the sign-up pops up (duty-signup.js) */
+.lk{margin:12px 14px 0;border-radius:18px;padding:16px;background:#fff;border:1.5px solid var(--line);box-shadow:0 10px 24px -12px rgba(20,24,42,.25)}
+.lk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;font-size:15px}
+.lk-h b{font-variant-numeric:tabular-nums;color:var(--red);font-size:14px}
+.lk-line{position:relative;height:8px;border-radius:99px;background:#F1F2F6;overflow:hidden;margin:12px 0}
+.lk-line i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#F05252,#DC2626 60%,#B91C1C)}
+.lk-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.lk-steps li{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0;color:var(--soft);line-height:1.3;min-width:0}
+.lk-steps .d{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #E3E5EC;box-sizing:border-box}
+.lk-steps li.ok{color:var(--ink)}.lk-steps li.ok .d{background:#16A34A;border-color:#16A34A;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");background-size:10px;background-position:center;background-repeat:no-repeat}
+.lk-steps li.now{color:var(--ink);font-weight:700}.lk-steps li.now .d{border-color:var(--red);border-right-color:transparent;animation:lkspin .6s linear infinite}
+@keyframes lkspin{to{transform:rotate(360deg)}}
+.lk.ready{background:var(--red);border:0;color:#fff;box-shadow:0 10px 24px -8px rgba(220,38,38,.45)}
+.lk-k{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.92}
+.lk-car{font-size:15px;font-weight:700;margin-top:4px;line-height:1.35;overflow-wrap:anywhere}
+.lk-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:12px;background:#fff;color:var(--red);font-weight:800;font-size:16px;line-height:1.2;padding:8px 12px;text-align:center;cursor:pointer;box-shadow:0 8px 18px -6px rgba(0,0,0,.35)}
+.lk-free{text-align:center;font-size:12px;opacity:.92;margin-top:8px}
+.lk-ok{display:flex;gap:10px;align-items:flex-start;margin:12px 14px 0;border-radius:12px;padding:11px 12px;background:#ECFDF3;border:1px solid #BBF0CF;color:#166534;font-size:13px;line-height:1.45}
+.lk-ok .i{flex:none;width:22px;height:22px;border-radius:50%;background:#16A34A;color:#fff;font-weight:800;font-size:13px;line-height:22px;text-align:center}
+.lk-ok b{display:block;font-size:14px}
+@media (prefers-reduced-motion:reduce){.lk-steps li.now .d{animation:none}}
 @media print{.cmpgo{display:none!important}}
 .row .go{flex:none;font-size:20px;line-height:1;color:var(--soft);margin-left:-2px}
 .row:hover .go,.row.on .go{color:var(--red)}
@@ -323,7 +344,7 @@ details.how[open] summary{margin-bottom:8px}
 <script>
 // ═══ TEXT (EN / BM / 中文) ═══
 const L = {
-en:{ageQ:'How old is the car?',ageHint:'The Customs value of a car depends on its age, so pick the right one.',ageChip:'Car age',ageNone:'choose',pickAge:'Pick the car age above to see the duty.',cmpNeedAge:'Pick the car age to compare duty.',brandsH:'Brands',modelsH:'Models',clearIn:'Clear',addCost:'+ Add another cost',costName:'Cost name',costRm:'Remove',ageStep:'Step 3',ban:'Ready to import?',banA:'Browse our stock in KL →',banW:'WhatsApp us →',h1:'Import duty calculator',lead:'Search the Customs price guide, pick a car, and see its import duty.',
+en:{from:{JPY:'From Japan',GBP:'From UK',AUD:'From Australia'},lkCalc:'Calculating your duty…',lkSteps:['Customs price (FOB)','Today’s Customs rate','Shipping & insurance',p=>'Duty rate '+p],lkReady:'Your duty is ready',lkBtn:'Calculate my duty',lkFree:'Free · 30 seconds · No email needed',lkWelcome:n=>'Account created. Welcome, '+n+'!',lkUnl:'Unlimited duty checks on any phone or computer.',ageQ:'How old is the car?',ageHint:'The Customs value of a car depends on its age, so pick the right one.',ageChip:'Car age',ageNone:'choose',pickAge:'Pick the car age above to see the duty.',cmpNeedAge:'Pick the car age to compare duty.',brandsH:'Brands',modelsH:'Models',clearIn:'Clear',addCost:'+ Add another cost',costName:'Cost name',costRm:'Remove',ageStep:'Step 3',ban:'Ready to import?',banA:'Browse our stock in KL →',banW:'WhatsApp us →',h1:'Import duty calculator',lead:'Search the Customs price guide, pick a car, and see its import duty.',
  vl:'Vehicle list',total:n=>n.toLocaleString()+' total',found:n=>n.toLocaleString()+' found',brand:'Brand',model:'Model / keywords',bph:'e.g. Toyota',mph:'e.g. Alphard',
  ages:['12–24 months','24–36 months','36–48 months','48–60 months','60+ months'],cur:'Currency',all:'All',cc:'CC',ccs:['All CC','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
  sort:'Sort',sorts:['Default','Duty: low to high','Duty: high to low'],showing:(a,b)=>`Showing ${a} of ${b}`,more:n=>`Show ${n} more`,
@@ -347,7 +368,7 @@ en:{ageQ:'How old is the car?',ageHint:'The Customs value of a car depends on it
  foot:'Estimates only, for reference. Exchange rates and duty may differ from the official assessment by the Royal Malaysian Customs Department. Official rates:',
  cmpBar:n=>`${n} ${n===1?'car':'cars'} to compare`,cmpOn:'In compare',cmpStart:'Compare with another car',cmpPickN:n=>`Now pick another car from the list to compare with ${n}.`,cmpWaitB:'Pick another car to compare',cmpView:n=>`View comparison (${n} cars)`,cmpMore:'+ Add another car',cmpCancel:'Cancel',cmpGo:'Compare',cmpClear:'Clear',cmpT:'Compare duty',cmpClose:'Close',cmpRm:'Remove',cmpMax:'You can compare up to 3 cars.',rowsC:['Car','Engine','FOB','Duty rate','Duty','Car value + duty'],
  printTitle:'Kansai Group: import duty estimate',printSub:d=>`Generated ${d} · For reference only, subject to official Customs assessment`,rate:'rate'},
-bm:{ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umurnya, jadi pilih yang betul.',ageChip:'Umur kereta',ageNone:'pilih',pickAge:'Pilih umur kereta di atas untuk melihat duti.',cmpNeedAge:'Pilih umur kereta untuk membanding duti.',brandsH:'Jenama',modelsH:'Model',clearIn:'Kosongkan',addCost:'+ Tambah kos lain',costName:'Nama kos',costRm:'Buang',ageStep:'Langkah 3',ban:'Sedia untuk import?',banA:'Lihat stok kami di KL →',banW:'WhatsApp kami →',h1:'Kalkulator duti import',lead:'Cari dalam panduan harga Kastam, pilih kereta, dan lihat duti importnya.',
+bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira duti anda…',lkSteps:['Harga Kastam (FOB)','Kadar Kastam hari ini','Penghantaran & insurans',p=>'Kadar duti '+p],lkReady:'Duti anda sudah siap',lkBtn:'Kira duti saya',lkFree:'Percuma · 30 saat · Tiada e-mel',lkWelcome:n=>'Akaun dibuat. Selamat datang, '+n+'!',lkUnl:'Semakan duti tanpa had pada mana-mana telefon atau komputer.',ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umurnya, jadi pilih yang betul.',ageChip:'Umur kereta',ageNone:'pilih',pickAge:'Pilih umur kereta di atas untuk melihat duti.',cmpNeedAge:'Pilih umur kereta untuk membanding duti.',brandsH:'Jenama',modelsH:'Model',clearIn:'Kosongkan',addCost:'+ Tambah kos lain',costName:'Nama kos',costRm:'Buang',ageStep:'Langkah 3',ban:'Sedia untuk import?',banA:'Lihat stok kami di KL →',banW:'WhatsApp kami →',h1:'Kalkulator duti import',lead:'Cari dalam panduan harga Kastam, pilih kereta, dan lihat duti importnya.',
  vl:'Senarai kenderaan',total:n=>n.toLocaleString()+' jumlah',found:n=>n.toLocaleString()+' dijumpai',brand:'Jenama',model:'Model / kata kunci',bph:'cth. Toyota',mph:'cth. Alphard',
  ages:['12–24 bulan','24–36 bulan','36–48 bulan','48–60 bulan','60+ bulan'],cur:'Mata wang',all:'Semua',cc:'CC',ccs:['Semua CC','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
  sort:'Susun',sorts:['Lalai','Duti: rendah ke tinggi','Duti: tinggi ke rendah'],showing:(a,b)=>`${a} daripada ${b}`,more:n=>`Tunjuk ${n} lagi`,
@@ -371,7 +392,7 @@ bm:{ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umur
  foot:'Anggaran sahaja, untuk rujukan. Kadar tukaran dan duti mungkin berbeza daripada penilaian rasmi Jabatan Kastam Diraja Malaysia. Kadar rasmi:',
  cmpBar:n=>`${n} kereta untuk dibanding`,cmpOn:'Dalam bandingan',cmpStart:'Banding dengan kereta lain',cmpPickN:n=>`Sekarang pilih kereta lain dari senarai untuk dibanding dengan ${n}.`,cmpWaitB:'Pilih kereta lain untuk dibanding',cmpView:n=>`Lihat bandingan (${n} kereta)`,cmpMore:'+ Tambah kereta lain',cmpCancel:'Batal',cmpGo:'Banding',cmpClear:'Kosong',cmpT:'Banding duti',cmpClose:'Tutup',cmpRm:'Buang',cmpMax:'Anda boleh banding sehingga 3 kereta.',rowsC:['Kereta','Enjin','FOB','Kadar duti','Duti','Nilai kereta + duti'],
  printTitle:'Kansai Group: anggaran duti import',printSub:d=>`Dijana ${d} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi Kastam`,rate:'kadar'},
-zh:{ageQ:'车龄多久？',ageHint:'海关估值取决于车龄，请选择正确的车龄。',ageChip:'车龄',ageNone:'请选择',pickAge:'请在上方选择车龄以查看税额。',cmpNeedAge:'请选择车龄以对比税额。',brandsH:'品牌',modelsH:'车型',clearIn:'清除',addCost:'+ 添加其他费用',costName:'费用名称',costRm:'移除',ageStep:'第 3 步',ban:'准备进口？',banA:'查看我们在吉隆坡的现车 →',banW:'WhatsApp 联系我们 →',h1:'进口税计算器',lead:'在海关价格指南中搜索，选择车型，即可查看进口税。',
+zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正在计算您的关税…',lkSteps:['海关价格 (FOB)','今日海关汇率','运费和保险',p=>'关税税率 '+p],lkReady:'您的关税已算好',lkBtn:'计算我的关税',lkFree:'免费 · 30 秒 · 无需邮箱',lkWelcome:n=>'账户已创建。欢迎您，'+n+'！',lkUnl:'可在任何手机或电脑上无限次查询关税。',ageQ:'车龄多久？',ageHint:'海关估值取决于车龄，请选择正确的车龄。',ageChip:'车龄',ageNone:'请选择',pickAge:'请在上方选择车龄以查看税额。',cmpNeedAge:'请选择车龄以对比税额。',brandsH:'品牌',modelsH:'车型',clearIn:'清除',addCost:'+ 添加其他费用',costName:'费用名称',costRm:'移除',ageStep:'第 3 步',ban:'准备进口？',banA:'查看我们在吉隆坡的现车 →',banW:'WhatsApp 联系我们 →',h1:'进口税计算器',lead:'在海关价格指南中搜索，选择车型，即可查看进口税。',
  vl:'车辆列表',total:n=>'共 '+n.toLocaleString()+' 辆',found:n=>'找到 '+n.toLocaleString()+' 辆',brand:'品牌',model:'型号 / 关键词',bph:'例如 Toyota',mph:'例如 Alphard',
  ages:['12–24 个月','24–36 个月','36–48 个月','48–60 个月','60+ 个月'],cur:'货币',all:'全部',cc:'排量',ccs:['全部排量','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
  sort:'排序',sorts:['默认','税额：低到高','税额：高到低'],showing:(a,b)=>`显示 ${a} / ${b}`,more:n=>`再显示 ${n} 辆`,
@@ -410,15 +431,57 @@ const ccTxt = cc => cc === 0 ? t.ev : fmt(cc) + ' cc';
 const ico = {pr:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4v-7a2 2 0 012-2h12a2 2 0 012 2v7h-2M6 9V3h12v6"/></svg>',cp:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4V4h11v1"/></svg>',sh:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12v7h16v-7M12 3v12M8 7l4-4 4 4"/></svg>',cl:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/></svg>',wa:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>'};
 // Sign-up screens follow the page language (duty-signup.js, auction-account.js).
 window.KGAccountLang = () => LANG;
-// 2 free checks per browser, then a free sign-up. Without the account scripts every car is allowed.
-function dutyAllow(no) {
-  const c = DB.find(x => x[0] === no);
-  return !window.KGDuty || KGDuty.allow(no, c ? c[1] + ' ' + c[2] : '');
+// The duty is shown only to visitors with a free account (duty-signup.js opens the sign-up).
+// The lock is here, not in duty-signup.js, so it holds from the first second: on a slow phone the
+// account scripts load after the car list, and a refresh must not open a duty for free.
+const LOCK = { open: true, failed: false, ran: null, asked: false, welcome: '' };
+function dutyUnlocked() {
+  if (!LOCK.open || LOCK.failed) return true;          // account scripts could not load at all: the calculator still works
+  if (window.KGAccount) return !!KGAccount.me();
+  try { return !!(localStorage.getItem('kansaiSession') && localStorage.getItem('kansaiAccount')); } catch (e) { return false; }
 }
 function dutyRecord(no, withDuty) {
   const c = DB.find(x => x[0] === no); if (!c) return;
-  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: withDuty && S.sel && S.sel[0] === no ? dutyOf(c, true).E : null };
+  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: withDuty && S.sel && S.sel[0] === no && S.age != null ? dutyOf(c, true).E : null };
   if (window.KGDuty) KGDuty.record(v); else (window.__dutyQ = window.__dutyQ || []).push(v);
+}
+// Called by duty-signup.js
+window.dutyAccountReady = () => { if (LOCK.wait) { LOCK.wait = false; askNow(); } };
+window.dutyAccountFailed = () => { LOCK.failed = true; renderCalc(); };
+window.dutyAccountChanged = () => { if (!LOCK.asked) { lastE = null; renderCalc(); } };
+window.dutyAskClosed = () => { LOCK.asked = false; renderCalc(); };
+window.dutyUnlockedNow = m => {
+  LOCK.asked = false; LOCK.welcome = (m && m.name) || ' '; lastE = 0;   // count up from 0
+  renderCalc(); if (S.sel) dutyRecord(S.sel[0], true);
+  setTimeout(() => { const x = document.querySelector('#calcBody .duty'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+};
+// If duty-signup.js itself never arrives, do not leave the visitor locked out.
+addEventListener('load', () => setTimeout(() => { if (!window.KGDuty && !LOCK.failed) window.dutyAccountFailed(); }, 1500));
+function askNow() {
+  if (!S.sel || S.age == null || dutyUnlocked()) return;
+  if (!window.KGDuty || !KGDuty.ready()) { LOCK.wait = true; return; }   // opens as soon as the sign-up can
+  LOCK.asked = true;
+  if (!KGDuty.ask(S.sel[1] + ' ' + S.sel[2])) { LOCK.asked = false; LOCK.wait = true; }
+  renderCalc();
+}
+// The quick loading line (about 1 second), then the sign-up pops up.
+function lockHTML(c, d) {
+  if (LOCK.ran === c[0] && !LOCK.running) return `<div class="lk ready"><div class="lk-k">${t.lkReady}</div><div class="lk-car">${esc(c[1])} ${esc(c[2])}</div>
+    <button type="button" class="lk-go" onclick="askNow()">${t.lkBtn} <span aria-hidden="true">→</span></button><div class="lk-free">${t.lkFree}</div></div>`;
+  return `<div class="lk" id="lk" role="status" aria-live="polite"><div class="lk-h"><span>${t.lkCalc}</span><b id="lkPct">0%</b></div><div class="lk-line"><i id="lkBar"></i></div>
+    <ul class="lk-steps">${t.lkSteps.map((x, i) => `<li id="lkS${i}"><span class="d" aria-hidden="true"></span>${typeof x === 'function' ? x(d.P) : x}</li>`).join('')}</ul></div>`;
+}
+function runLine(c) {
+  if (LOCK.ran === c[0] && !LOCK.running) return;
+  LOCK.ran = c[0]; LOCK.running = true;
+  const MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 1000, t0 = performance.now();
+  (function f(n) {
+    const bar = $('lkBar'); if (!bar || LOCK.ran !== c[0]) { LOCK.running = false; return; }
+    const k = Math.min(1, (n - t0) / MS), p = Math.round(100 * (1 - Math.pow(1 - k, 2)));
+    bar.style.width = p + '%'; $('lkPct').textContent = p + '%';
+    for (let i = 0; i < 4; i++) { const li = $('lkS' + i); if (li) li.className = k >= (i + 1) / 4.2 ? 'ok' : k >= i / 4.2 ? 'now' : ''; }
+    if (k < 1) requestAnimationFrame(f); else { LOCK.running = false; askNow(); }
+  })(t0);
 }
 const LG = typeof LOGOS !== 'undefined' ? LOGOS : {};   // from kg-duty-logos.js
 const logo = (b, cls = '') => `<span class="bd ${cls}" aria-hidden="true">${LG[b] ? `<svg viewBox="0 0 24 24"><path d="${LG[b]}"/></svg>` : esc(b.split(/[ -]/).map(w => w[0]).join('').slice(0, 2))}</span>`;
@@ -458,13 +521,11 @@ function results() {
 }
 
 // ═══ LIST ═══
-const rangeTxt = cs => { const ds = cs.map(c => dutyOf(c).E), lo = Math.min(...ds), hi = Math.max(...ds);
-  return `RM ${fmt(lo / 1000)}k${hi - lo > 500 ? ' – ' + fmt(hi / 1000) + 'k' : ''}`; };
 function rowHTML(c, withLogo) {
-  const d = dutyOf(c), on = S.cmp.includes(c[0]);
+  const on = S.cmp.includes(c[0]);   // no duty in the list: it is shown after sign-up
   return `<div class="row ${S.sel && S.sel[0] === c[0] ? 'on' : ''}" onclick="pick(${c[0]})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')pick(${c[0]})">
-  ${withLogo ? logo(c[1], 'lg-s') : ''}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${withLogo ? esc(c[1]) + ' · ' : ''}${ccTxt(c[3])} · ${S.age == null ? c[4] : 'FOB ' + sym[c[4]] + fmt(c[5 + S.age])}</div>${on ? `<span class="cmptag">✓ ${t.cmpOn}</span>` : ''}</div>
-  ${S.age == null ? '' : `<div class="rd"><b>RM ${fmt(d.E / 1000, 1)}k</b><small>${t.dutyS}</small></div>`}<span class="go" aria-hidden="true">›</span></div>`;
+  ${withLogo ? logo(c[1], 'lg-s') : ''}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${withLogo ? esc(c[1]) + ' · ' : ''}${ccTxt(c[3])} · ${t.from[c[4]]}</div>${on ? `<span class="cmptag">✓ ${t.cmpOn}</span>` : ''}</div>
+  <span class="go" aria-hidden="true">›</span></div>`;
 }
 function rowsHTML(cs, key, withLogo) {
   const lim = S.glim[key] || 6;
@@ -473,7 +534,7 @@ function rowsHTML(cs, key, withLogo) {
 }
 function groupHTML(key, label, cs, inner) {
   const op = !!S.open[key];
-  return `<div class="grp ${op ? 'op' : ''}"><button class="gh" onclick="tog('${key}')" aria-expanded="${op}"><span class="rm"><span class="m" style="display:block">${esc(label)}</span><span class="s" style="display:block">${t.versions(cs.length)}</span></span>${S.age == null ? '' : `<span class="rd"><b>${rangeTxt(cs)}</b><small>${t.dutyS}</small></span>`}<span class="chev" aria-hidden="true">›</span></button>${op ? `<div class="gb fade">${inner()}</div>` : ''}</div>`;
+  return `<div class="grp ${op ? 'op' : ''}"><button class="gh" onclick="tog('${key}')" aria-expanded="${op}"><span class="rm"><span class="m" style="display:block">${esc(label)}</span><span class="s" style="display:block">${t.versions(cs.length)}</span></span><span class="chev" aria-hidden="true">›</span></button>${op ? `<div class="gb fade">${inner()}</div>` : ''}</div>`;
 }
 function tog(k) { S.open[k] = !S.open[k]; renderList(); }
 
@@ -599,7 +660,7 @@ function renderList() {
   const mobilePicked = S.sel && innerWidth < 1000 && !S.browsing;   // on phones the picked car replaces the list until the visitor searches again
   let body;
   if (mobilePicked) { const c = S.sel;
-    body = `<div class="picked fade">${logo(c[1])}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${esc(c[1])} · ${ccTxt(c[3])} · ${c[4]}</div></div><button class="chg" onclick="S.sel=null;S2.open=false;render();$('list').scrollIntoView({behavior:'smooth',block:'start'})">${t.change}</button></div>`; }
+    body = `<div class="picked fade">${logo(c[1])}<div class="rm"><div class="m">${esc(c[2])}</div><div class="s">${esc(c[1])} · ${ccTxt(c[3])} · ${t.from[c[4]]}</div></div><button class="chg" onclick="S.sel=null;S2.open=false;render();$('list').scrollIntoView({behavior:'smooth',block:'start'})">${t.change}</button></div>`; }
   else if (!r) body = `<div class="hint">${t.hint(DB.length)}</div>`;
   else if (!r.length) body = `<div class="hint">${t.nores}</div>`;
   else if (S.view === 'grp' && r.length > 8) body = groupedHTML(r);
@@ -608,7 +669,7 @@ function renderList() {
       (r.length > S.lim ? `<button class="more" onclick="S.lim+=8;renderList()">${t.more(Math.min(8, r.length - S.lim))}</button>` : '<div style="height:8px"></div>'); }
   el.innerHTML = `<div class="ch"><h2><span class="no">1</span>${t.vl}</h2><span class="pill">${r && !mobilePicked ? t.found(r.length) : t.total(DB.length)}</span></div>
   <div class="cb" style="padding-bottom:0"><div class="g2"><div><label class="fl" for="ib">${t.brand}</label><div class="in ${S.dd === 'b' ? 'dd' : ''}">${S.b && BRANDS.some(x => x.b === S.b.toUpperCase()) ? logo(S.b.toUpperCase(), 'lg-i') : ''}<input id="ib" value="${esc(S.b)}" placeholder="${t.bph}" autocomplete="off" enterkeyhint="next" role="combobox" aria-expanded="${S.dd === 'b'}" aria-controls="ddl">${S.b ? `<button class="xin" type="button" aria-label="${t.clearIn}" onmousedown="event.preventDefault()" onclick="clearIn('b')">×</button>` : `<span class="car" aria-hidden="true">▾</span>`}</div></div><div><label class="fl" for="im">${t.model}</label><div class="in ${S.dd === 'm' ? 'dd' : ''}"><input id="im" value="${esc(S.m)}" placeholder="${t.mph}" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="${S.dd === 'm'}" aria-controls="ddl">${S.m ? `<button class="xin" type="button" aria-label="${t.clearIn}" onmousedown="event.preventDefault()" onclick="clearIn('m')">×</button>` : `<span class="car" aria-hidden="true">▾</span>`}</div></div></div>${ddHTML()}
-  <div class="filters">${selHTML(S.age != null, t.ageChip + ': ' + (S.age == null ? t.ageNone : t.ages[S.age]), (S.age == null ? [['', t.ageNone]] : []).concat(t.ages.map((a, i) => [i, a])), S.age == null ? '' : S.age, 'age')}${selHTML(!!S.cur, t.cur + ': ' + (S.cur || t.all), [['', t.all], ['JPY', 'JPY'], ['GBP', 'GBP'], ['AUD', 'AUD']], S.cur, 'cur')}${selHTML(!!S.cc, t.cc + ': ' + (S.cc ? t.ccs[S.cc] : t.all), t.ccs.map((a, i) => [i, a]), S.cc, 'cc')}${selHTML(!!S.sort, t.sort + (S.sort ? ': ' + t.sorts[S.sort] : ''), t.sorts.map((a, i) => [i, a]), S.sort, 'sort')}</div></div>${body}`;
+  <div class="filters">${selHTML(S.age != null, t.ageChip + ': ' + (S.age == null ? t.ageNone : t.ages[S.age]), (S.age == null ? [['', t.ageNone]] : []).concat(t.ages.map((a, i) => [i, a])), S.age == null ? '' : S.age, 'age')}${selHTML(!!S.cc, t.cc + ': ' + (S.cc ? t.ccs[S.cc] : t.all), t.ccs.map((a, i) => [i, a]), S.cc, 'cc')}${selHTML(!!S.sort, t.sort + (S.sort ? ': ' + t.sorts[S.sort] : ''), t.sorts.map((a, i) => [i, a]), S.sort, 'sort')}</div></div>${body}`;
   const ib = $('ib'), im = $('im');
   const fresh = () => { S.browsing = true; S.lim = 8; S.open = {}; S.glim = {}; };
   ib.oninput = () => { fresh(); S.b = ib.value; S.fam = ''; S.dd = 'b'; renderList(); };
@@ -629,7 +690,7 @@ function tick(no) {
   const i = S.cmp.indexOf(no);
   if (i >= 0) { S.cmp.splice(i, 1); if (S.cmp.length < 2) S.cmpOpen = false; renderCalc(); }
   else if (S.cmp.length >= 3) { alertCmp(); return; }
-  else { if (!dutyAllow(no)) return; S.cmp.push(no); dutyRecord(no, false); }
+  else { if (!dutyUnlocked()) return; S.cmp.push(no); dutyRecord(no, false); }
   renderList(); renderCmp();
 }
 // Compare starts from a car's result: keep it, pick another car, and the comparison opens.
@@ -644,8 +705,7 @@ function cancelCmp() { S.cmpWait = false; if (S.cmp.length < 2) S.cmp = []; rend
 function alertCmp() { const b = document.querySelector('.cmpbar .t'); if (b) { b.textContent = t.cmpMax; setTimeout(renderCmp, 1800); } }
 function pick(no) {
   const c = DB.find(x => x[0] === no); if (!c) return;
-  if (!dutyAllow(no)) return;
-  if (!S.sel || S.sel[0] !== no) { S.ov = ''; resetS2(); }
+  if (!S.sel || S.sel[0] !== no) { S.ov = ''; resetS2(); LOCK.welcome = ''; }
   S.sel = c; S.browsing = false;
   if (S.cmpWait && !S.cmp.includes(no) && S.cmp.length < 3) { S.cmp.push(no); S.cmpWait = false; S.cmpOpen = true; }
   render();
@@ -653,7 +713,7 @@ function pick(no) {
   if (S.cmpOpen) return;
   if (innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
-window.clickRow = pick;   // duty-signup.js opens the car the visitor was blocked on, after sign-up
+window.clickRow = pick;
 function resetS2() { Object.assign(S2, { open:false, price:'', other:'', detail:false, pekema:'', roadtax:'', transport:'', extra:[] }); }
 
 // ═══ RATES ═══
@@ -667,7 +727,7 @@ function rateNote() {
 }
 const rv = (v, d) => v > 0 ? (+v).toFixed(d) : '–';
 function rateSummary() {
-  return `${rateChip()}<br><b>JPY</b> ${rv(R.JPY, 4)} · <b>GBP</b> ${rv(R.GBP, 2)} · <b>AUD</b> ${rv(R.AUD, 2)} · <b>${t.ship}</b> RM ${fmt(R.SHIP)}`;
+  return `${rateChip()}<br><b>¥1</b> = RM ${rv(R.JPY, 4)} · <b>£1</b> = RM ${rv(R.GBP, 2)} · <b>A$1</b> = RM ${rv(R.AUD, 2)} · <b>${t.ship}</b> RM ${fmt(R.SHIP)}`;
 }
 function renderRates() {
   $('ratesBox').innerHTML = `<div class="rates ${S.ratesOpen ? 'open' : ''}" id="ratesEl"><button class="rs" onclick="S.ratesOpen=!S.ratesOpen;$('ratesEl').classList.toggle('open',S.ratesOpen);this.setAttribute('aria-expanded',S.ratesOpen)" aria-expanded="${S.ratesOpen}" aria-controls="rbody"><span class="v" id="rsum">${rateSummary()}</span><span class="e">${t.edit} <i>▾</i></span></button>
@@ -709,15 +769,21 @@ function renderCalc() {
   if (!S.sel) { el.innerHTML = `<div class="empty">${t.pick}</div>`; lastE = null; return; }
   const c = S.sel, d = dutyOf(c, true), tot = d.D + d.E, w = x => (tot > 0 ? x / tot * 100 : 0).toFixed(1) + '%';
   const act = document.activeElement && document.activeElement.id;
-  const head = `<div id="dutyAcct" class="duty-acct" style="margin:10px 14px 0"></div><div class="selcar fade">${logo(c[1])}<div style="flex:1;min-width:0"><div class="scb">${esc(c[1])}</div><div class="scm">${esc(c[2])}</div><div class="tags"><span>${ccTxt(c[3])}</span><span>${c[4]}</span>${S.age == null ? '' : `<span>${t.ages[S.age]}</span>`}<span class="r">${d.P}</span></div></div></div>
+  const head = `<div id="dutyAcct" class="duty-acct" style="margin:10px 14px 0"></div><div class="selcar fade">${logo(c[1])}<div style="flex:1;min-width:0"><div class="scb">${esc(c[1])}</div><div class="scm">${esc(c[2])}</div><div class="tags"><span>${ccTxt(c[3])}</span><span>${t.from[c[4]]}</span>${S.age == null ? '' : `<span>${t.ages[S.age]}</span>`}<span class="r">${d.P}</span></div></div></div>
   <div class="sec brk"><h3>${t.br}</h3><div class="br">${BR.map(b => `<div class="${b[1] === d.P ? 'on' : ''}">${b[1]}<small>${b[2]}</small></div>`).join('')}</div></div>
   <div class="agestep ${S.age == null ? 'need' : ''}" id="agestep"><h3>${t.ageQ}</h3><div class="ages" role="radiogroup" aria-label="${t.ageQ}">${t.ages.map((a, i) => `<button type="button" role="radio" aria-checked="${S.age === i}" class="${S.age === i ? 'on' : ''}" onclick="setAge(${i})">${a}</button>`).join('')}</div>${S.age == null ? `<p>${t.ageHint}</p>` : ''}</div>`;
   if (S.age == null) {
     el.innerHTML = head + `<div class="empty" style="padding-top:10px">${t.pickAge}</div>`;
     lastE = null; if (window.KGDuty) KGDuty.paint(); return;
   }
+  if (!dutyUnlocked()) {
+    el.innerHTML = head + lockHTML(c, d);
+    lastE = null; if (window.KGDuty) KGDuty.paint();
+    runLine(c); return;
+  }
+  const welcome = LOCK.welcome ? `<div class="lk-ok"><span class="i" aria-hidden="true">✓</span><span><b>${esc(t.lkWelcome(LOCK.welcome.trim() || ''))}</b>${t.lkUnl}</span></div>` : '';
   const howOpen = !!S.howOpen;
-  el.innerHTML = head + `
+  el.innerHTML = head + welcome + `
   <details class="sec how" ${howOpen ? 'open' : ''} ontoggle="S.howOpen=this.open"><summary><h3>${t.how}</h3><span class="chev" aria-hidden="true">›</span></summary>${t.steps.map((s, i) => `<div class="st ${i == 4 ? 'e' : ''}"><span class="n">${'ABCDE'[i]}</span><span class="d">${i == 4 ? s.replace('P', d.P) : s}<small>${[`${sym[c[4]]}${fmt(d.f)} × ${d.rate}`, `${rm(d.A)} × 1.5%`, `${rm(d.B)} + RM ${fmt(R.SHIP)}`, `${rm(d.A)} + ${rm(d.C)}`, `${rm(d.D)} × ${d.P}`][i]}</small></span><span class="a">${rm([d.A, d.B, d.C, d.D, d.E][i])}</span></div>`).join('')}</details>
   <div class="duty">${LG[c[1]] ? `<svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><path d="${LG[c[1]]}"/></svg>` : ''}<div class="k">${t.est}</div><div class="v" id="dv"></div><span class="chipw">${d.P} · ${t.ages[S.age]}</span><div class="s">${t.sub2}</div>
    <div class="dpanel"><div class="bar"><div style="width:${w(d.A)};background:rgba(255,255,255,.55)"></div><div style="width:${w(d.C)};background:#FDE68A"></div><div style="width:${w(d.E)};background:#fff"></div></div>
@@ -807,7 +873,7 @@ function sendWhatsApp() {
 // ═══ COMPARE ═══
 function renderCmp() {
   const el = $('cmp');
-  if (S.cmp.length < 1) { el.innerHTML = ''; return; }
+  if (S.cmp.length < 1 || !dutyUnlocked()) { el.innerHTML = ''; return; }
   const cs = S.cmp.map(n => DB.find(c => c[0] === n)).filter(Boolean), ds = cs.map(c => dutyOf(c)), lo = Math.min(...ds.map(d => d.E));
   if (S.cmpOpen && cs.length >= 2 && S.age == null) {
     el.innerHTML = `<div class="scrim" onclick="S.cmpOpen=false;renderCmp()"></div><div class="sheet fade" role="dialog" aria-label="${t.cmpT}"><div class="grab"></div><div class="hd2"><h3>${t.cmpT}</h3><button class="close" onclick="S.cmpOpen=false;renderCmp()">${t.cmpClose}</button></div><p class="rnote" style="margin:0 0 10px">${t.cmpNeedAge}</p><div class="agestep need" style="margin:0"><h3>${t.ageQ}</h3><div class="ages">${t.ages.map((a, i) => `<button type="button" onclick="setAge(${i})">${a}</button>`).join('')}</div></div></div>`;
