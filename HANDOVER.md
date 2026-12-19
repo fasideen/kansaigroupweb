@@ -36,6 +36,8 @@
 > - Strings: `offer-i18n.js` (load before `auction-i18n.js`, which merges `window.KG_I18N_EXTRA`). Terms gained section 4A (same version number).
 > - Tested on a local Postgres 16 + PostgREST copy with the earlier migrations applied first: SQL checks and browser runs on phone and desktop (register, bid, outbid, comment rules, requests, watch, staff reply, winner, forfeit, runner-up).
 
+> **Update 19 Dec 2026:** checks are logged once the car age is picked (`dutyRecord(no)`), so the Auction Manager shows their duty; the WhatsApp button shares the duty to the visitor's own contacts again (`wa.me/?text=`), same tab on phones.
+
 > **Update 18 Dec 2026 (2): Duty result shows only the duty.** The red box shows the duty and the car age only (no car value, shipping, total or percentage). "Calculate total landed cost" (AP) and "Override FOB" are removed from the page (`step2HTML` / `S2` code kept but not shown). The WhatsApp button now opens a chat with Kansai (601151177026) with the car, age and duty filled in, in the page language (`t.waMsg`); on phones it opens in the same tab so iOS and in-app browsers hand it to WhatsApp.
 
 > **Update 18 Dec 2026: Duty calculator sign-up before the first duty** (branch `claude/project-thread-7d134v`, no database change).
