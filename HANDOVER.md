@@ -36,6 +36,12 @@
 > - Strings: `offer-i18n.js` (load before `auction-i18n.js`, which merges `window.KG_I18N_EXTRA`). Terms gained section 4A (same version number).
 > - Tested on a local Postgres 16 + PostgREST copy with the earlier migrations applied first: SQL checks and browser runs on phone and desktop (register, bid, outbid, comment rules, requests, watch, staff reply, winner, forfeit, runner-up).
 
+> **Update 19 Dec 2026: duty values on the server** (branch `claude/project-thread-91i8qq`, migration `supabase/migrations/20261219090000_duty_server.sql`, **not applied yet**).
+> - The Customs price guide (FOB for every car and age) is no longer public. `cars.json` keeps only `[no, brand, model, cc, currency]` for the search list. The FOB lives in the private table `duty_cars`; the page asks `duty_quote(p_token, p_car_no, p_age)` for one car at one age, signed-in accounts only. Limits: 60 new cars an hour and 300 a day per account, 600 a day per internet address (asking again for a car quoted in the last day is free). Quotes are logged in `duty_quotes`.
+> - The rows of `duty_cars` are NOT in the repository (it is public): they are in the project's private files, `duty-server/duty-cars-seed.sql` (2,275 rows, re-runnable).
+> - "Sort by duty" is removed from the list (it needed every car's value in the browser). `duty-calculator-old.html` and `duty-calculator-new.html` (full copies of the old data-in-browser calculator) are removed and redirect to `/duty-calculator.html`.
+> - **Order:** apply the migration, then run the seed, then deploy the front end. Until the front end is deployed, the old page keeps working from its old `cars.json`.
+
 > **Update 18 Dec 2026 (2): Duty result shows only the duty.** The red box shows the duty and the car age only (no car value, shipping, total or percentage). "Calculate total landed cost" (AP) and "Override FOB" are removed from the page (`step2HTML` / `S2` code kept but not shown). The WhatsApp button now opens a chat with Kansai (601151177026) with the car, age and duty filled in, in the page language (`t.waMsg`); on phones it opens in the same tab so iOS and in-app browsers hand it to WhatsApp.
 
 > **Update 18 Dec 2026: Duty calculator sign-up before the first duty** (branch `claude/project-thread-7d134v`, no database change).

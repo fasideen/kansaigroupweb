@@ -7,6 +7,7 @@
 //
 //   KGDuty.ready()          true once the sign-up screens can open
 //   KGDuty.ask(car)         open the sign-up ("Your duty is ready") for this car name
+//   KGDuty.quote(no, age)   the car's Customs value from the server: Promise {ok, fob} or {ok:false, reason}
 //   KGDuty.record(v)        log a check to the account: {no, car, cc, cur, duty}
 //   KGDuty.paint()          fill #dutyAcct (who is signed in)
 //   KGDuty.lang()           redraw after a language change
@@ -98,8 +99,19 @@
     paint();
     if (typeof window.dutyAccountReady === 'function') window.dutyAccountReady();
   }
+  // The Customs value (FOB) of one car at one age, from the server, for the signed-in account.
+  // Resolves {ok, fob} or {ok:false, reason: 'signed_out' | 'limit' | 'no_car' | 'error'}.
+  function quote(no, age) {
+    if (!sb || !KGAccount.token()) return Promise.resolve({ ok: false, reason: 'signed_out' });
+    return sb.rpc('duty_quote', { p_token: KGAccount.token(), p_car_no: no, p_age: age }).then(function (r) {
+      if (r.error || !r.data) return { ok: false, reason: 'error' };
+      if (r.data.reason === 'signed_out') KGAccount.expired();
+      return r.data;
+    }, function () { return { ok: false, reason: 'error' }; });
+  }
   window.KGDuty = {
     ready: function () { return !!sb; },
+    quote: quote,
     ask: ask,
     record: function (v) { if (sb) record(v); else (window.__dutyQ = window.__dutyQ || []).push(v); },
     paint: paint,

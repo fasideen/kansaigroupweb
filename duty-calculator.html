@@ -122,6 +122,13 @@ button{background:none;border:0;cursor:pointer;padding:0}
 .lk-car{font-size:15px;font-weight:700;margin-top:4px;line-height:1.35;overflow-wrap:anywhere}
 .lk-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:12px;background:#fff;color:var(--red);font-weight:800;font-size:16px;line-height:1.2;padding:8px 12px;text-align:center;cursor:pointer;box-shadow:0 8px 18px -6px rgba(0,0,0,.35)}
 .lk-free{text-align:center;font-size:12px;opacity:.92;margin-top:8px}
+.qbox{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 14px 0;border-radius:12px;padding:22px 14px;background:#F6F7FA;border:1px solid #E6E8EE;color:#4B5266;font-size:13.5px;line-height:1.45;text-align:center}
+.qbox.err{flex-direction:column;align-items:stretch;background:#FEF2F2;border-color:#FECACA;color:#7F1D1D;padding:14px}
+.qbox.err p{margin:0}.qbox.err .cta{margin:0;width:100%;box-sizing:border-box}
+.qretry{align-self:center;border:1px solid #DC2626;background:#fff;color:#DC2626;border-radius:10px;padding:9px 18px;font:600 13.5px Inter,sans-serif;cursor:pointer;min-height:40px}
+.qspin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #E3E5EC;border-top-color:#DC2626;animation:qspin .8s linear infinite;flex:none;vertical-align:middle}
+@keyframes qspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.qspin{animation-duration:2.4s}}
 .lk-ok{display:flex;gap:10px;align-items:flex-start;margin:12px 14px 0;border-radius:12px;padding:11px 12px;background:#ECFDF3;border:1px solid #BBF0CF;color:#166534;font-size:13px;line-height:1.45}
 .lk-ok .i{flex:none;width:22px;height:22px;border-radius:50%;background:#16A34A;color:#fff;font-weight:800;font-size:13px;line-height:22px;text-align:center}
 .lk-ok b{display:block;font-size:14px}
@@ -367,7 +374,7 @@ en:{from:{JPY:'From Japan',GBP:'From UK',AUD:'From Australia'},lkCalc:'Calculati
   ["I can't find my vehicle model. What should I do?","Try searching with just the brand name, or a shorter keyword from the model. If it's still not listed, contact our team directly for a manual estimate."]],
  foot:'Estimates only, for reference. Exchange rates and duty may differ from the official assessment by the Royal Malaysian Customs Department. Official rates:',
  cmpBar:n=>`${n} ${n===1?'car':'cars'} to compare`,cmpOn:'In compare',cmpStart:'Compare with another car',cmpPickN:n=>`Now pick another car from the list to compare with ${n}.`,cmpWaitB:'Pick another car to compare',cmpView:n=>`View comparison (${n} cars)`,cmpMore:'+ Add another car',cmpCancel:'Cancel',cmpGo:'Compare',cmpClear:'Clear',cmpT:'Compare duty',cmpClose:'Close',cmpRm:'Remove',cmpMax:'You can compare up to 3 cars.',rowsC:['Car','Engine','FOB','Duty rate','Duty','Car value + duty'],
- printTitle:'Kansai Group: import duty estimate',printSub:d=>`Generated ${d} · For reference only, subject to official Customs assessment`,rate:'rate'},
+ printTitle:'Kansai Group: import duty estimate',printSub:d=>`Generated ${d} · For reference only, subject to official Customs assessment`,rate:'rate',qLoad:'Getting the Customs value…',qLimit:'You have checked many cars in a short time. Please try again in an hour, or WhatsApp us and we will check it for you.',qErr:'Could not load the duty. Check your connection and try again.',qRetry:'Try again'},
 bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira duti anda…',lkSteps:['Harga Kastam (FOB)','Kadar Kastam hari ini','Penghantaran & insurans',p=>'Kadar duti '+p],lkReady:'Duti anda sudah siap',lkBtn:'Kira duti saya',lkFree:'Percuma · 30 saat · Tiada e-mel',lkWelcome:n=>'Akaun dibuat. Selamat datang, '+n+'!',lkUnl:'Semakan duti tanpa had pada mana-mana telefon atau komputer.',ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umurnya, jadi pilih yang betul.',ageChip:'Umur kereta',ageNone:'pilih',pickAge:'Pilih umur kereta di atas untuk melihat duti.',cmpNeedAge:'Pilih umur kereta untuk membanding duti.',brandsH:'Jenama',modelsH:'Model',clearIn:'Kosongkan',addCost:'+ Tambah kos lain',costName:'Nama kos',costRm:'Buang',ageStep:'Langkah 3',ban:'Sedia untuk import?',banA:'Lihat stok kami di KL →',banW:'WhatsApp kami →',h1:'Kalkulator duti import',lead:'Cari dalam panduan harga Kastam, pilih kereta, dan lihat duti importnya.',
  vl:'Senarai kenderaan',total:n=>n.toLocaleString()+' jumlah',found:n=>n.toLocaleString()+' dijumpai',brand:'Jenama',model:'Model / kata kunci',bph:'cth. Toyota',mph:'cth. Alphard',
  ages:['12–24 bulan','24–36 bulan','36–48 bulan','48–60 bulan','60+ bulan'],cur:'Mata wang',all:'Semua',cc:'CC',ccs:['Semua CC','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
@@ -391,7 +398,7 @@ bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira d
   ['Saya tidak jumpa model kenderaan saya. Apa perlu saya buat?','Cuba cari dengan nama jenama sahaja, atau kata kunci lebih pendek daripada model. Jika masih tidak disenaraikan, hubungi pasukan kami terus untuk anggaran manual.']],
  foot:'Anggaran sahaja, untuk rujukan. Kadar tukaran dan duti mungkin berbeza daripada penilaian rasmi Jabatan Kastam Diraja Malaysia. Kadar rasmi:',
  cmpBar:n=>`${n} kereta untuk dibanding`,cmpOn:'Dalam bandingan',cmpStart:'Banding dengan kereta lain',cmpPickN:n=>`Sekarang pilih kereta lain dari senarai untuk dibanding dengan ${n}.`,cmpWaitB:'Pilih kereta lain untuk dibanding',cmpView:n=>`Lihat bandingan (${n} kereta)`,cmpMore:'+ Tambah kereta lain',cmpCancel:'Batal',cmpGo:'Banding',cmpClear:'Kosong',cmpT:'Banding duti',cmpClose:'Tutup',cmpRm:'Buang',cmpMax:'Anda boleh banding sehingga 3 kereta.',rowsC:['Kereta','Enjin','FOB','Kadar duti','Duti','Nilai kereta + duti'],
- printTitle:'Kansai Group: anggaran duti import',printSub:d=>`Dijana ${d} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi Kastam`,rate:'kadar'},
+ printTitle:'Kansai Group: anggaran duti import',printSub:d=>`Dijana ${d} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi Kastam`,rate:'kadar',qLoad:'Mendapatkan nilai Kastam…',qLimit:'Anda telah menyemak banyak kereta dalam masa singkat. Sila cuba lagi dalam sejam, atau WhatsApp kami dan kami akan semak untuk anda.',qErr:'Duti tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.',qRetry:'Cuba lagi'},
 zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正在计算您的关税…',lkSteps:['海关价格 (FOB)','今日海关汇率','运费和保险',p=>'关税税率 '+p],lkReady:'您的关税已算好',lkBtn:'计算我的关税',lkFree:'免费 · 30 秒 · 无需邮箱',lkWelcome:n=>'账户已创建。欢迎您，'+n+'！',lkUnl:'可在任何手机或电脑上无限次查询关税。',ageQ:'车龄多久？',ageHint:'海关估值取决于车龄，请选择正确的车龄。',ageChip:'车龄',ageNone:'请选择',pickAge:'请在上方选择车龄以查看税额。',cmpNeedAge:'请选择车龄以对比税额。',brandsH:'品牌',modelsH:'车型',clearIn:'清除',addCost:'+ 添加其他费用',costName:'费用名称',costRm:'移除',ageStep:'第 3 步',ban:'准备进口？',banA:'查看我们在吉隆坡的现车 →',banW:'WhatsApp 联系我们 →',h1:'进口税计算器',lead:'在海关价格指南中搜索，选择车型，即可查看进口税。',
  vl:'车辆列表',total:n=>'共 '+n.toLocaleString()+' 辆',found:n=>'找到 '+n.toLocaleString()+' 辆',brand:'品牌',model:'型号 / 关键词',bph:'例如 Toyota',mph:'例如 Alphard',
  ages:['12–24 个月','24–36 个月','36–48 个月','48–60 个月','60+ 个月'],cur:'货币',all:'全部',cc:'排量',ccs:['全部排量','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
@@ -415,7 +422,7 @@ zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正�
   ['找不到我的车型怎么办？','请尝试只输入品牌名称，或使用型号中更短的关键词。如果仍然找不到，请直接联系我们的团队获取人工估算。']],
  foot:'仅供参考的估算。汇率和税额可能与马来西亚皇家关税局的正式核定有所不同。官方汇率：',
  cmpBar:n=>`${n} 辆待对比`,cmpOn:'已加入对比',cmpStart:'与其他车型对比',cmpPickN:n=>`请从列表中再选一辆车，与 ${n} 对比。`,cmpWaitB:'请再选一辆车进行对比',cmpView:n=>`查看对比（${n} 辆）`,cmpMore:'+ 再加一辆车',cmpCancel:'取消',cmpGo:'对比',cmpClear:'清除',cmpT:'税额对比',cmpClose:'关闭',cmpRm:'移除',cmpMax:'最多可对比 3 辆车。',rowsC:['车型','引擎','FOB','税率','税额','车价 + 税额'],
- printTitle:'Kansai Group：进口税估算',printSub:d=>`生成于 ${d} · 仅供参考，以海关正式核定为准`,rate:'汇率'}
+ printTitle:'Kansai Group：进口税估算',printSub:d=>`生成于 ${d} · 仅供参考，以海关正式核定为准`,rate:'汇率',qLoad:'正在获取海关估值…',qLimit:'您在短时间内查询了很多车辆。请一小时后再试，或通过 WhatsApp 联系我们，我们帮您查询。',qErr:'无法加载税额。请检查网络后重试。',qRetry:'重试'}
 };
 let LANG = window.KG_LANG || 'en';
 let t = L[LANG];
@@ -436,17 +443,19 @@ window.KGAccountLang = () => LANG;
 // account scripts load after the car list, and a refresh must not open a duty for free.
 const LOCK = { open: true, failed: false, ran: null, asked: false, welcome: '' };
 function dutyUnlocked() {
-  if (!LOCK.open || LOCK.failed) return true;          // account scripts could not load at all: the calculator still works
+  if (!LOCK.open) return true;
   if (window.KGAccount) return !!KGAccount.me();
   try { return !!(localStorage.getItem('kansaiSession') && localStorage.getItem('kansaiAccount')); } catch (e) { return false; }
 }
 function dutyRecord(no, withDuty) {
   const c = DB.find(x => x[0] === no); if (!c) return;
-  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: withDuty && S.sel && S.sel[0] === no && S.age != null ? dutyOf(c, true).E : null };
+  const now = withDuty && S.sel && S.sel[0] === no && S.age != null;
+  if (now && !dutyOf(c, true).ok) { Q.rec = no; need(c); return; }   // logged with its duty once the server answers
+  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: now ? dutyOf(c, true).E : null };
   if (window.KGDuty) KGDuty.record(v); else (window.__dutyQ = window.__dutyQ || []).push(v);
 }
 // Called by duty-signup.js
-window.dutyAccountReady = () => { if (LOCK.wait) { LOCK.wait = false; askNow(); } };
+window.dutyAccountReady = () => { if (LOCK.wait) { LOCK.wait = false; askNow(); } renderCalc(); renderCmp(); };
 window.dutyAccountFailed = () => { LOCK.failed = true; renderCalc(); };
 window.dutyAccountChanged = () => { if (!LOCK.asked) { lastE = null; renderCalc(); } };
 window.dutyAskClosed = () => { LOCK.asked = false; renderCalc(); };
@@ -488,7 +497,7 @@ const logo = (b, cls = '') => `<span class="bd ${cls}" aria-hidden="true">${LG[b
 
 // ═══ STATE ═══
 let DB = [];
-const S = { b:'', m:'', fam:'', dd:null, howOpen:null, age:null, cur:'', cc:0, sort:0, lim:8, view:'grp', open:{}, glim:{}, sel:null, ov:'', cmp:[], cmpOpen:false, cmpWait:false, ratesOpen:false };
+const S = { b:'', m:'', fam:'', dd:null, howOpen:null, age:null, cur:'', cc:0, lim:8, view:'grp', open:{}, glim:{}, sel:null, ov:'', cmp:[], cmpOpen:false, cmpWait:false, ratesOpen:false };
 const R = { JPY:0, GBP:0, AUD:0, SHIP:1200 };
 let RATE_STATE = 'loading', RATE_DATE = null;   // loading | customs | bnm | fail | own | shared
 const AP_STD = 25000, AP_QUOTA = 35000;
@@ -496,11 +505,32 @@ const S2 = { open:false, price:'', other:'', detail:false, pekema:'', roadtax:''
 try { const a = JSON.parse(localStorage.getItem('kansaiAP')); if (a && (a.amount === AP_STD || a.amount === AP_QUOTA)) S2.ap = a.amount; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem('kansaiDutyShip')); if (s && +s.rShip >= 0 && s.rShip !== '') R.SHIP = +s.rShip; } catch (e) {}
 
+// The Customs value (FOB) of each car stays on the server (duty_quote): the page asks for one car
+// at one age, only for a signed-in account. Answers are kept for the visit, so changing the rates,
+// the language or the comparison asks nothing again.
+const Q = { v: new Map(), busy: new Set(), err: new Map(), rec: null };
+const qk = (no, age) => no + '|' + age;
+function need(c, age = S.age) {
+  if (!c || age == null || !dutyUnlocked()) return;
+  const k = qk(c[0], age);
+  if (Q.v.has(k) || Q.busy.has(k) || Q.err.has(k)) return;
+  if (!window.KGDuty || !KGDuty.ready()) { if (LOCK.failed) { Q.err.set(k, 'error'); renderCalc(); } return; }   // asked again once the account is ready
+  Q.busy.add(k); Q.err.delete(k);
+  KGDuty.quote(c[0], age).then(r => {
+    Q.busy.delete(k);
+    if (r && r.ok && +r.fob > 0) Q.v.set(k, +r.fob);
+    else if (!(r && r.reason === 'signed_out')) Q.err.set(k, r && r.reason === 'limit' ? 'limit' : 'error');   // signed out: the sign-in shows again
+    if (Q.rec === c[0] && Q.v.has(k) && S.sel && S.sel[0] === c[0] && S.age === age) { Q.rec = null; dutyRecord(c[0], true); }
+    renderCalc(); renderCmp();
+  });
+}
+function retryQuote() { if (S.sel && S.age != null) { Q.err.delete(qk(S.sel[0], S.age)); need(S.sel); renderCalc(); } }
 function dutyOf(c, useOv) {
   const ovn = parseFloat(String(S.ov).replace(/,/g, '')), ov = useOv && ovn > 0 ? ovn : 0;
-  const fob = c[5 + (S.age == null ? 0 : S.age)], f = ov || fob, rate = R[c[4]] || 0;
+  const k = qk(c[0], S.age == null ? 0 : S.age), fob = Q.v.has(k) ? Q.v.get(k) : null;
+  const f = ov || fob || 0, rate = R[c[4]] || 0;
   const A = f * rate, B = A * .015, C = B + R.SHIP, D = A + C, br = brOf(c[3]), E = D * br[0];
-  return { fob, f, rate, A, B, C, D, E, p: br[0], P: br[1] };
+  return { ok: fob != null, err: Q.err.get(k) || null, fob, f, rate, A, B, C, D, E, p: br[0], P: br[1] };
 }
 
 // ═══ SEARCH ═══
@@ -509,14 +539,12 @@ function results() {
   const bq = words(S.b), mq = words(S.m);
   if (!bq.length && !mq.length) return null;
   if (S.fam) { let r = DB.filter(c => FK.get(c[0]) === S.fam && (!S.cur || c[4] === S.cur) && (!S.cc || ccB(c[3]) === S.cc));
-    if (S.sort) r = r.slice().sort((a, b) => (dutyOf(a).E - dutyOf(b).E) * (S.sort === 1 ? 1 : -1));
     return r; }
   let r = DB.filter(c => {
     const bw = words(c[1]), mw = words(c[2]);
     return bq.every(q => bw.some(w => w.startsWith(q))) && mq.every(q => mw.some(w => w.startsWith(q)) || c[2].toUpperCase().replace(/[\s-]/g, '').includes(q.replace(/-/g, '')))
       && (!S.cur || c[4] === S.cur) && (!S.cc || ccB(c[3]) === S.cc);
   });
-  if (S.sort) r = r.slice().sort((a, b) => (dutyOf(a).E - dutyOf(b).E) * (S.sort === 1 ? 1 : -1));
   return r;
 }
 
@@ -669,7 +697,7 @@ function renderList() {
       (r.length > S.lim ? `<button class="more" onclick="S.lim+=8;renderList()">${t.more(Math.min(8, r.length - S.lim))}</button>` : '<div style="height:8px"></div>'); }
   el.innerHTML = `<div class="ch"><h2><span class="no">1</span>${t.vl}</h2><span class="pill">${r && !mobilePicked ? t.found(r.length) : t.total(DB.length)}</span></div>
   <div class="cb" style="padding-bottom:0"><div class="g2"><div><label class="fl" for="ib">${t.brand}</label><div class="in ${S.dd === 'b' ? 'dd' : ''}">${S.b && BRANDS.some(x => x.b === S.b.toUpperCase()) ? logo(S.b.toUpperCase(), 'lg-i') : ''}<input id="ib" value="${esc(S.b)}" placeholder="${t.bph}" autocomplete="off" enterkeyhint="next" role="combobox" aria-expanded="${S.dd === 'b'}" aria-controls="ddl">${S.b ? `<button class="xin" type="button" aria-label="${t.clearIn}" onmousedown="event.preventDefault()" onclick="clearIn('b')">×</button>` : `<span class="car" aria-hidden="true">▾</span>`}</div></div><div><label class="fl" for="im">${t.model}</label><div class="in ${S.dd === 'm' ? 'dd' : ''}"><input id="im" value="${esc(S.m)}" placeholder="${t.mph}" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="${S.dd === 'm'}" aria-controls="ddl">${S.m ? `<button class="xin" type="button" aria-label="${t.clearIn}" onmousedown="event.preventDefault()" onclick="clearIn('m')">×</button>` : `<span class="car" aria-hidden="true">▾</span>`}</div></div></div>${ddHTML()}
-  <div class="filters">${selHTML(S.age != null, t.ageChip + ': ' + (S.age == null ? t.ageNone : t.ages[S.age]), (S.age == null ? [['', t.ageNone]] : []).concat(t.ages.map((a, i) => [i, a])), S.age == null ? '' : S.age, 'age')}${selHTML(!!S.cc, t.cc + ': ' + (S.cc ? t.ccs[S.cc] : t.all), t.ccs.map((a, i) => [i, a]), S.cc, 'cc')}${selHTML(!!S.sort, t.sort + (S.sort ? ': ' + t.sorts[S.sort] : ''), t.sorts.map((a, i) => [i, a]), S.sort, 'sort')}</div></div>${body}`;
+  <div class="filters">${selHTML(S.age != null, t.ageChip + ': ' + (S.age == null ? t.ageNone : t.ages[S.age]), (S.age == null ? [['', t.ageNone]] : []).concat(t.ages.map((a, i) => [i, a])), S.age == null ? '' : S.age, 'age')}${selHTML(!!S.cc, t.cc + ': ' + (S.cc ? t.ccs[S.cc] : t.all), t.ccs.map((a, i) => [i, a]), S.cc, 'cc')}</div></div>${body}`;
   const ib = $('ib'), im = $('im');
   const fresh = () => { S.browsing = true; S.lim = 8; S.open = {}; S.glim = {}; };
   ib.oninput = () => { fresh(); S.b = ib.value; S.fam = ''; S.dd = 'b'; renderList(); };
@@ -781,6 +809,12 @@ function renderCalc() {
     lastE = null; if (window.KGDuty) KGDuty.paint();
     runLine(c); return;
   }
+  if (!d.ok) {
+    need(c);
+    el.innerHTML = head + (d.err ? `<div class="qbox err" role="alert"><p>${d.err === 'limit' ? t.qLimit : t.qErr}</p>${d.err === 'limit' ? `<button type="button" class="cta" onclick="sendWhatsApp(true)">${ico.wa} ${t.wa}</button>` : `<button type="button" class="qretry" onclick="retryQuote()">${t.qRetry}</button>`}</div>`
+      : `<div class="qbox" role="status" aria-live="polite"><span class="qspin" aria-hidden="true"></span>${t.qLoad}</div>`);
+    if (window.KGDuty) KGDuty.paint(); return;
+  }
   const welcome = LOCK.welcome ? `<div class="lk-ok"><span class="i" aria-hidden="true">✓</span><span><b>${esc(t.lkWelcome(LOCK.welcome.trim() || ''))}</b>${t.lkUnl}</span></div>` : '';
   const howOpen = !!S.howOpen;
   el.innerHTML = head + welcome + `
@@ -860,7 +894,7 @@ function copyShareLink() {
 function sendWhatsApp() {
   if (!S.sel) return;
   const c = S.sel, d = dutyOf(c, true);
-  const url = 'https://wa.me/601151177026?text=' + encodeURIComponent(t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], rm(d.E)) + '\n' + shareURL());
+  const url = 'https://wa.me/601151177026?text=' + encodeURIComponent(t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], d.ok ? rm(d.E) : '–') + '\n' + shareURL());
   if (window.gtag) try { gtag('event', 'duty_whatsapp'); } catch (e) {}
   // Phones: same tab, so in-app browsers and iOS hand it straight to WhatsApp. Computers: new tab.
   if (matchMedia('(pointer:coarse)').matches) location.href = url; else window.open(url, '_blank', 'noopener');
@@ -870,7 +904,10 @@ function sendWhatsApp() {
 function renderCmp() {
   const el = $('cmp');
   if (S.cmp.length < 1 || !dutyUnlocked()) { el.innerHTML = ''; return; }
-  const cs = S.cmp.map(n => DB.find(c => c[0] === n)).filter(Boolean), ds = cs.map(c => dutyOf(c)), lo = Math.min(...ds.map(d => d.E));
+  const cs = S.cmp.map(n => DB.find(c => c[0] === n)).filter(Boolean), ds = cs.map(c => dutyOf(c));
+  cs.forEach(c => need(c));
+  const got = ds.filter(d => d.ok), lo = got.length ? Math.min(...got.map(d => d.E)) : null;
+  const wait = d => d.err ? '–' : '<span class="qspin" aria-label="' + esc(t.qLoad) + '"></span>';
   if (S.cmpOpen && cs.length >= 2 && S.age == null) {
     el.innerHTML = `<div class="scrim" onclick="S.cmpOpen=false;renderCmp()"></div><div class="sheet fade" role="dialog" aria-label="${t.cmpT}"><div class="grab"></div><div class="hd2"><h3>${t.cmpT}</h3><button class="close" onclick="S.cmpOpen=false;renderCmp()">${t.cmpClose}</button></div><p class="rnote" style="margin:0 0 10px">${t.cmpNeedAge}</p><div class="agestep need" style="margin:0"><h3>${t.ageQ}</h3><div class="ages">${t.ages.map((a, i) => `<button type="button" onclick="setAge(${i})">${a}</button>`).join('')}</div></div></div>`;
     return;
@@ -879,17 +916,17 @@ function renderCmp() {
     el.innerHTML = `<div class="scrim" onclick="S.cmpOpen=false;renderCmp()"></div><div class="sheet fade" role="dialog" aria-label="${t.cmpT}"><div class="grab"></div><div class="hd2"><h3>${t.cmpT}</h3><button class="close" onclick="S.cmpOpen=false;renderCmp()">${t.cmpClose}</button></div>
     <table class="cmpt"><tr><th>${t.rowsC[0]}</th>${cs.map(c => `<td>${esc(c[1])}<br>${esc(c[2])}<br><button class="rmv" onclick="tick(${c[0]})">${t.cmpRm}</button></td>`).join('')}</tr>
     <tr><th>${t.rowsC[1]}</th>${cs.map(c => `<td>${ccTxt(c[3])}</td>`).join('')}</tr>
-    <tr><th>${t.rowsC[2]}</th>${cs.map(c => `<td>${sym[c[4]]}${fmt(c[5 + S.age])}</td>`).join('')}</tr>
+    <tr><th>${t.rowsC[2]}</th>${cs.map((c, i) => `<td>${ds[i].ok ? sym[c[4]] + fmt(ds[i].fob) : wait(ds[i])}</td>`).join('')}</tr>
     <tr><th>${t.rowsC[3]}</th>${ds.map(d => `<td>${d.P}</td>`).join('')}</tr>
-    <tr><th>${t.rowsC[4]}</th>${ds.map(d => `<td class="${d.E === lo ? 'best' : ''}">${rm(d.E)}</td>`).join('')}</tr>
-    <tr><th>${t.rowsC[5]}</th>${ds.map(d => `<td>${rm(d.D + d.E)}</td>`).join('')}</tr></table>${cs.length < 3 ? `<button type="button" class="cmpmore" onclick="S.cmpWait=true;S.cmpOpen=false;S.browsing=true;render();setTimeout(()=>$('list').scrollIntoView({behavior:'smooth',block:'start'}),40)">${t.cmpMore}</button>` : ''}</div>`;
+    <tr><th>${t.rowsC[4]}</th>${ds.map(d => `<td class="${d.ok && d.E === lo ? 'best' : ''}">${d.ok ? rm(d.E) : wait(d)}</td>`).join('')}</tr>
+    <tr><th>${t.rowsC[5]}</th>${ds.map(d => `<td>${d.ok ? rm(d.D + d.E) : wait(d)}</td>`).join('')}</tr></table>${cs.length < 3 ? `<button type="button" class="cmpmore" onclick="S.cmpWait=true;S.cmpOpen=false;S.browsing=true;render();setTimeout(()=>$('list').scrollIntoView({behavior:'smooth',block:'start'}),40)">${t.cmpMore}</button>` : ''}</div>`;
   } else if (S.cmpWait) {
     S.cmpOpen = false;
     const last = cs[cs.length - 1];
     el.innerHTML = `<div class="cmpbar fade"><div class="t"><b>${t.cmpWaitB}</b>${esc(t.cmpPickN(last[2]))}</div><button class="x" onclick="cancelCmp()">${t.cmpCancel}</button>${cs.length >= 2 ? `<button onclick="S.cmpWait=false;S.cmpOpen=true;renderCmp()">${t.cmpGo}</button>` : ''}</div>`;
   } else {
     S.cmpOpen = false;
-    el.innerHTML = `<div class="cmpbar fade"><div class="t"><b>${t.cmpBar(cs.length)}</b>${S.age == null ? t.ageChip + ': ' + t.ageNone : `RM ${fmt(Math.min(...ds.map(d => d.E)) / 1000, 1)}k${cs.length > 1 ? ' – ' + fmt(Math.max(...ds.map(d => d.E)) / 1000, 1) + 'k' : ''}`}</div><button class="x" onclick="S.cmp=[];S.cmpWait=false;render()">${t.cmpClear}</button>${cs.length >= 2 ? `<button onclick="S.cmpOpen=true;renderCmp()">${t.cmpGo}</button>` : ''}</div>`;
+    el.innerHTML = `<div class="cmpbar fade"><div class="t"><b>${t.cmpBar(cs.length)}</b>${S.age == null ? t.ageChip + ': ' + t.ageNone : !got.length ? '' : `RM ${fmt(lo / 1000, 1)}k${got.length > 1 ? ' – ' + fmt(Math.max(...got.map(d => d.E)) / 1000, 1) + 'k' : ''}`}</div><button class="x" onclick="S.cmp=[];S.cmpWait=false;render()">${t.cmpClear}</button>${cs.length >= 2 ? `<button onclick="S.cmpOpen=true;renderCmp()">${t.cmpGo}</button>` : ''}</div>`;
   }
 }
 
