@@ -8,7 +8,7 @@
    The groups for the larger models are written by hand below and were checked against every
    version in cars.json. A version that matches no rule goes to "Other versions", so a new version
    added to cars.json is never lost, it just isn't grouped until a rule is added for it.
-   row = [no, brand, model, cc, currency, fob12, fob24, fob36, fob48, fob60] */
+   row = [no, brand, model, cc, currency]  (the Customs values stay on the server: duty_quote) */
 (function () {
   var WEL = /WELCAB|WELLCAB|WELL CAB|LIFT[ -]*UP|TILT SEAT|WHEELCHAIR/;
 
