@@ -185,7 +185,7 @@ details.how[open] summary{margin-bottom:8px}
 .xrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px;gap:6px;align-items:center}
 .xrm{height:46px;border-radius:12px;font-size:20px;color:var(--mid)}.xrm:hover{color:var(--red)}
 .addc{align-self:flex-start;color:var(--red2);font-weight:700;font-size:13px;padding:8px 2px}
-@media print{.agestep{display:none!important}details.how{display:block}}
+@media print{.agestep{display:none!important}details.how{display:none!important}}
 /* rates */
 .rates{margin:0 14px;border:1px solid rgba(20,24,42,.08);border-radius:14px;background:rgba(255,255,255,.75)}
 .rs{display:flex;align-items:center;gap:8px;padding:10px 12px;width:100%;text-align:left}
@@ -836,25 +836,23 @@ function setAP(n) { S2.ap = n; try { localStorage.setItem('kansaiAP', JSON.strin
 function clearSel() { S.sel = null; S.ov = ''; resetS2(); render(); }
 
 // ═══ COPY / SHARE / WHATSAPP ═══
-function quoteText(full) {
+// Copy and WhatsApp share the same short text: the car, its age, the duty and a link back.
+// No breakdown, FOB or exchange rates.
+function quoteText() {
   const c = S.sel, d = dutyOf(c, true);
-  let s = `${t.printTitle}\n${c[1]} ${c[2]}\n${ccTxt(c[3])} · ${c[4]} · ${t.ages[S.age]}\n\nFOB: ${fmt(d.f)} ${c[4]} (${t.rate} ${(+d.rate).toFixed(4)})\n${t.steps[0]} (A): ${rm(d.A)}\n${t.steps[2]} (C): ${rm(d.C)}\n${t.steps[3]} (D): ${rm(d.D)}\n${t.dutyS}: ${d.P}\n\n${t.est.toUpperCase()}: ${rm(d.E)}`;
-  if (full && S2.open) { const T = s2Totals(c, d);
-    s += `\n\n${t.s2Price}: ${T.has ? rm(T.priceRM) : t.s2NotEntered}\n${t.s2APShort}: ${rm(T.ap)}\n${t.s2Other.replace(' (RM)', '')}: ${rm(T.other)}\n${(T.has ? t.s2Total : t.s2Partial).toUpperCase()}: ${rm(T.total)}`; }
-  return s + `\n*${t.sub2}`;
+  return t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], rm(d.E)) + '\n' + shareURL();
 }
 function copyText(text, btnId, done) {
   const b = $(btnId), ok = () => { if (!b) return; const sp = b.querySelector('span'), o = sp.textContent; sp.textContent = done; b.classList.add('done'); setTimeout(() => { sp.textContent = o; b.classList.remove('done'); }, 1800); };
   const fb = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} document.body.removeChild(ta); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fb); else fb();
 }
-function copyResult() { if (S.sel) copyText(quoteText(true), 'copyBtn', t.copied); }
+function copyResult() { if (S.sel) copyText(quoteText(), 'copyBtn', t.copied); }
+// A shared link opens the same car and age, with today's rates (the person opening it signs up to see the duty).
 function shareURL() {
   const p = new URLSearchParams();
-  p.set('car', S.sel[0]); p.set('age', S.age); p.set('jpy', R.JPY); p.set('gbp', R.GBP); p.set('aud', R.AUD); p.set('ship', R.SHIP); p.set('lang', LANG);
-  if (parseFloat(String(S.ov).replace(/,/g, '')) > 0) p.set('fob', String(S.ov).replace(/,/g, ''));
-  if (S2.open) { p.set('s2', '1'); p.set('ap', S2.ap); if (parseFloat(S2.price) > 0) p.set('price', S2.price); const o = s2Other(); if (o > 0) p.set('oth', o); }
-  return location.origin + location.pathname + '?' + p.toString();
+  p.set('car', S.sel[0]); p.set('age', S.age); p.set('lang', LANG);
+  return 'https://www.kansaigroup.my/duty-calculator.html?' + p.toString();
 }
 function copyShareLink() {
   if (!S.sel) return;
@@ -866,8 +864,7 @@ function copyShareLink() {
 // The link brings whoever opens it back to the calculator.
 function sendWhatsApp() {
   if (!S.sel) return;
-  const c = S.sel, d = dutyOf(c, true);
-  const url = 'https://wa.me/?text=' + encodeURIComponent(t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], rm(d.E)) + '\n' + shareURL());
+  const url = 'https://wa.me/?text=' + encodeURIComponent(quoteText());
   if (window.gtag) try { gtag('event', 'duty_whatsapp'); } catch (e) {}
   // Phones: same tab, so iOS and in-app browsers hand it to WhatsApp with the text (a new tab can lose it). Computers: new tab.
   if (matchMedia('(pointer:coarse)').matches) location.href = url; else window.open(url, '_blank', 'noopener');
