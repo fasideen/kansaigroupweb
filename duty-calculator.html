@@ -192,7 +192,7 @@ details.how[open] summary{margin-bottom:8px}
 .xrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px;gap:6px;align-items:center}
 .xrm{height:46px;border-radius:12px;font-size:20px;color:var(--mid)}.xrm:hover{color:var(--red)}
 .addc{align-self:flex-start;color:var(--red2);font-weight:700;font-size:13px;padding:8px 2px}
-@media print{.agestep{display:none!important}details.how{display:block}}
+@media print{.agestep{display:none!important}details.how{display:none!important}}
 /* rates */
 .rates{margin:0 14px;border:1px solid rgba(20,24,42,.08);border-radius:14px;background:rgba(255,255,255,.75)}
 .rs{display:flex;align-items:center;gap:8px;padding:10px 12px;width:100%;text-align:left}
@@ -361,7 +361,7 @@ en:{from:{JPY:'From Japan',GBP:'From UK',AUD:'From Australia'},lkCalc:'Calculati
  rNoteCustoms:'This week’s Customs exchange rates, filled in for you. You can change them.',rNoteBnm:'Bank Negara selling rates, filled in because the Customs page could not be read. Customs may use a slightly different rate:',rNoteFail:'Could not load today’s rates. Please check and enter the official rates:',rNoteOther:'Official rates, updated weekly by Customs:',
  ship:'Ship',edit:'Edit',rh:'Exchange rates (RM per unit) and shipping (RM)',
  est:'Estimated import duty',sub2:'Based on the Customs guide FOB, not your invoice price.',carV:'Car value (FOB × rate)',shipIns:'Shipping + insurance',duty:'Import duty',tot:'Total before road tax & AP',
- wa:'Ask us about this car on WhatsApp',waMsg:(car,age,duty)=>`Hi Kansai Group, I checked the import duty for:\n${car} (${age})\nEstimated duty: ${duty}\n\nCan you help me with the full price?`,print:'Print',copy:'Copy',copied:'Copied ✓',share:'Share',linkCopied:'Link copied ✓',clear:'Clear',landed:'Calculate total landed cost →',
+ wa:'Send this duty on WhatsApp',waMsg:(car,age,duty)=>`Import duty estimate for:\n${car} (${age})\nEstimated duty: ${duty}\n\nCheck any car free at Kansai Group:`,print:'Print',copy:'Copy',copied:'Copied ✓',share:'Share',linkCopied:'Link copied ✓',clear:'Clear',landed:'Calculate total landed cost →',
  br:'Duty bracket (by engine size)',fdb:'FOB from database',ovr:'Override FOB',ovph:'Optional',how:'How it’s worked out',steps:['FOB × exchange rate','Insurance (A × 1.5%)','B + shipping','T/S value (A + C)','Duty (D × P)'],
  pick:'Pick a car from the list to see its duty.',note:'Estimate only. The official figure is set by the Royal Malaysian Customs Department.',
  s2Title:'Total landed cost',s2Price:'Car purchase price',s2PricePh:'What you pay for the car',s2PriceRM:(a,c)=>`≈ ${a} at your ${c} rate`,s2AP:'AP (Approved Permit)',s2APStd:'Standard',s2APQuota:'Quota finished',s2APShort:'AP',
@@ -374,7 +374,7 @@ en:{from:{JPY:'From Japan',GBP:'From UK',AUD:'From Australia'},lkCalc:'Calculati
   ["I can't find my vehicle model. What should I do?","Try searching with just the brand name, or a shorter keyword from the model. If it's still not listed, contact our team directly for a manual estimate."]],
  foot:'Estimates only, for reference. Exchange rates and duty may differ from the official assessment by the Royal Malaysian Customs Department. Official rates:',
  cmpBar:n=>`${n} ${n===1?'car':'cars'} to compare`,cmpOn:'In compare',cmpStart:'Compare with another car',cmpPickN:n=>`Now pick another car from the list to compare with ${n}.`,cmpWaitB:'Pick another car to compare',cmpView:n=>`View comparison (${n} cars)`,cmpMore:'+ Add another car',cmpCancel:'Cancel',cmpGo:'Compare',cmpClear:'Clear',cmpT:'Compare duty',cmpClose:'Close',cmpRm:'Remove',cmpMax:'You can compare up to 3 cars.',rowsC:['Car','Engine','FOB','Duty rate','Duty','Car value + duty'],
- printTitle:'Kansai Group: import duty estimate',printSub:d=>`Generated ${d} · For reference only, subject to official Customs assessment`,rate:'rate',qLoad:'Getting the Customs value…',qLimit:'You have checked many cars in a short time. Please try again in an hour, or WhatsApp us and we will check it for you.',qErr:'Could not load the duty. Check your connection and try again.',qRetry:'Try again'},
+ printTitle:'Kansai Group: import duty estimate',printSub:d=>`Generated ${d} · For reference only, subject to official Customs assessment`,rate:'rate',qLoad:'Getting the Customs value…',qLimit:'You have checked many cars in a short time. Please try again in an hour, or WhatsApp us and we will check it for you.',qErr:'Could not load the duty. Check your connection and try again.',qRetry:'Try again',qAsk:'Ask us on WhatsApp',qAskMsg:(car,age)=>`Hi Kansai Group, can you check the import duty for:\n${car} (${age})`},
 bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira duti anda…',lkSteps:['Harga Kastam (FOB)','Kadar Kastam hari ini','Penghantaran & insurans',p=>'Kadar duti '+p],lkReady:'Duti anda sudah siap',lkBtn:'Kira duti saya',lkFree:'Percuma · 30 saat · Tiada e-mel',lkWelcome:n=>'Akaun dibuat. Selamat datang, '+n+'!',lkUnl:'Semakan duti tanpa had pada mana-mana telefon atau komputer.',ageQ:'Berapa umur kereta?',ageHint:'Nilai Kastam kereta bergantung pada umurnya, jadi pilih yang betul.',ageChip:'Umur kereta',ageNone:'pilih',pickAge:'Pilih umur kereta di atas untuk melihat duti.',cmpNeedAge:'Pilih umur kereta untuk membanding duti.',brandsH:'Jenama',modelsH:'Model',clearIn:'Kosongkan',addCost:'+ Tambah kos lain',costName:'Nama kos',costRm:'Buang',ageStep:'Langkah 3',ban:'Sedia untuk import?',banA:'Lihat stok kami di KL →',banW:'WhatsApp kami →',h1:'Kalkulator duti import',lead:'Cari dalam panduan harga Kastam, pilih kereta, dan lihat duti importnya.',
  vl:'Senarai kenderaan',total:n=>n.toLocaleString()+' jumlah',found:n=>n.toLocaleString()+' dijumpai',brand:'Jenama',model:'Model / kata kunci',bph:'cth. Toyota',mph:'cth. Alphard',
  ages:['12–24 bulan','24–36 bulan','36–48 bulan','48–60 bulan','60+ bulan'],cur:'Mata wang',all:'Semua',cc:'CC',ccs:['Semua CC','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
@@ -385,7 +385,7 @@ bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira d
  rNoteCustoms:'Kadar tukaran Kastam minggu ini, telah diisi untuk anda. Anda boleh mengubahnya.',rNoteBnm:'Kadar jualan Bank Negara, diisi kerana halaman Kastam tidak dapat dibaca. Kastam mungkin menggunakan kadar yang sedikit berbeza:',rNoteFail:'Kadar hari ini tidak dapat dimuatkan. Sila semak dan masukkan kadar rasmi:',rNoteOther:'Kadar rasmi, dikemas kini setiap minggu oleh Kastam:',
  ship:'Hantar',edit:'Ubah',rh:'Kadar tukaran (RM setiap unit) dan penghantaran (RM)',
  est:'Anggaran duti import',sub2:'Berdasarkan FOB panduan Kastam, bukan harga invois anda.',carV:'Nilai kereta (FOB × kadar)',shipIns:'Penghantaran + insurans',duty:'Duti import',tot:'Jumlah sebelum cukai jalan & AP',
- wa:'Tanya kami tentang kereta ini di WhatsApp',waMsg:(car,age,duty)=>`Hai Kansai Group, saya telah menyemak duti import untuk:\n${car} (${age})\nAnggaran duti: ${duty}\n\nBoleh bantu saya dengan harga penuh?`,print:'Cetak',copy:'Salin',copied:'Disalin ✓',share:'Kongsi',linkCopied:'Pautan disalin ✓',clear:'Kosong',landed:'Kira jumlah kos mendarat →',
+ wa:'Hantar duti ini di WhatsApp',waMsg:(car,age,duty)=>`Anggaran duti import untuk:\n${car} (${age})\nAnggaran duti: ${duty}\n\nSemak mana-mana kereta secara percuma di Kansai Group:`,print:'Cetak',copy:'Salin',copied:'Disalin ✓',share:'Kongsi',linkCopied:'Pautan disalin ✓',clear:'Kosong',landed:'Kira jumlah kos mendarat →',
  br:'Kategori duti (ikut saiz enjin)',fdb:'FOB pangkalan data',ovr:'Ganti FOB',ovph:'Pilihan',how:'Cara pengiraan',steps:['FOB × kadar tukaran','Insurans (A × 1.5%)','B + penghantaran','Nilai T/S (A + C)','Duti (D × P)'],
  pick:'Pilih kereta daripada senarai untuk lihat dutinya.',note:'Anggaran sahaja. Angka rasmi ditetapkan oleh Jabatan Kastam Diraja Malaysia.',
  s2Title:'Jumlah kos mendarat',s2Price:'Harga pembelian kereta',s2PricePh:'Harga yang anda bayar untuk kereta',s2PriceRM:(a,c)=>`≈ ${a} pada kadar ${c} anda`,s2AP:'AP (Permit Diluluskan)',s2APStd:'Standard',s2APQuota:'Kuota habis',s2APShort:'AP',
@@ -398,7 +398,7 @@ bm:{from:{JPY:'Dari Jepun',GBP:'Dari UK',AUD:'Dari Australia'},lkCalc:'Mengira d
   ['Saya tidak jumpa model kenderaan saya. Apa perlu saya buat?','Cuba cari dengan nama jenama sahaja, atau kata kunci lebih pendek daripada model. Jika masih tidak disenaraikan, hubungi pasukan kami terus untuk anggaran manual.']],
  foot:'Anggaran sahaja, untuk rujukan. Kadar tukaran dan duti mungkin berbeza daripada penilaian rasmi Jabatan Kastam Diraja Malaysia. Kadar rasmi:',
  cmpBar:n=>`${n} kereta untuk dibanding`,cmpOn:'Dalam bandingan',cmpStart:'Banding dengan kereta lain',cmpPickN:n=>`Sekarang pilih kereta lain dari senarai untuk dibanding dengan ${n}.`,cmpWaitB:'Pilih kereta lain untuk dibanding',cmpView:n=>`Lihat bandingan (${n} kereta)`,cmpMore:'+ Tambah kereta lain',cmpCancel:'Batal',cmpGo:'Banding',cmpClear:'Kosong',cmpT:'Banding duti',cmpClose:'Tutup',cmpRm:'Buang',cmpMax:'Anda boleh banding sehingga 3 kereta.',rowsC:['Kereta','Enjin','FOB','Kadar duti','Duti','Nilai kereta + duti'],
- printTitle:'Kansai Group: anggaran duti import',printSub:d=>`Dijana ${d} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi Kastam`,rate:'kadar',qLoad:'Mendapatkan nilai Kastam…',qLimit:'Anda telah menyemak banyak kereta dalam masa singkat. Sila cuba lagi dalam sejam, atau WhatsApp kami dan kami akan semak untuk anda.',qErr:'Duti tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.',qRetry:'Cuba lagi'},
+ printTitle:'Kansai Group: anggaran duti import',printSub:d=>`Dijana ${d} · Untuk rujukan sahaja, tertakluk kepada penilaian rasmi Kastam`,rate:'kadar',qLoad:'Mendapatkan nilai Kastam…',qLimit:'Anda telah menyemak banyak kereta dalam masa singkat. Sila cuba lagi dalam sejam, atau WhatsApp kami dan kami akan semak untuk anda.',qErr:'Duti tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.',qRetry:'Cuba lagi',qAsk:'Tanya kami di WhatsApp',qAskMsg:(car,age)=>`Hai Kansai Group, boleh semak duti import untuk:\n${car} (${age})`},
 zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正在计算您的关税…',lkSteps:['海关价格 (FOB)','今日海关汇率','运费和保险',p=>'关税税率 '+p],lkReady:'您的关税已算好',lkBtn:'计算我的关税',lkFree:'免费 · 30 秒 · 无需邮箱',lkWelcome:n=>'账户已创建。欢迎您，'+n+'！',lkUnl:'可在任何手机或电脑上无限次查询关税。',ageQ:'车龄多久？',ageHint:'海关估值取决于车龄，请选择正确的车龄。',ageChip:'车龄',ageNone:'请选择',pickAge:'请在上方选择车龄以查看税额。',cmpNeedAge:'请选择车龄以对比税额。',brandsH:'品牌',modelsH:'车型',clearIn:'清除',addCost:'+ 添加其他费用',costName:'费用名称',costRm:'移除',ageStep:'第 3 步',ban:'准备进口？',banA:'查看我们在吉隆坡的现车 →',banW:'WhatsApp 联系我们 →',h1:'进口税计算器',lead:'在海关价格指南中搜索，选择车型，即可查看进口税。',
  vl:'车辆列表',total:n=>'共 '+n.toLocaleString()+' 辆',found:n=>'找到 '+n.toLocaleString()+' 辆',brand:'品牌',model:'型号 / 关键词',bph:'例如 Toyota',mph:'例如 Alphard',
  ages:['12–24 个月','24–36 个月','36–48 个月','48–60 个月','60+ 个月'],cur:'货币',all:'全部',cc:'排量',ccs:['全部排量','<1,500','1,500–1,799','1,800–1,999','2,000–2,499','2,500+'],
@@ -409,7 +409,7 @@ zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正�
  rNoteCustoms:'已为您填入本周海关汇率，您可以修改。',rNoteBnm:'海关页面无法读取，已填入国家银行卖出汇率。海关汇率可能略有不同：',rNoteFail:'无法加载今日汇率，请查看并输入官方汇率：',rNoteOther:'官方汇率，由海关每周更新：',
  ship:'运费',edit:'修改',rh:'汇率（每单位 RM）与运费（RM）',
  est:'预估进口税',sub2:'按海关指南 FOB 计算，并非您的发票价格。',carV:'车价 (FOB × 汇率)',shipIns:'运费 + 保险',duty:'进口税',tot:'未含路税及 AP 的合计',
- wa:'通过 WhatsApp 咨询这辆车',waMsg:(car,age,duty)=>`您好 Kansai Group，我查询了这辆车的进口税：\n${car}（${age}）\n预估关税：${duty}\n\n可以帮我算完整价格吗？`,print:'打印',copy:'复制',copied:'已复制 ✓',share:'分享',linkCopied:'链接已复制 ✓',clear:'清除',landed:'计算到岸总成本 →',
+ wa:'通过 WhatsApp 发送此关税',waMsg:(car,age,duty)=>`进口税估算：\n${car}（${age}）\n预估关税：${duty}\n\n在 Kansai Group 免费查询任何车辆：`,print:'打印',copy:'复制',copied:'已复制 ✓',share:'分享',linkCopied:'链接已复制 ✓',clear:'清除',landed:'计算到岸总成本 →',
  br:'税率等级（按排量）',fdb:'数据库 FOB',ovr:'自定义 FOB',ovph:'可选',how:'计算明细',steps:['FOB × 汇率','保险 (A × 1.5%)','B + 运费','T/S 价值 (A + C)','进口税 (D × P)'],
  pick:'从列表中选择车型即可查看税额。',note:'仅为估算。正式税额以马来西亚皇家关税局核定为准。',
  s2Title:'到岸总成本',s2Price:'购车价格',s2PricePh:'您为车辆支付的价格',s2PriceRM:(a,c)=>`按您的 ${c} 汇率约为 ${a}`,s2AP:'AP（进口准证）',s2APStd:'标准',s2APQuota:'配额已满',s2APShort:'AP',
@@ -422,7 +422,7 @@ zh:{from:{JPY:'来自日本',GBP:'来自英国',AUD:'来自澳洲'},lkCalc:'正�
   ['找不到我的车型怎么办？','请尝试只输入品牌名称，或使用型号中更短的关键词。如果仍然找不到，请直接联系我们的团队获取人工估算。']],
  foot:'仅供参考的估算。汇率和税额可能与马来西亚皇家关税局的正式核定有所不同。官方汇率：',
  cmpBar:n=>`${n} 辆待对比`,cmpOn:'已加入对比',cmpStart:'与其他车型对比',cmpPickN:n=>`请从列表中再选一辆车，与 ${n} 对比。`,cmpWaitB:'请再选一辆车进行对比',cmpView:n=>`查看对比（${n} 辆）`,cmpMore:'+ 再加一辆车',cmpCancel:'取消',cmpGo:'对比',cmpClear:'清除',cmpT:'税额对比',cmpClose:'关闭',cmpRm:'移除',cmpMax:'最多可对比 3 辆车。',rowsC:['车型','引擎','FOB','税率','税额','车价 + 税额'],
- printTitle:'Kansai Group：进口税估算',printSub:d=>`生成于 ${d} · 仅供参考，以海关正式核定为准`,rate:'汇率',qLoad:'正在获取海关估值…',qLimit:'您在短时间内查询了很多车辆。请一小时后再试，或通过 WhatsApp 联系我们，我们帮您查询。',qErr:'无法加载税额。请检查网络后重试。',qRetry:'重试'}
+ printTitle:'Kansai Group：进口税估算',printSub:d=>`生成于 ${d} · 仅供参考，以海关正式核定为准`,rate:'汇率',qLoad:'正在获取海关估值…',qLimit:'您在短时间内查询了很多车辆。请一小时后再试，或通过 WhatsApp 联系我们，我们帮您查询。',qErr:'无法加载税额。请检查网络后重试。',qRetry:'重试',qAsk:'通过 WhatsApp 咨询我们',qAskMsg:(car,age)=>`您好 Kansai Group，请帮我查询这辆车的进口税：\n${car}（${age}）`}
 };
 let LANG = window.KG_LANG || 'en';
 let t = L[LANG];
@@ -447,11 +447,15 @@ function dutyUnlocked() {
   if (window.KGAccount) return !!KGAccount.me();
   try { return !!(localStorage.getItem('kansaiSession') && localStorage.getItem('kansaiAccount')); } catch (e) { return false; }
 }
-function dutyRecord(no, withDuty) {
-  const c = DB.find(x => x[0] === no); if (!c) return;
-  const now = withDuty && S.sel && S.sel[0] === no && S.age != null;
-  if (now && !dutyOf(c, true).ok) { Q.rec = no; need(c); return; }   // logged with its duty once the server answers
-  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: now ? dutyOf(c, true).E : null };
+// Log a check once its duty can be worked out (the car age is picked, the rates are in and the
+// server has sent the car's Customs value), so the Auction Manager shows the duty. A check logged
+// before that had no duty, and the server skips the same car again for 10 minutes.
+function dutyRecord(no) {
+  const c = DB.find(x => x[0] === no); if (!c || S.age == null) return;
+  if (!(R[c[4]] > 0)) { dutyRecord.wait = no; return; }   // rates still loading: logged when they arrive
+  const d = dutyOf(c, !!(S.sel && S.sel[0] === no));
+  if (!d.ok) { Q.rec.add(no); need(c); return; }          // logged once the server answers
+  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: d.E };
   if (window.KGDuty) KGDuty.record(v); else (window.__dutyQ = window.__dutyQ || []).push(v);
 }
 // Called by duty-signup.js
@@ -461,7 +465,7 @@ window.dutyAccountChanged = () => { if (!LOCK.asked) { lastE = null; renderCalc(
 window.dutyAskClosed = () => { LOCK.asked = false; renderCalc(); };
 window.dutyUnlockedNow = m => {
   LOCK.asked = false; LOCK.welcome = (m && m.name) || ' '; lastE = 0;   // count up from 0
-  renderCalc(); if (S.sel) dutyRecord(S.sel[0], true);
+  renderCalc(); if (S.sel) dutyRecord(S.sel[0]);
   setTimeout(() => { const x = document.querySelector('#calcBody .duty'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
 };
 // If duty-signup.js itself never arrives, do not leave the visitor locked out.
@@ -508,7 +512,7 @@ try { const s = JSON.parse(localStorage.getItem('kansaiDutyShip')); if (s && +s.
 // The Customs value (FOB) of each car stays on the server (duty_quote): the page asks for one car
 // at one age, only for a signed-in account. Answers are kept for the visit, so changing the rates,
 // the language or the comparison asks nothing again.
-const Q = { v: new Map(), busy: new Set(), err: new Map(), rec: null };
+const Q = { v: new Map(), busy: new Set(), err: new Map(), rec: new Set() };
 const qk = (no, age) => no + '|' + age;
 function need(c, age = S.age) {
   if (!c || age == null || !dutyUnlocked()) return;
@@ -520,7 +524,7 @@ function need(c, age = S.age) {
     Q.busy.delete(k);
     if (r && r.ok && +r.fob > 0) Q.v.set(k, +r.fob);
     else if (!(r && r.reason === 'signed_out')) Q.err.set(k, r && r.reason === 'limit' ? 'limit' : 'error');   // signed out: the sign-in shows again
-    if (Q.rec === c[0] && Q.v.has(k) && S.sel && S.sel[0] === c[0] && S.age === age) { Q.rec = null; dutyRecord(c[0], true); }
+    if (Q.rec.has(c[0]) && Q.v.has(k) && S.age === age) { Q.rec.delete(c[0]); dutyRecord(c[0]); }
     renderCalc(); renderCmp();
   });
 }
@@ -718,7 +722,7 @@ function tick(no) {
   const i = S.cmp.indexOf(no);
   if (i >= 0) { S.cmp.splice(i, 1); if (S.cmp.length < 2) S.cmpOpen = false; renderCalc(); }
   else if (S.cmp.length >= 3) { alertCmp(); return; }
-  else { if (!dutyUnlocked()) return; S.cmp.push(no); dutyRecord(no, false); }
+  else { if (!dutyUnlocked()) return; S.cmp.push(no); dutyRecord(no); }
   renderList(); renderCmp();
 }
 // Compare starts from a car's result: keep it, pick another car, and the comparison opens.
@@ -737,7 +741,7 @@ function pick(no) {
   S.sel = c; S.browsing = false;
   if (S.cmpWait && !S.cmp.includes(no) && S.cmp.length < 3) { S.cmp.push(no); S.cmpWait = false; S.cmpOpen = true; }
   render();
-  dutyRecord(no, true);
+  dutyRecord(no);
   if (S.cmpOpen) return;
   if (innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
@@ -781,6 +785,7 @@ function applyLiveRates(r) {
   R.JPY = +(+r.JPY).toFixed(5); R.GBP = +(+r.GBP).toFixed(4); R.AUD = +(+r.AUD).toFixed(4); RATE_DATE = r.date || null;
   RATE_STATE = r.source === 'customs' ? 'customs' : 'bnm';
   renderRates(); render();
+  if (dutyRecord.wait != null) { const n = dutyRecord.wait; dutyRecord.wait = null; dutyRecord(n); }
 }
 
 // ═══ CALCULATOR ═══
@@ -790,6 +795,7 @@ function splitRM(v) { const p = fmt(v, 2).split('.'); return [p[0], p[1]]; }
 function setAge(i) {
   const first = S.age == null; S.age = i; lastE = first ? 0 : lastE;
   renderList(); renderCalc(); renderCmp();
+  if (S.sel && dutyUnlocked()) dutyRecord(S.sel[0]);
   if (first && innerWidth < 1000) setTimeout(() => { const x = document.querySelector('#calcBody .duty'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
 }
 function renderCalc() {
@@ -811,7 +817,7 @@ function renderCalc() {
   }
   if (!d.ok) {
     need(c);
-    el.innerHTML = head + (d.err ? `<div class="qbox err" role="alert"><p>${d.err === 'limit' ? t.qLimit : t.qErr}</p>${d.err === 'limit' ? `<button type="button" class="cta" onclick="sendWhatsApp(true)">${ico.wa} ${t.wa}</button>` : `<button type="button" class="qretry" onclick="retryQuote()">${t.qRetry}</button>`}</div>`
+    el.innerHTML = head + (d.err ? `<div class="qbox err" role="alert"><p>${d.err === 'limit' ? t.qLimit : t.qErr}</p>${d.err === 'limit' ? `<button type="button" class="cta" onclick="askKansai()">${ico.wa} ${t.qAsk}</button>` : `<button type="button" class="qretry" onclick="retryQuote()">${t.qRetry}</button>`}</div>`
       : `<div class="qbox" role="status" aria-live="polite"><span class="qspin" aria-hidden="true"></span>${t.qLoad}</div>`);
     if (window.KGDuty) KGDuty.paint(); return;
   }
@@ -864,25 +870,23 @@ function setAP(n) { S2.ap = n; try { localStorage.setItem('kansaiAP', JSON.strin
 function clearSel() { S.sel = null; S.ov = ''; resetS2(); render(); }
 
 // ═══ COPY / SHARE / WHATSAPP ═══
-function quoteText(full) {
+// Copy and WhatsApp share the same short text: the car, its age, the duty and a link back.
+// No breakdown, FOB or exchange rates.
+function quoteText() {
   const c = S.sel, d = dutyOf(c, true);
-  let s = `${t.printTitle}\n${c[1]} ${c[2]}\n${ccTxt(c[3])} · ${c[4]} · ${t.ages[S.age]}\n\nFOB: ${fmt(d.f)} ${c[4]} (${t.rate} ${(+d.rate).toFixed(4)})\n${t.steps[0]} (A): ${rm(d.A)}\n${t.steps[2]} (C): ${rm(d.C)}\n${t.steps[3]} (D): ${rm(d.D)}\n${t.dutyS}: ${d.P}\n\n${t.est.toUpperCase()}: ${rm(d.E)}`;
-  if (full && S2.open) { const T = s2Totals(c, d);
-    s += `\n\n${t.s2Price}: ${T.has ? rm(T.priceRM) : t.s2NotEntered}\n${t.s2APShort}: ${rm(T.ap)}\n${t.s2Other.replace(' (RM)', '')}: ${rm(T.other)}\n${(T.has ? t.s2Total : t.s2Partial).toUpperCase()}: ${rm(T.total)}`; }
-  return s + `\n*${t.sub2}`;
+  return t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], rm(d.E)) + '\n' + shareURL();
 }
 function copyText(text, btnId, done) {
   const b = $(btnId), ok = () => { if (!b) return; const sp = b.querySelector('span'), o = sp.textContent; sp.textContent = done; b.classList.add('done'); setTimeout(() => { sp.textContent = o; b.classList.remove('done'); }, 1800); };
   const fb = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} document.body.removeChild(ta); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fb); else fb();
 }
-function copyResult() { if (S.sel) copyText(quoteText(true), 'copyBtn', t.copied); }
+function copyResult() { if (S.sel) copyText(quoteText(), 'copyBtn', t.copied); }
+// A shared link opens the same car and age, with today's rates (the person opening it signs up to see the duty).
 function shareURL() {
   const p = new URLSearchParams();
-  p.set('car', S.sel[0]); p.set('age', S.age); p.set('jpy', R.JPY); p.set('gbp', R.GBP); p.set('aud', R.AUD); p.set('ship', R.SHIP); p.set('lang', LANG);
-  if (parseFloat(String(S.ov).replace(/,/g, '')) > 0) p.set('fob', String(S.ov).replace(/,/g, ''));
-  if (S2.open) { p.set('s2', '1'); p.set('ap', S2.ap); if (parseFloat(S2.price) > 0) p.set('price', S2.price); const o = s2Other(); if (o > 0) p.set('oth', o); }
-  return location.origin + location.pathname + '?' + p.toString();
+  p.set('car', S.sel[0]); p.set('age', S.age); p.set('lang', LANG);
+  return 'https://www.kansaigroup.my/duty-calculator.html?' + p.toString();
 }
 function copyShareLink() {
   if (!S.sel) return;
@@ -890,13 +894,19 @@ function copyShareLink() {
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: t.printTitle, url }).catch(() => {}); return; }
   copyText(url, 'shareBtn', t.linkCopied);
 }
-// Opens a chat with Kansai Group with the car and its duty filled in (a lead), not a share sheet.
+// When the check limit is reached: a chat with Kansai Group about this car.
+function askKansai() {
+  if (!S.sel) return;
+  const c = S.sel, url = 'https://wa.me/601151177026?text=' + encodeURIComponent(t.qAskMsg(c[1] + ' ' + c[2], t.ages[S.age]));
+  if (matchMedia('(pointer:coarse)').matches) location.href = url; else window.open(url, '_blank', 'noopener');
+}
+// Lets the visitor send the duty to their own WhatsApp contacts (WhatsApp asks who to send it to).
+// The link brings whoever opens it back to the calculator.
 function sendWhatsApp() {
   if (!S.sel) return;
-  const c = S.sel, d = dutyOf(c, true);
-  const url = 'https://wa.me/601151177026?text=' + encodeURIComponent(t.waMsg(c[1] + ' ' + c[2], t.ages[S.age], d.ok ? rm(d.E) : '–') + '\n' + shareURL());
+  const url = 'https://wa.me/?text=' + encodeURIComponent(quoteText());
   if (window.gtag) try { gtag('event', 'duty_whatsapp'); } catch (e) {}
-  // Phones: same tab, so in-app browsers and iOS hand it straight to WhatsApp. Computers: new tab.
+  // Phones: same tab, so iOS and in-app browsers hand it to WhatsApp with the text (a new tab can lose it). Computers: new tab.
   if (matchMedia('(pointer:coarse)').matches) location.href = url; else window.open(url, '_blank', 'noopener');
 }
 
@@ -983,7 +993,7 @@ fetch('/cars.json').then(r => r.json()).then(d => {
     }
   } else { if (P.get('b')) S.b = P.get('b'); if (P.get('m')) S.m = P.get('m'); }
   renderRates(); render();
-  if (S.sel) dutyRecord(S.sel[0], true);
+  if (S.sel) dutyRecord(S.sel[0]);
   if (S.sel && innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   RATES_REQ.then(applyLiveRates);
 }).catch(() => { $('list').innerHTML = '<div class="empty">Could not load the vehicle list. Please refresh the page.</div>'; });

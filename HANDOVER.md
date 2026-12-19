@@ -42,6 +42,8 @@
 > - "Sort by duty" is removed from the list (it needed every car's value in the browser). `duty-calculator-old.html` and `duty-calculator-new.html` (full copies of the old data-in-browser calculator) are removed and redirect to `/duty-calculator.html`.
 > - **Order:** apply the migration, then run the seed, then deploy the front end. Until the front end is deployed, the old page keeps working from its old `cars.json`.
 
+> **Update 19 Dec 2026:** checks are logged once the car age is picked (`dutyRecord(no)`), so the Auction Manager shows their duty; the WhatsApp button shares the duty to the visitor's own contacts again (`wa.me/?text=`), same tab on phones.
+
 > **Update 18 Dec 2026 (2): Duty result shows only the duty.** The red box shows the duty and the car age only (no car value, shipping, total or percentage). "Calculate total landed cost" (AP) and "Override FOB" are removed from the page (`step2HTML` / `S2` code kept but not shown). The WhatsApp button now opens a chat with Kansai (601151177026) with the car, age and duty filled in, in the page language (`t.waMsg`); on phones it opens in the same tab so iOS and in-app browsers hand it to WhatsApp.
 
 > **Update 18 Dec 2026: Duty calculator sign-up before the first duty** (branch `claude/project-thread-7d134v`, no database change).
@@ -52,7 +54,7 @@
 > - The car list no longer shows duty amounts (rows or group ranges); the duty is only shown after sign-up.
 > - `localStorage.kansaiDutyFree` is no longer used.
 
-> **Update 16 Dec 2026: Duty calculator sign-up** (branch `claude/project-thread-84ko6t`, migration `supabase/migrations/20261216090000_duty_signups.sql`, **not applied yet**).
+> **Update 16 Dec 2026: Duty calculator sign-up** (branch `claude/project-thread-84ko6t`, migration `supabase/migrations/20261216090000_duty_signups.sql`, **applied to production 19 Dec 2026**).
 > - 2 free duty checks per browser (`localStorage.kansaiDutyFree`), then a free sign-up: name, WhatsApp number with a country-code picker (`kg-countries.js`), 4-digit PIN. Same account as the auctions (`auction-account.js`, now with `KGAccount.init(sb, {app:'duty'})`). Strings for the account screens moved to `kg-account-i18n.js`.
 > - `bidders.source` ('auction' / 'duty'); `duty_checks` (cars checked, read by staff); `duty_log_check`, `account_accept_terms`; `account_register` gets an optional 5th argument `p_source` (old 4-argument calls still work).
 > - A duty account has terms `duty-2026-12-16`: auction pages ask it to accept the Auction Terms once, and a trigger on `bids` / `auction_entries` refuses it until then.
