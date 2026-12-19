@@ -212,6 +212,17 @@ function itemList(items, lang) {
     url: SITE + (i.kind === 'car' ? KGURL.car(i.x, lang) : KGURL.auction(i.x, lang)) })) };
 }
 
+// The duty calculator link for a model page: opens on this make and model when the Customs guide
+// (cars.json, the calculator's own list) has them, so the visitor never lands on "0 found".
+let DUTY = null;
+function dutyLink(makeName, modelName, lang) {
+  if (!DUTY) { DUTY = {}; try { for (const c of require('../cars.json')) (DUTY[c[1]] = DUTY[c[1]] || []).push(String(c[2]).toUpperCase()); } catch (e) {} }
+  const b = String(makeName).toUpperCase().replace(/-/g, ' '), m = String(modelName).toUpperCase();
+  const q = { lang };
+  if (DUTY[b]) { q.b = b; if (DUTY[b].some(x => x.startsWith(m + ' ') || x === m)) q.m = modelName; }
+  return '/duty-calculator.html?' + new URLSearchParams(q);
+}
+
 function modelPage(make, model, lang) {
   const pathFor = l => KGURL.modelUrl(make.slug, model.slug, l);
   const name = make.name + ' ' + model.name;
@@ -219,6 +230,7 @@ function modelPage(make, model, lang) {
   const ps = priceSentence(st, name, lang);
   const wa = `https://wa.me/${WA}?text=${encodeURIComponent(tx(lang, 'wa', name))}`;
   const pre = KGURL.pre(lang);
+  const dutyUrl = dutyLink(make.name, model.name, lang);
   const a1 = ps ? ps + ' ' + tx(lang, 'a1x') : tx(lang, 'a1none', name);
   const faqs = [[tx(lang, 'q1', name), a1], [tx(lang, 'q2', name), tx(lang, 'a2')], [tx(lang, 'q3'), tx(lang, 'a3')]];
   const others = Object.values(make.models).filter(m => m.slug !== model.slug);
@@ -235,7 +247,7 @@ function modelPage(make, model, lang) {
     <div class="st"><b>${st.auc}</b><span>${esc(tx(lang, 'k_auction'))}</span></div></div>`;
   const guide = `<section class="guide"><h2>${esc(tx(lang, 'g_title', name))}</h2><div class="gg">
     <div class="g"><h3>${esc(tx(lang, 'g1h'))}</h3><p>${esc(tx(lang, 'g1'))}</p><a href="/verify.html">${esc(tx(lang, 'g1l'))} →</a></div>
-    <div class="g"><h3>${esc(tx(lang, 'g2h'))}</h3><p>${esc(tx(lang, 'g2'))}</p><a href="/duty-calculator.html">${esc(tx(lang, 'g2l'))} →</a></div>
+    <div class="g"><h3>${esc(tx(lang, 'g2h'))}</h3><p>${esc(tx(lang, 'g2'))}</p><a href="${esc(dutyUrl)}">${esc(tx(lang, 'g2l'))} →</a></div>
     <div class="g"><h3>${esc(tx(lang, 'g3h'))}</h3><p>${esc(tx(lang, 'g3'))}</p><a href="${esc(wa)}">${esc(tx(lang, 'g3l'))} →</a></div>
     <div class="g"><h3>${esc(tx(lang, 'g4h'))}</h3><p>${esc(tx(lang, 'g4'))}</p><a href="/auctions.html">${esc(tx(lang, 'g4l'))} →</a></div></div></section>`;
   const faq = `<section class="faq"><h2>${esc(tx(lang, 'faq'))}</h2>${faqs.map((f, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</section>`;
