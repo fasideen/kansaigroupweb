@@ -353,6 +353,19 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .tag.red{background:var(--redbg);color:var(--red2)}
 .hint{font-size:12px;color:var(--soft);margin-top:4px}
 .panel .hint.top{margin:-4px 0 12px}
+.dtop{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.6)}
+.dtop-h{font-size:12px;font-weight:600;color:var(--mid);margin-bottom:6px}
+.dtop ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.dtop li button{width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 10px;cursor:pointer;font:inherit;color:inherit;min-height:44px}
+.dtop li button:hover{border-color:var(--red)}
+.dtop li b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dtop li span{font-size:11.5px;color:var(--mid)}
+.dcars{border:0;background:none;padding:6px 0;margin:-6px 0;font:inherit;color:var(--red2);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tbl tr.dsub td{padding-top:0;background:rgba(20,24,42,.025)}
+.ps.closed tbody tr:first-child+tr.dsub{display:table-row!important}
+.dlist{list-style:none;margin:0;padding:4px 0 2px;display:grid;gap:2px}
+.dlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:baseline;font-size:12.5px;padding:5px 0;border-top:1px dashed var(--line)}
+.dlist li:first-child{border-top:0}.dlist .c{overflow-wrap:anywhere}.dlist .m{font-weight:600;white-space:nowrap}.dlist .t{color:var(--soft);white-space:nowrap;font-size:11.5px}
+@media (max-width:480px){.dlist li{grid-template-columns:minmax(0,1fr) auto}.dlist .t{grid-column:1/-1}}
 .dkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .dkpi .stat{padding:10px 12px;background:rgba(255,255,255,.55);border:1px solid var(--gb);border-radius:14px}
 .dkpi .stat small{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -544,8 +557,9 @@ html.locked,html.locked body{overflow:hidden}
           <span id="dutyBadge" class="lbl" style="display:none"></span>
           <div class="panel-acts"><button class="btn sm" onclick="exportDuty()"><span data-ic="dl"></span>Export CSV</button><button class="btn sm" onclick="loadDuty(true)"><span data-ic="refund"></span>Refresh</button></div>
         </div>
-        <div class="hint top">People who signed up on the duty calculator after their 2 free checks, with the cars they checked. The country comes from the number's country code.</div>
+        <div class="hint top">People who signed up on the duty calculator, with the cars they checked. Tap “cars checked” to see them all. The country comes from the number's country code.</div>
         <div class="dkpi" id="dutyKpis"></div>
+        <div class="dtop" id="dutyTop"></div>
         <div class="seg" id="dutyChips" style="margin-bottom:12px"></div>
         <div id="dutyList"><div class="empty">Loading…</div></div>
       </div>
@@ -1168,7 +1182,10 @@ async function loadBidders(){
   renderBidders(); renderPendingTop(); renderRegAlert();
 }
 // ── Duty calculator sign-ups ──
-let dutyChecks = null, dutyCountry = 'all', dutyLoadedAt = 0, dutyError = '';
+let dutyChecks = null, dutyCountry = 'all', dutyLoadedAt = 0, dutyError = '', dutyOpen = {};
+function toggleDutyCars(id){ dutyOpen[id] = !dutyOpen[id]; renderDuty(); }
+// "TOYOTA ALPHARD 2.5G (3BA-AGH35W)" -> "TOYOTA ALPHARD": the model, for the most-checked list.
+function dutyModel(car){ return String(car||'').trim().split(/\s+/).slice(0,2).join(' ') || 'Unknown'; }
 function phoneLabel(p){ const s = window.KGCountries && KGCountries.split(p); return (s ? KGCountries.flag(s.iso)+' ' : '') + (window.KGCountries ? KGCountries.format(p) : '+'+p); }
 function countryOf(p){ const s = window.KGCountries && KGCountries.split(p); return s ? s.iso : ''; }
 // The box is closed by default. Its count comes from the accounts already loaded; the cars
@@ -1218,6 +1235,11 @@ function renderDuty(){
     tile('Cars checked', nChecks, `${all.length?(nChecks/all.length).toFixed(1):0} per person`) +
     tile('🇲🇾 Malaysia', my, `${all.length?Math.round(my*100/all.length):0}% of sign-ups`) +
     tile('Other countries', other, top.filter(c=>c!=='MY').slice(0,3).map(c=>cflag(c)+counts[c]).join(' · ')||'–');
+  // Most checked models, across everyone (people counted once per model)
+  const models = {};
+  all.forEach(p=>{ const seen = {}; p.checks.forEach(c=>{ const m = dutyModel(c.car); const o = models[m] = models[m] || {n:0,people:0}; o.n++; if(!seen[m]){ seen[m]=1; o.people++; } }); });
+  const topM = Object.keys(models).sort((a,b)=>models[b].n-models[a].n||a.localeCompare(b)).slice(0,6);
+  document.getElementById('dutyTop').innerHTML = topM.length ? `<div class="dtop-h">Most checked cars</div><ol>${topM.map(m=>`<li><button type="button" onclick="document.getElementById('dutySearch').value=${esc(JSON.stringify(m.toLowerCase()))};renderDuty()"><b>${esc(m)}</b><span>${models[m].n} check${models[m].n===1?'':'s'} · ${models[m].people} ${models[m].people===1?'person':'people'}</span></button></li>`).join('')}</ol>` : '';
   document.getElementById('dutyChips').innerHTML = [['all','All · '+all.length]].concat(top.map(c=>[c,cflag(c)+cname(c)+' · '+counts[c]]))
     .map(([k,l])=>`<button class="${dutyCountry===k?'on':''}" aria-selected="${dutyCountry===k}" onclick="setDutyCountry('${k}')">${esc(l)}</button>`).join('');
   const errBanner = dutyError ? `<div class="banner">${ic('alert')}<span>${esc(dutyError)}</span><button class="btn sm" onclick="loadDuty(true)">Try again</button></div>` : '';
@@ -1226,22 +1248,23 @@ function renderDuty(){
   let list = all.filter(p=>dutyCountry==='all' || (p.iso||'?')===dutyCountry);
   if(q) list = list.filter(p=>(p.b.name||'').toLowerCase().includes(q) || (dig && (p.b.phone||'').includes(dig)) || p.checks.some(c=>(c.car||'').toLowerCase().includes(q)));
   list.sort((a,b)=>new Date(b.b.created_at)-new Date(a.b.created_at));
-  if(!list.length){ box.innerHTML = errBanner + `<div class="empty"><b>${all.length?'No sign-ups in this list':'No one has signed up on the duty calculator yet'}</b>${all.length?'Try another country or search.':'People who sign up after their 2 free checks show up here.'}</div>`; renderSide(); return; }
+  if(!list.length){ box.innerHTML = errBanner + `<div class="empty"><b>${all.length?'No sign-ups in this list':'No one has signed up on the duty calculator yet'}</b>${all.length?'Try another country or search.':'People who sign up on the duty calculator show up here.'}</div>`; renderSide(); return; }
   const day = Date.now() - 864e5;
   box.innerHTML = errBanner + `${psO('duty')}<table class="tbl"><thead><tr><th>Person</th><th>Last car checked</th><th class="hide-sm">Signed up</th><th></th></tr></thead><tbody>` + list.map(p=>{
     const b = p.b, when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const msg = `Hi ${b.name}, this is Kansai Group. Thanks for using our duty calculator`+(p.last?` for the ${p.last.car}`:'')+`. Can we help you import it?`;
     return `<tr><td class="who"><b>${esc(b.name)}${new Date(b.created_at)>day?'<span class="tag red">New</span>':''}</b><small>${cflag(p.iso)}${esc(KGCountries.format(b.phone))}</small></td>
-      <td class="who">${p.last?`<b style="font-weight:500">${esc(p.last.car)}</b><small>${p.last.duty_rm!=null?'Duty RM '+rm(p.last.duty_rm)+' · ':''}${p.checks.length} car${p.checks.length===1?'':'s'} checked</small>`:'<small>No cars saved yet</small>'}</td>
+      <td class="who">${p.last?`<b style="font-weight:500">${esc(p.last.car)}</b><small>${p.last.duty_rm!=null?'Duty RM '+rm(p.last.duty_rm)+' · ':''}${p.checks.length>1?`<button type="button" class="dcars" aria-expanded="${!!dutyOpen[b.id]}" onclick="toggleDutyCars('${b.id}')">${p.checks.length} cars checked ${dutyOpen[b.id]?'▴':'▾'}</button>`:'1 car checked'}</small>`:'<small>No cars saved yet</small>'}</td>
       <td class="hide-sm lbl">${esc(cname(p.iso))}<br>${when}</td>
-      <td class="r"><a class="btn sm wa" href="${esc(waLink(b.phone,msg))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(b.name)}">${ic('wa')}<span class="hide-ph">WhatsApp</span></a></td></tr>`;
+      <td class="r"><a class="btn sm wa" href="${esc(waLink(b.phone,msg))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(b.name)}">${ic('wa')}<span class="hide-ph">WhatsApp</span></a></td></tr>`
+      + (dutyOpen[b.id] && p.checks.length>1 ? `<tr class="dsub"><td colspan="4"><ol class="dlist">${p.checks.map(c=>`<li><span class="c">${esc(c.car||'–')}</span><span class="m">${c.duty_rm!=null?'RM '+rm(c.duty_rm):'–'}</span><span class="t">${new Date(c.checked_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ol></td></tr>` : '');
   }).join('') + `</tbody></table>${psC('duty',list.length,'sign-ups')}`;
   renderSide();
 }
 
 function exportDuty(){
-  const rows = [['Name','WhatsApp','Country','Signed up','Cars checked','Last car','Last duty (RM)']];
-  dutyPeople().forEach(p=>rows.push([p.b.name, '+'+p.b.phone, p.iso?KGCountries.name(p.iso,'en'):'', new Date(p.b.created_at).toISOString(), p.checks.length, p.last?p.last.car:'', p.last&&p.last.duty_rm!=null?p.last.duty_rm:'']));
+  const rows = [['Name','WhatsApp','Country','Signed up','Cars checked','Last car','Last duty (RM)','All cars checked']];
+  dutyPeople().forEach(p=>rows.push([p.b.name, '+'+p.b.phone, p.iso?KGCountries.name(p.iso,'en'):'', new Date(p.b.created_at).toISOString(), p.checks.length, p.last?p.last.car:'', p.last&&p.last.duty_rm!=null?p.last.duty_rm:'', p.checks.map(c=>c.car).join(' | ')]));
   // A cell starting with = + - @ would run as a formula in Excel; numbers like +60… are fine.
   const cell = v=>{ v = String(v==null?'':v); if(/^[=+\-@]/.test(v) && !/^\+\d+$/.test(v)) v = "'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
   const csv = rows.map(r=>r.map(cell).join(',')).join('\r\n');
