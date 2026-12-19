@@ -440,9 +440,13 @@ function dutyUnlocked() {
   if (window.KGAccount) return !!KGAccount.me();
   try { return !!(localStorage.getItem('kansaiSession') && localStorage.getItem('kansaiAccount')); } catch (e) { return false; }
 }
-function dutyRecord(no, withDuty) {
-  const c = DB.find(x => x[0] === no); if (!c) return;
-  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: withDuty && S.sel && S.sel[0] === no && S.age != null ? dutyOf(c, true).E : null };
+// Log a check once its duty can be worked out (the car age is picked), so the Auction Manager
+// shows the duty. A check logged before the age had no duty, and the server skips the same car
+// again for 10 minutes, so it stayed without one.
+function dutyRecord(no) {
+  const c = DB.find(x => x[0] === no); if (!c || S.age == null) return;
+  if (!(R[c[4]] > 0)) { dutyRecord.wait = no; return; }   // rates still loading: logged when they arrive
+  const v = { no, car: c[1] + ' ' + c[2], cc: c[3], cur: c[4], duty: dutyOf(c, !!(S.sel && S.sel[0] === no)).E };
   if (window.KGDuty) KGDuty.record(v); else (window.__dutyQ = window.__dutyQ || []).push(v);
 }
 // Called by duty-signup.js
@@ -452,7 +456,7 @@ window.dutyAccountChanged = () => { if (!LOCK.asked) { lastE = null; renderCalc(
 window.dutyAskClosed = () => { LOCK.asked = false; renderCalc(); };
 window.dutyUnlockedNow = m => {
   LOCK.asked = false; LOCK.welcome = (m && m.name) || ' '; lastE = 0;   // count up from 0
-  renderCalc(); if (S.sel) dutyRecord(S.sel[0], true);
+  renderCalc(); if (S.sel) dutyRecord(S.sel[0]);
   setTimeout(() => { const x = document.querySelector('#calcBody .duty'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
 };
 // If duty-signup.js itself never arrives, do not leave the visitor locked out.
@@ -690,7 +694,7 @@ function tick(no) {
   const i = S.cmp.indexOf(no);
   if (i >= 0) { S.cmp.splice(i, 1); if (S.cmp.length < 2) S.cmpOpen = false; renderCalc(); }
   else if (S.cmp.length >= 3) { alertCmp(); return; }
-  else { if (!dutyUnlocked()) return; S.cmp.push(no); dutyRecord(no, false); }
+  else { if (!dutyUnlocked()) return; S.cmp.push(no); dutyRecord(no); }
   renderList(); renderCmp();
 }
 // Compare starts from a car's result: keep it, pick another car, and the comparison opens.
@@ -709,7 +713,7 @@ function pick(no) {
   S.sel = c; S.browsing = false;
   if (S.cmpWait && !S.cmp.includes(no) && S.cmp.length < 3) { S.cmp.push(no); S.cmpWait = false; S.cmpOpen = true; }
   render();
-  dutyRecord(no, true);
+  dutyRecord(no);
   if (S.cmpOpen) return;
   if (innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
@@ -753,6 +757,7 @@ function applyLiveRates(r) {
   R.JPY = +(+r.JPY).toFixed(5); R.GBP = +(+r.GBP).toFixed(4); R.AUD = +(+r.AUD).toFixed(4); RATE_DATE = r.date || null;
   RATE_STATE = r.source === 'customs' ? 'customs' : 'bnm';
   renderRates(); render();
+  if (dutyRecord.wait != null) { const n = dutyRecord.wait; dutyRecord.wait = null; dutyRecord(n); }
 }
 
 // ═══ CALCULATOR ═══
@@ -762,6 +767,7 @@ function splitRM(v) { const p = fmt(v, 2).split('.'); return [p[0], p[1]]; }
 function setAge(i) {
   const first = S.age == null; S.age = i; lastE = first ? 0 : lastE;
   renderList(); renderCalc(); renderCmp();
+  if (S.sel && dutyUnlocked()) dutyRecord(S.sel[0]);
   if (first && innerWidth < 1000) setTimeout(() => { const x = document.querySelector('#calcBody .duty'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
 }
 function renderCalc() {
@@ -946,7 +952,7 @@ fetch('/cars.json').then(r => r.json()).then(d => {
     }
   } else { if (P.get('b')) S.b = P.get('b'); if (P.get('m')) S.m = P.get('m'); }
   renderRates(); render();
-  if (S.sel) dutyRecord(S.sel[0], true);
+  if (S.sel) dutyRecord(S.sel[0]);
   if (S.sel && innerWidth < 1000) setTimeout(() => $('calc').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   RATES_REQ.then(applyLiveRates);
 }).catch(() => { $('list').innerHTML = '<div class="empty">Could not load the vehicle list. Please refresh the page.</div>'; });
