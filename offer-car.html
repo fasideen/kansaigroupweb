@@ -732,7 +732,7 @@ function commentsHTML(){
       <textarea id="cText" maxlength="1000" placeholder="${esc(t('of_comment_ph'))}"></textarea>
       <div class="row2"><span class="rules">${esc(t('of_comment_rules'))}</span><button class="btn-r" id="cBtn" onclick="postComment()">${esc(t('of_comment_btn'))}</button></div>
       <div class="err" id="cErr" role="alert"></div></div>`
-    : `<button class="btn-o" onclick="KGAccount.open({reason:'nav'})">${esc(t('of_comment_signin'))}</button><p class="note">${esc(t('of_comment_rules'))}</p>`;
+    : `<button class="btn-o" onclick="KGAccount.open({reason:'comment'})">${esc(t('of_comment_signin'))}</button><p class="note">${esc(t('of_comment_rules'))}</p>`;
   return `<h2>${esc(t('of_comments'))} <span style="color:var(--muted);font-size:15px">(${comments.length + bids.length})</span></h2>
     <div class="tabs">${['all','kansai','bids'].map(k=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';renderPart('feed');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.k===tab))" data-k="${k}">${esc(t('of_tab_'+k))}</button>`).join('')}</div>
     ${box}<div id="feed">${feedHTML()}</div>`;
@@ -811,7 +811,7 @@ setInterval(()=>{
 
 // ── Watch / share ──
 async function toggleWatch(){
-  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>toggleWatch()}); return; }
+  if(!KGAccount.me()){ KGAccount.open({reason:'watch', onDone:()=>toggleWatch()}); return; }
   try {
     const on = !(me && me.watching);
     const {data, error} = await sb.rpc('offer_watch', {p_token:KGAccount.token(), p_auction:AUCTION_ID, p_on:on});
@@ -845,7 +845,7 @@ function mErr(msg){ const e=$('mErr'); if(e){ e.textContent=msg; e.style.display
 function errText(e){ const m = (e && (e.message || e.details)) || String(e||''); return m.replace(/^.*?ERROR:\s*/,''); }
 function handleErr(e, key){
   const m = errText(e);
-  if(/SIGNED_OUT/.test(m)){ KGAccount.expired(); closeModal(); toast(t('of_bid_signed_out')); KGAccount.open({reason:'nav'}); return true; }
+  if(/SIGNED_OUT/.test(m)){ KGAccount.expired(); closeModal(); toast(t('of_bid_signed_out')); KGAccount.open({reason:'offer'}); return true; }
   toast(t(key, m), 6000); return false;
 }
 
@@ -854,7 +854,7 @@ let bidAmount = 0;
 function openBid(){
   if(isClosed()){ toast(t('of_bid_closed')); return; }
   if(isUpcoming()){ toast(t('of_bid_not_open')); return; }
-  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>openBid()}); return; }
+  if(!KGAccount.me()){ KGAccount.open({reason:'offer', onDone:()=>openBid()}); return; }
   kgTrack('bid_open');
   const min = nextMin(); bidAmount = bidAmount >= min ? bidAmount : min;
   openModal(`${mHead(t('of_bid_title'))}
@@ -899,7 +899,7 @@ async function placeBid(){
 
 // ── Comments ──
 function startReply(id){
-  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>startReply(id)}); return; }
+  if(!KGAccount.me()){ KGAccount.open({reason:'comment', onDone:()=>startReply(id)}); return; }
   replyTo = id; renderPart('comments'); const x=$('cText'); if(x){ x.focus(); x.scrollIntoView({block:'center', behavior:'smooth'}); }
 }
 let posting = false;
@@ -922,7 +922,7 @@ async function postComment(){
 // ── Requests: viewing, test drive, trade-in, loan check ──
 let reqKind = null;
 function openReq(kind){
-  if(!KGAccount.me()){ KGAccount.open({reason:'nav', onDone:()=>openReq(kind)}); return; }
+  if(!KGAccount.me()){ KGAccount.open({reason:'request', onDone:()=>openReq(kind)}); return; }
   reqKind = kind;
   const when = (kind==='viewing' || kind==='test_drive');
   const minDt = new Date(Date.now() + 2*36e5 + 8*36e5).toISOString().slice(0,16);
