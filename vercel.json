@@ -3,7 +3,9 @@
     { "source": "/car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/cars/:id", "permanent": true },
     { "source": "/offer-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/auction/:id", "permanent": true },
     { "source": "/auction-car.html", "has": [{ "type": "query", "key": "id", "value": "(?<id>[0-9a-fA-F-]{36})" }], "destination": "/live-auction/:id", "permanent": true },
-    { "source": "/recond/", "destination": "/recond", "permanent": true }
+    { "source": "/recond/", "destination": "/recond", "permanent": true },
+    { "source": "/duty-calculator-old(.html)?", "destination": "/duty-calculator.html", "permanent": true },
+    { "source": "/duty-calculator-new(.html)?", "destination": "/duty-calculator.html", "permanent": true }
   ],
   "rewrites": [
     { "source": "/cars/:slug", "destination": "/api/page?section=cars&slug=:slug" },
