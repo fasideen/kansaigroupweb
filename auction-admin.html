@@ -347,6 +347,8 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .cmt.hid{opacity:.55}
 .cmt .acts{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.who small.su{display:flex;align-items:center;gap:4px;color:var(--mid);margin-top:2px}.who small.su svg{width:13px;height:13px;flex:none}
+.tags span.none{background:var(--amberbg);color:var(--amber)}
 .tags span{font-size:11.5px;border-radius:6px;padding:1px 7px;background:rgba(20,24,42,.06);color:var(--mid)}
 .tag.blue{background:var(--bluebg);color:var(--blue)}
 .tag.grey{background:rgba(20,24,42,.07);color:var(--mid)}
@@ -360,6 +362,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .dtop li button:hover{border-color:var(--red)}
 .dtop li b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dtop li span{font-size:11.5px;color:var(--mid)}
 .dcars{border:0;background:none;padding:6px 0;margin:-6px 0;font:inherit;color:var(--red2);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:900px){.dcars{padding:12px 0;margin:-12px 0}}
 .tbl tr.dsub td{padding-top:0;background:rgba(20,24,42,.025)}
 .ps.closed tbody tr:first-child+tr.dsub{display:table-row!important}
 .dlist{list-style:none;margin:0;padding:4px 0 2px;display:grid;gap:2px}
@@ -1271,6 +1274,28 @@ function exportDuty(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download = 'duty-signups-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
 }
 function setBidderFilter(f){ bidderFilter = f; renderBidders(); }
+// Where an account was made (saved since 24 Dec) and what it has done since.
+const SIGNUP_WHY = {join:'to join the auction', offer:'to make an offer', comment:'to comment', watch:'to follow the car', request:'to send a request'};
+function signupText(b){
+  const a = b.signup_auction && auctionsById[b.signup_auction];
+  if(b.source==='duty' || b.signup_reason==='duty') return 'Signed up on the duty calculator';
+  if(a) return `Signed up on the ${carOf(a)} ${modeOf(a)==='offer'?'Offer Auction':'Live Auction'} page${SIGNUP_WHY[b.signup_reason]?', '+SIGNUP_WHY[b.signup_reason]:''}`;
+  if(b.signup_auction) return 'Signed up on a car page that was deleted';
+  if(b.signup_page) return /auctions/.test(b.signup_page) ? 'Signed up on the auctions list' : 'Signed up on '+b.signup_page;
+  return '';
+}
+function signupLine(b){ const t = b.source==='duty' ? '' : signupText(b); return t ? `<small class="su">${ic('arr')}${esc(t)}</small>` : ''; }
+function bidderActivity(b, mine){
+  const out = mine.map(e=>{ const a=auctionsById[e.auction_id]; return `<span>${esc(carOf(a))} · ${esc(ENTRY_LABEL[e.status]||e.status)}</span>`; });
+  const best = {}; offersOf(b).forEach(x=>{ if(!best[x.auction_id] || Number(x.amount)>Number(best[x.auction_id].amount)) best[x.auction_id]=x; });
+  Object.values(best).forEach(x=>{ const a=auctionsById[x.auction_id]; if(a && !mine.some(e=>e.auction_id===a.id)) out.push(`<span>${esc(carOf(a))} · offer RM ${rm(x.amount)}${isUnverified(x)?' (unverified)':''}</span>`); });
+  watchers.filter(w=>w.bidder_id===b.id).forEach(w=>{ const a=auctionsById[w.auction_id]; if(a && !best[a.id] && !mine.some(e=>e.auction_id===a.id)) out.push(`<span>${esc(carOf(a))} · following</span>`); });
+  const nReq = requests.filter(r=>r.bidder_id===b.id).length, nCm = Object.values(commentsByAuction).flat().filter(c=>c.bidder_id===b.id).length;
+  if(nReq) out.push(`<span>${nReq} request${nReq===1?'':'s'}</span>`);
+  if(nCm) out.push(`<span>${nCm} comment${nCm===1?'':'s'}</span>`);
+  if(!out.length && b.source!=='duty') out.push('<span class="none">No join, offer or request yet</span>');
+  return out.join('');
+}
 function renderBidders(){
   const box = document.getElementById('bidderList'); if(!box) return;
   const blocked = bidders.filter(b=>b.status==='blocked').length;
@@ -1289,10 +1314,10 @@ function renderBidders(){
   box.innerHTML = `${psO('bidders')}<table class="tbl"><thead><tr><th>Bidder</th><th class="hide-sm">Status</th><th></th></tr></thead><tbody>` + list.map(b=>{
     const when = new Date(b.created_at).toLocaleString('en-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const mine = entries.filter(e=>e.bidder_id===b.id);
-    const cars = mine.map(e=>{ const a=auctionsById[e.auction_id]; return `<span>${esc(carOf(a))} · ${esc(ENTRY_LABEL[e.status]||e.status)}</span>`; }).join('');
+    const cars = bidderActivity(b, mine);
     const busy = pendingActions.has(b.id) ? 'disabled' : '';
     const status = b.status==='blocked' ? '<span class="st bad">Blocked</span>' : b.pin_hash ? '<span class="st ok">Active</span>' : '<span class="st wait" title="Registered before PINs. They set a PIN by registering again with this number.">No PIN yet</span>';
-    return `<tr><td class="who"><b>${esc(b.name)}${b.source==='duty'?'<span class="tag blue" title="Signed up on the duty calculator">Duty calculator</span>':''}</b><small><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener">${esc(phoneLabel(b.phone))}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</small><span class="only-ph" style="margin-top:4px">${status}</span>${cars?`<div class="tags">${cars}</div>`:''}</td><td class="hide-sm">${status}</td>
+    return `<tr><td class="who"><b>${esc(b.name)}${b.source==='duty'?'<span class="tag blue" title="Signed up on the duty calculator">Duty calculator</span>':''}</b><small><a href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener">${esc(phoneLabel(b.phone))}</a>${registrationRef(b)?' · '+esc(registrationRef(b)):''} · registered ${when}</small>${signupLine(b)}<span class="only-ph" style="margin-top:4px">${status}</span>${cars?`<div class="tags">${cars}</div>`:''}</td><td class="hide-sm">${status}</td>
       <td class="r"><div class="dd"><button class="btn sm ic" aria-label="Actions for ${esc(b.name)}" aria-haspopup="menu" onclick="ddToggle(this)" ${busy}>${ic('more')}</button><div class="dd-m" role="menu"><a role="menuitem" href="https://wa.me/${esc(b.phone)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a><button role="menuitem" onclick="resetPin('${b.id}')">${ic('key')}Send PIN reset code…</button>${b.status==='blocked'?`<button role="menuitem" onclick="setBidder('${b.id}',{status:'approved'},'Unblocked')">${ic('check')}Unblock</button>`:`<button role="menuitem" onclick="blockBidder('${b.id}')">${ic('ban')}Block…</button>`}<hr><button role="menuitem" style="color:var(--red2)" onclick="removeBidder('${b.id}')">${ic('trash')}Remove account…</button></div></div></td></tr>`;
   }).join('') + `</tbody></table>${psC('bidders',list.length,'bidders')}`;
   renderSide(); if(typeof UI!=='undefined' && UI.view==='bidders') renderTop();
@@ -1527,7 +1552,9 @@ function startLiveUpdates(){
 // ── OFFER AUCTIONS: after-sale, comments, buyer requests ──
 let outcomesById = {}, commentsByAuction = {}, requests = [], reqFilter = 'open', offerReady = true, seenReqs = null;
 function offerSig(){ return bidders.map(b=>b.status).join('') + JSON.stringify(outcomesById) + JSON.stringify(Object.values(commentsByAuction).flat().map(c=>[c.id,c.hidden])); }
+let watchers = [];
 async function loadOfferData(auctions){
+  sb.from('auction_watchers').select('auction_id,bidder_id').limit(5000).then(w=>{ if(!w.error){ const was=JSON.stringify(watchers); watchers = w.data||[]; if(JSON.stringify(watchers)!==was) renderBidders(); } }, ()=>{});
   const offerIds = auctions.filter(a=>a.mode==='offer').map(a=>a.id);
   try {
     const [o, c, r] = await Promise.all([
@@ -1981,7 +2008,7 @@ function alertItems(){
   liveBids.forEach(b=>{ const a=auctionsById[b.auction_id]; if(new Date(b.created_at)>since) A.push({t:new Date(b.created_at).getTime(), k:isUnverified(b)?'Unverified offer':'New bid', m:`${b.bidder_name||'A bidder'} bid RM ${rm(b.amount)} on the ${carOf(a)}`, go:a?modeOf(a)+'-'+a.id:'overview', i:'gavel'}); });
   entries.forEach(e=>{ const b=bidderById(e.bidder_id), a=auctionsById[e.auction_id]; if(b && a && new Date(e.created_at)>since) A.push({t:new Date(e.created_at).getTime(), k:'Join request', m:`${b.name} wants to join the ${carOf(a)}`, go:modeOf(a)+'-'+a.id, i:'wallet'}); });
   requests.forEach(r=>{ const b=bidderById(r.bidder_id), a=auctionsById[r.auction_id]; if(new Date(r.created_at)>since) A.push({t:new Date(r.created_at).getTime(), k:'Buyer request', m:`${b?b.name:'Someone'} asked for a ${reqLabel(r.kind).toLowerCase()} of the ${carOf(a)}`, go:'requests', i:'msg'}); });
-  bidders.forEach(b=>{ if(new Date(b.created_at)>since) A.push({t:new Date(b.created_at).getTime(), k:b.source==='duty'?'Duty sign-up':'New account', m:`${b.name} ${b.source==='duty'?'signed up on the duty calculator':'registered to bid'}`, go:b.source==='duty'?'duty':'bidders', i:b.source==='duty'?'calc':'users'}); });
+  bidders.forEach(b=>{ if(new Date(b.created_at)>since) A.push({t:new Date(b.created_at).getTime(), k:b.source==='duty'?'Duty sign-up':'New account', m:`${b.name} ${b.source==='duty'?'signed up on the duty calculator':(signupText(b) ? signupText(b).replace(/^Signed up/,'signed up') : 'registered to bid')}`, go:b.source==='duty'?'duty':'bidders', i:b.source==='duty'?'calc':'users'}); });
   return A.sort((x,y)=>y.t-x.t).slice(0,40);
 }
 function renderAlertCount(){ const el=document.getElementById('nAlerts'); if(!el) return; const seen=alertSeen(), n=alertItems().filter(x=>x.t>seen).length; el.textContent = n ? (n>99?'99+':n) : ''; }

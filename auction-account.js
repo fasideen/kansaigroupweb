@@ -8,6 +8,7 @@
 //   KGAccount.token()             the sign-in token for the bidding functions
 //   KGAccount.refresh()           re-read the account (entries change when staff confirm a deposit)
 //   KGAccount.open({reason, car, onDone, text})   sign in / register screen; onDone(me) after success;
+//                                           reason (join, offer, comment, watch, request, nav) is saved with a new account
 //                                           text(key) rewords the register screen (see ov below)
 //   KGAccount.signOut()
 //   KGAccount.onChange(fn)        fn(me) whenever the account changes
@@ -303,7 +304,11 @@
     return run(ov('reg_btn', t(app === 'duty' ? 'ac_duty_reg_btn' : 'ac_reg_btn')), async function () {
       var args = { p_name: name, p_phone: phone, p_pin: pin, p_terms: app === 'duty' ? DUTY_TERMS : TERMS_VERSION };
       if (app === 'duty') args.p_source = 'duty';
-      var r = await sb.rpc('account_register', args);
+      // Where the account is made (the car page and what they were doing), for the Auction Manager.
+      var where = { p_auction: opts.auction || ctxAuction || null, p_reason: opts.reason || (app === 'duty' ? 'duty' : 'nav'), p_page: location.pathname };
+      var r = await sb.rpc('account_register', Object.assign({}, args, where));
+      // Until the database knows the 3 extra arguments, register without them.
+      if (r.error && /PGRST202|could not find the function/i.test((r.error.code || '') + ' ' + (r.error.message || ''))) r = await sb.rpc('account_register', args);
       if (r.error) throw r.error;
       var d = r.data || {};
       if (d.ok === true) { if (window.kgTrack) try { window.kgTrack('account_register', null); } catch (e) {} done(d); return; }
